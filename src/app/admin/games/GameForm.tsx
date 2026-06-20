@@ -1,0 +1,30 @@
+"use client";
+import { useActionState } from "react";
+import { Field, SubmitButton, ErrorMsg } from "../ui";
+import type { ActionState } from "../../lib/admin/validation";
+import type { Game } from "../../lib/db/schema";
+
+export function GameForm({
+  action, game,
+}: {
+  action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
+  game?: Game;
+}) {
+  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  return (
+    <form action={formAction} style={{ maxWidth: 520 }}>
+      <ErrorMsg state={state} />
+      <Field label="Nume" name="name" required defaultValue={game?.name} />
+      <Field label="Abreviere" name="short" required defaultValue={game?.short} />
+      <Field label="Slug (opțional)" name="slug" defaultValue={game?.slug} placeholder="se generează din nume" />
+      <Field label="Tag" name="tag" defaultValue={game?.tag} placeholder="FPS / MOBA / …" />
+      <Field label="Steam App ID" name="steamAppId" type="number" defaultValue={game?.steamAppId ?? ""} />
+      <Field label="Tint (hex)" name="tint" defaultValue={game?.tint} placeholder="#F8C9D4" />
+      <Field label="Pos Y" name="posY" defaultValue={game?.posY} placeholder="20%" />
+      <label style={{ display: "flex", gap: 8, alignItems: "center", margin: "8px 0 16px" }}>
+        <input type="checkbox" name="live" defaultChecked={game?.live} /> Live acum
+      </label>
+      <SubmitButton>{game ? "Salvează" : "Adaugă joc"}</SubmitButton>
+    </form>
+  );
+}
