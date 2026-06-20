@@ -21,11 +21,11 @@ export async function BlogStrip({ limit }: { limit?: number }) {
           const g = GAMES[p.gameId];
           return (
             <Link href={`/blog/${p.slug}`} key={p.id} className="blog-card">
-              <div className="blog-img" style={{ backgroundImage: g.steamAppId ? `url(${STEAM_HEADER(g.steamAppId)})` : undefined }}>
+              <div className="blog-img" style={{ backgroundImage: g?.steamAppId ? `url(${STEAM_HEADER(g.steamAppId)})` : undefined }}>
                 <span className="blog-tag">{p.tag}</span>
               </div>
               <div className="blog-body">
-                <div className="blog-meta">{p.date} · {p.read} · {g.short}</div>
+                <div className="blog-meta">{p.date} · {p.read} · {g?.short ?? p.gameId}</div>
                 <h3 className="blog-title">{p.title}</h3>
                 <p className="blog-excerpt">{p.excerpt}</p>
                 <span className="blog-read">Citește recap-ul →</span>

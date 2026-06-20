@@ -20,13 +20,13 @@ export async function LiveStrip() {
           const g = GAMES[m.game];
           return (
             <article className="live-card" key={i}>
-              <div className="live-banner" style={{ backgroundImage: g.steamAppId ? `url(${STEAM_HEADER(g.steamAppId)})` : undefined }}>
+              <div className="live-banner" style={{ backgroundImage: g?.steamAppId ? `url(${STEAM_HEADER(g.steamAppId)})` : undefined }}>
                 <span className="live-tag"><span className="pulse" />LIVE</span>
                 <span className="live-viewers">{m.viewers}</span>
               </div>
               <div className="live-body">
                 <div className="live-meta">
-                  {g.short} · {m.stage === "semis" ? "Semifinală" : "Finală"} · BO3
+                  {g?.short ?? m.game} · {m.stage === "semis" ? "Semifinală" : "Finală"} · BO3
                   {m.map ? ` · ${m.map}` : ""}
                 </div>
                 <div className="live-teams">
