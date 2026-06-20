@@ -1,0 +1,64 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db } from "../../lib/db/index";
+import { tournaments } from "../../lib/db/schema";
+import { requireAdmin } from "../../lib/auth/session";
+import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+
+const STATUS = ["open","closing","full","past"] as const;
+const MODES = ["team","solo"] as const;
+
+function readTournament(fd: FormData): { error?: string; value?: Record<string, unknown> } {
+  const name = parseRequired(fd, "name");
+  const gameId = Number(parseRequired(fd, "gameId"));
+  const mode = parseRequired(fd, "mode");
+  const status = parseRequired(fd, "status") || "open";
+  if (!name) return { error: "Numele este obligatoriu." };
+  if (!Number.isInteger(gameId)) return { error: "Alege un joc." };
+  if (!MODES.includes(mode as typeof MODES[number])) return { error: "Mod invalid." };
+  if (!STATUS.includes(status as typeof STATUS[number])) return { error: "Status invalid." };
+  const slug = parseRequired(fd, "slug") || slugify(name);
+  const formatRaw = parseRequired(fd, "formatId");
+  const startsRaw = parseRequired(fd, "startsAt");
+  const maxRaw = parseRequired(fd, "maxSlots");
+  const wpRaw = parseRequired(fd, "winnerPlayerId");
+  const wtRaw = parseRequired(fd, "winnerTeamId");
+  return { value: {
+    name, slug, gameId, mode, status,
+    formatId: formatRaw ? Number(formatRaw) : null,
+    startsAt: startsRaw ? new Date(startsRaw) : null,
+    prize: parseRequired(fd, "prize") || null,
+    maxSlots: maxRaw ? Number(maxRaw) : null,
+    winnerPlayerId: wpRaw ? Number(wpRaw) : null,
+    winnerTeamId: wtRaw ? Number(wtRaw) : null,
+  } };
+}
+
+export async function createTournament(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const { error, value } = readTournament(fd);
+  if (error) return { error };
+  try { await db.insert(tournaments).values(value as never); }
+  catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
+  revalidatePath("/admin/tournaments");
+  redirect("/admin/tournaments");
+}
+
+export async function updateTournament(id: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const { error, value } = readTournament(fd);
+  if (error) return { error };
+  try { await db.update(tournaments).set(value as never).where(eq(tournaments.id, id)); }
+  catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
+  revalidatePath("/admin/tournaments");
+  redirect("/admin/tournaments");
+}
+
+export async function deleteTournament(id: number): Promise<void> {
+  await requireAdmin();
+  await db.delete(tournaments).where(eq(tournaments.id, id));
+  revalidatePath("/admin/tournaments");
+  redirect("/admin/tournaments");
+}
