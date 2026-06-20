@@ -1,5 +1,3 @@
-import { config } from "dotenv";
-config({ path: ".env.local" });
 import { db } from "./index";
 import {
   games, players, teams, tournaments, tournamentFormats, tournamentEntries,
