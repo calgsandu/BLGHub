@@ -16,6 +16,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </form>
         </span>
       </header>
+      <nav style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24, fontSize: 14 }}>
+        <a href="/admin">Panou</a>
+        <a href="/admin/games">Jocuri</a>
+        <a href="/admin/formats">Formate</a>
+        <a href="/admin/players">Jucători</a>
+        <a href="/admin/teams">Echipe</a>
+        <a href="/admin/tournaments">Turnee</a>
+      </nav>
       {children}
     </div>
   );

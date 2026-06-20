@@ -1,6 +1,7 @@
 import { eq, asc } from "drizzle-orm";
 import { db } from "../index";
-import { tournaments, tournamentFormats, games, players, teams } from "../schema";
+import { tournaments, tournamentFormats, tournamentEntries, games, players, teams } from "../schema";
+import type { Tournament } from "../schema";
 
 export type TournamentView = {
   id: number;
@@ -50,4 +51,57 @@ export async function getPastTournaments(): Promise<PastTournamentView[]> {
   return rows
     .filter((r) => r.status === "past")
     .map(({ winnerPlayer, winnerTeam, ...r }) => ({ ...r, winner: winnerPlayer ?? winnerTeam ?? null }));
+}
+
+export async function getTournamentById(id: number): Promise<Tournament | undefined> {
+  const [row] = await db.select().from(tournaments).where(eq(tournaments.id, id));
+  return row;
+}
+
+export type TournamentAdminRow = {
+  id: number;
+  name: string;
+  gameName: string;
+  status: "open" | "closing" | "full" | "past";
+  mode: "team" | "solo";
+  startsAt: Date | null;
+};
+
+export async function getTournamentAdminList(): Promise<TournamentAdminRow[]> {
+  return db
+    .select({
+      id: tournaments.id,
+      name: tournaments.name,
+      gameName: games.name,
+      status: tournaments.status,
+      mode: tournaments.mode,
+      startsAt: tournaments.startsAt,
+    })
+    .from(tournaments)
+    .innerJoin(games, eq(tournaments.gameId, games.id))
+    .orderBy(asc(tournaments.startsAt));
+}
+
+export type TournamentEntryRow = {
+  id: number;
+  displayName: string;
+  seed: number | null;
+};
+
+export async function getEntriesForTournament(tournamentId: number): Promise<TournamentEntryRow[]> {
+  const rows = await db
+    .select({
+      id: tournamentEntries.id,
+      seed: tournamentEntries.seed,
+      playerName: players.name,
+      teamName: teams.name,
+    })
+    .from(tournamentEntries)
+    .leftJoin(players, eq(tournamentEntries.playerId, players.id))
+    .leftJoin(teams, eq(tournamentEntries.teamId, teams.id))
+    .where(eq(tournamentEntries.tournamentId, tournamentId));
+  return rows.map(({ playerName, teamName, ...r }) => ({
+    ...r,
+    displayName: playerName ?? teamName ?? "—",
+  }));
 }
