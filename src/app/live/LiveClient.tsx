@@ -22,6 +22,7 @@ type Props = {
 
 export default function LiveClient({ GAMES, matches }: Props) {
   const [idx, setIdx] = useState(0);
+  if (!matches.length) return null;
   const m = matches[idx];
   const g = GAMES[m.game];
 

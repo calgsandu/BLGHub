@@ -1,6 +1,8 @@
 import { BRACKETS, type BracketMatch } from "../lib/data";
 import { getGamesMap } from "../lib/db/queries/games";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Bracket-uri — BLG Hub" };
 
 function MatchCard({ m, accent }: { m: BracketMatch; accent?: "live" | "final" }) {

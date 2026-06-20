@@ -1,6 +1,8 @@
 import { getActiveTournaments } from "../lib/db/queries/tournaments";
 import { RegisterForm } from "./RegisterForm";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Înscrie-te — BLG Hub" };
 
 export default async function InregistrarePage() {

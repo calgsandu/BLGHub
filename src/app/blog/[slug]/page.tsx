@@ -4,6 +4,8 @@ import { POSTS } from "../../lib/data";
 import { STEAM_HEADER } from "../../lib/steam";
 import { getGamesMap } from "../../lib/db/queries/games";
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }

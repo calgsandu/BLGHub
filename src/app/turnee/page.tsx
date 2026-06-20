@@ -3,6 +3,8 @@ import { STEAM_IMG } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments, getPastTournaments } from "../lib/db/queries/tournaments";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Turnee — BLG Hub" };
 
 export default async function TurneePage() {

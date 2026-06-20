@@ -3,6 +3,8 @@ import { POSTS } from "../lib/data";
 import { STEAM_HEADER } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Blog & Recap-uri — BLG Hub" };
 
 export default async function BlogPage() {
