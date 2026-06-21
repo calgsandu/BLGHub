@@ -21,41 +21,44 @@ export default async function TournamentsAdmin() {
   const rows = await getTournamentAdminList();
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-        <h1>Turnee</h1>
-        <Link href="/admin/tournaments/new" className="btn-primary">+ Turneu nou</Link>
+      <div className="adm-page-head">
+        <div><h1>Turnee</h1><p>{rows.length} turnee în total.</p></div>
+        <Link href="/admin/tournaments/new" className="adm-btn adm-btn-primary">+ Turneu nou</Link>
       </div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr style={{ textAlign: "left", opacity: 0.6 }}>
-            <th>Nume</th>
-            <th>Joc</th>
-            <th>Mod</th>
-            <th>Status</th>
-            <th>Dată</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((t) => (
-            <tr key={t.id} style={{ borderTop: "1px solid var(--line,#333)" }}>
-              <td><Link href={`/admin/tournaments/${t.id}`}>{t.name}</Link></td>
-              <td>{t.gameName}</td>
-              <td>{MODE_LABELS[t.mode] ?? t.mode}</td>
-              <td>{STATUS_LABELS[t.status] ?? t.status}</td>
-              <td>
-                {t.startsAt
-                  ? new Date(t.startsAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" })
-                  : "—"}
-              </td>
-              <td style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <Link href={`/admin/tournaments/${t.id}/entries`}>Înscrieri</Link>
-                <DeleteButton action={deleteTournament.bind(null, t.id)} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+
+      {rows.length === 0 ? (
+        <div className="adm-table-wrap"><div className="adm-empty"><p>Niciun turneu încă.</p>
+          <Link href="/admin/tournaments/new" className="adm-btn adm-btn-ghost adm-btn-sm">Creează primul turneu</Link></div></div>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead>
+              <tr><th>Turneu</th><th>Joc</th><th>Mod</th><th>Status</th><th>Dată</th><th className="col-actions"></th></tr>
+            </thead>
+            <tbody>
+              {rows.map((t) => (
+                <tr key={t.id}>
+                  <td><Link href={`/admin/tournaments/${t.id}`}>{t.name}</Link></td>
+                  <td className="muted">{t.gameName}</td>
+                  <td><span className={`adm-badge ${t.mode === "team" ? "is-team" : "is-solo"}`}>{MODE_LABELS[t.mode] ?? t.mode}</span></td>
+                  <td><span className={`adm-badge is-${t.status}`}>{STATUS_LABELS[t.status] ?? t.status}</span></td>
+                  <td className="num">
+                    {t.startsAt
+                      ? new Date(t.startsAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" })
+                      : "—"}
+                  </td>
+                  <td className="col-actions">
+                    <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
+                      <Link href={`/admin/tournaments/${t.id}/entries`} className="adm-rowlink">Înscrieri</Link>
+                      <DeleteButton action={deleteTournament.bind(null, t.id)} />
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

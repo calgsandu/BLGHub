@@ -12,12 +12,12 @@ export function TeamForm({
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
   return (
-    <form action={formAction} style={{ maxWidth: 520 }}>
+    <form action={formAction} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={team?.name} />
       <Field label="Tag" name="tag" defaultValue={team?.tag ?? ""} />
       <Field label="URL logo" name="logoUrl" defaultValue={team?.logoUrl ?? ""} />
-      <SubmitButton>{team ? "Salvează" : "Adaugă echipă"}</SubmitButton>
+      <div className="adm-form-actions"><SubmitButton>{team ? "Salvează" : "Adaugă echipă"}</SubmitButton></div>
     </form>
   );
 }

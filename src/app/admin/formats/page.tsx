@@ -5,33 +5,51 @@ import { DeleteButton } from "../ui";
 
 export const dynamic = "force-dynamic";
 
+const KIND_LABEL: Record<string, string> = {
+  single_elim: "Single elim", double_elim: "Double elim", round_robin: "Round robin",
+  groups_ko: "Grupe + KO", swiss: "Swiss", br_points: "BR · puncte",
+};
+
+function fmtParams(p: unknown): string {
+  if (!p || typeof p !== "object") return "—";
+  const entries = Object.entries(p as Record<string, unknown>);
+  if (entries.length === 0) return "—";
+  return entries.map(([k, v]) => `${k}: ${v}`).join(" · ");
+}
+
 export default async function FormatsAdmin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
   const rows = await getFormats();
   return (
     <div>
       {sp.error === "in-use" && (
-        <div style={{ color: "#ff6b6b", border: "1px solid rgba(255,107,107,.3)", background: "rgba(255,107,107,.08)", padding: "8px 12px", borderRadius: 8, marginBottom: 16 }}>
-          Formatul nu poate fi șters: este folosit de un turneu.
+        <div className="adm-msg adm-msg-err">Formatul nu poate fi șters: este folosit de un turneu.</div>
+      )}
+      <div className="adm-page-head">
+        <div><h1>Formate</h1><p>Preseturi de format pentru turnee.</p></div>
+        <Link href="/admin/formats/new" className="adm-btn adm-btn-primary">+ Format nou</Link>
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="adm-table-wrap"><div className="adm-empty"><p>Niciun format încă.</p>
+          <Link href="/admin/formats/new" className="adm-btn adm-btn-ghost adm-btn-sm">Adaugă primul format</Link></div></div>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead><tr><th>Nume</th><th>Tip</th><th>Parametri</th><th className="col-actions"></th></tr></thead>
+            <tbody>
+              {rows.map((f) => (
+                <tr key={f.id}>
+                  <td><Link href={`/admin/formats/${f.id}`}>{f.name}</Link></td>
+                  <td><span className="adm-badge is-tag no-dot">{KIND_LABEL[f.kind] ?? f.kind}</span></td>
+                  <td className="muted">{fmtParams(f.params)}</td>
+                  <td className="col-actions"><DeleteButton action={deleteFormat.bind(null, f.id)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-        <h1>Formate turneu</h1>
-        <Link href="/admin/formats/new" className="btn-primary">+ Format nou</Link>
-      </div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr style={{ textAlign: "left", opacity: 0.6 }}><th>Nume</th><th>Tip</th><th>Params</th><th></th></tr></thead>
-        <tbody>
-          {rows.map((f) => (
-            <tr key={f.id} style={{ borderTop: "1px solid var(--line,#333)" }}>
-              <td><Link href={`/admin/formats/${f.id}`}>{f.name}</Link></td>
-              <td>{f.kind}</td>
-              <td>{JSON.stringify(f.params)}</td>
-              <td><DeleteButton action={deleteFormat.bind(null, f.id)} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

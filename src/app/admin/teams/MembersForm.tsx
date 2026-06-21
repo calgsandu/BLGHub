@@ -14,26 +14,23 @@ export function MembersForm({
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
   return (
     <div style={{ marginTop: 32 }}>
-      <h2 style={{ marginBottom: 12 }}>Membri echipă</h2>
-      {state.ok && (
-        <div style={{ color: "#6bffb8", marginBottom: 12 }}>Membrii au fost salvați.</div>
-      )}
+      <h2>Membri echipă</h2>
+      {state.ok && <div className="adm-msg adm-msg-ok">Membrii au fost salvați.</div>}
       <ErrorMsg state={state} />
-      <form action={formAction} style={{ maxWidth: 520 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
-          {players.map((p) => (
-            <label key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                name="playerId"
-                value={p.id}
-                defaultChecked={checkedIds.includes(p.id)}
-              />
-              {p.name}
-            </label>
-          ))}
-        </div>
-        <SubmitButton>Salvează membri</SubmitButton>
+      <form action={formAction} className="adm-form wide adm-card adm-card-pad">
+        {players.length === 0 ? (
+          <p className="muted" style={{ color: "var(--fg-3)", marginBottom: 16 }}>Niciun jucător disponibil. Adaugă jucători întâi.</p>
+        ) : (
+          <div className="adm-members">
+            {players.map((p) => (
+              <label key={p.id} className="adm-check">
+                <input type="checkbox" name="playerId" value={p.id} defaultChecked={checkedIds.includes(p.id)} />
+                {p.name}
+              </label>
+            ))}
+          </div>
+        )}
+        <div className="adm-form-actions"><SubmitButton>Salvează membri</SubmitButton></div>
       </form>
     </div>
   );

@@ -12,13 +12,13 @@ export function PlayerForm({
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
   return (
-    <form action={formAction} style={{ maxWidth: 520 }}>
+    <form action={formAction} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={player?.name} />
       <Field label="Gamertag" name="gamertag" defaultValue={player?.gamertag ?? ""} />
       <Field label="URL avatar" name="avatarUrl" defaultValue={player?.avatarUrl ?? ""} />
       <Field label="Țară" name="country" defaultValue={player?.country ?? ""} />
-      <SubmitButton>{player ? "Salvează" : "Adaugă jucător"}</SubmitButton>
+      <div className="adm-form-actions"><SubmitButton>{player ? "Salvează" : "Adaugă jucător"}</SubmitButton></div>
     </form>
   );
 }

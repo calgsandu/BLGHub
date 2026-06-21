@@ -11,27 +11,38 @@ export default async function PlayersAdmin({ searchParams }: { searchParams: Pro
   return (
     <div>
       {sp.error === "in-use" && (
-        <div style={{ color: "#ff6b6b", border: "1px solid rgba(255,107,107,.3)", background: "rgba(255,107,107,.08)", padding: "8px 12px", borderRadius: 8, marginBottom: 16 }}>
-          Jucătorul nu poate fi șters: este câștigătorul unui turneu.
+        <div className="adm-msg adm-msg-err">Jucătorul nu poate fi șters: este câștigătorul unui turneu.</div>
+      )}
+      <div className="adm-page-head">
+        <div><h1>Jucători</h1><p>{rows.length} jucători înregistrați.</p></div>
+        <Link href="/admin/players/new" className="adm-btn adm-btn-primary">+ Jucător nou</Link>
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="adm-table-wrap"><div className="adm-empty"><p>Niciun jucător încă.</p>
+          <Link href="/admin/players/new" className="adm-btn adm-btn-ghost adm-btn-sm">Adaugă primul jucător</Link></div></div>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead><tr><th>Jucător</th><th>Gamertag</th><th>Țară</th><th className="col-actions"></th></tr></thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <span className="adm-cell">
+                      <span className="adm-ava">{p.avatarUrl ? <img src={p.avatarUrl} alt="" /> : (p.name[0] ?? "?").toUpperCase()}</span>
+                      <Link href={`/admin/players/${p.id}`}>{p.name}</Link>
+                    </span>
+                  </td>
+                  <td className="muted">{p.gamertag ?? "—"}</td>
+                  <td className="muted">{p.country ?? "—"}</td>
+                  <td className="col-actions"><DeleteButton action={deletePlayer.bind(null, p.id)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-        <h1>Jucători</h1>
-        <Link href="/admin/players/new" className="btn-primary">+ Jucător nou</Link>
-      </div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr style={{ textAlign: "left", opacity: 0.6 }}><th>Nume</th><th>Gamertag</th><th>Țară</th><th></th></tr></thead>
-        <tbody>
-          {rows.map((p) => (
-            <tr key={p.id} style={{ borderTop: "1px solid var(--line,#333)" }}>
-              <td><Link href={`/admin/players/${p.id}`}>{p.name}</Link></td>
-              <td>{p.gamertag ?? "—"}</td>
-              <td>{p.country ?? "—"}</td>
-              <td><DeleteButton action={deletePlayer.bind(null, p.id)} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

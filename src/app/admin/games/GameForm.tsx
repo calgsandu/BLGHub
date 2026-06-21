@@ -12,7 +12,7 @@ export function GameForm({
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
   return (
-    <form action={formAction} style={{ maxWidth: 520 }}>
+    <form action={formAction} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={game?.name} />
       <Field label="Abreviere" name="short" required defaultValue={game?.short} />
@@ -21,10 +21,10 @@ export function GameForm({
       <Field label="Steam App ID" name="steamAppId" type="number" defaultValue={game?.steamAppId ?? ""} />
       <Field label="Tint (hex)" name="tint" defaultValue={game?.tint} placeholder="#F8C9D4" />
       <Field label="Pos Y" name="posY" defaultValue={game?.posY} placeholder="20%" />
-      <label style={{ display: "flex", gap: 8, alignItems: "center", margin: "8px 0 16px" }}>
+      <label className="adm-check">
         <input type="checkbox" name="live" defaultChecked={game?.live} /> Live acum
       </label>
-      <SubmitButton>{game ? "Salvează" : "Adaugă joc"}</SubmitButton>
+      <div className="adm-form-actions"><SubmitButton>{game ? "Salvează" : "Adaugă joc"}</SubmitButton></div>
     </form>
   );
 }

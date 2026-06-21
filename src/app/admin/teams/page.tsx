@@ -11,26 +11,37 @@ export default async function TeamsAdmin({ searchParams }: { searchParams: Promi
   return (
     <div>
       {sp.error === "in-use" && (
-        <div style={{ color: "#ff6b6b", border: "1px solid rgba(255,107,107,.3)", background: "rgba(255,107,107,.08)", padding: "8px 12px", borderRadius: 8, marginBottom: 16 }}>
-          Echipa nu poate fi ștearsă: este câștigătoarea unui turneu.
+        <div className="adm-msg adm-msg-err">Echipa nu poate fi ștearsă: este câștigătoarea unui turneu.</div>
+      )}
+      <div className="adm-page-head">
+        <div><h1>Echipe</h1><p>{rows.length} echipe.</p></div>
+        <Link href="/admin/teams/new" className="adm-btn adm-btn-primary">+ Echipă nouă</Link>
+      </div>
+
+      {rows.length === 0 ? (
+        <div className="adm-table-wrap"><div className="adm-empty"><p>Nicio echipă încă.</p>
+          <Link href="/admin/teams/new" className="adm-btn adm-btn-ghost adm-btn-sm">Adaugă prima echipă</Link></div></div>
+      ) : (
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead><tr><th>Echipă</th><th>Tag</th><th className="col-actions"></th></tr></thead>
+            <tbody>
+              {rows.map((t) => (
+                <tr key={t.id}>
+                  <td>
+                    <span className="adm-cell">
+                      <span className="adm-ava">{t.logoUrl ? <img src={t.logoUrl} alt="" /> : (t.name[0] ?? "?").toUpperCase()}</span>
+                      <Link href={`/admin/teams/${t.id}`}>{t.name}</Link>
+                    </span>
+                  </td>
+                  <td>{t.tag ? <span className="adm-badge is-tag no-dot">{t.tag}</span> : <span className="muted">—</span>}</td>
+                  <td className="col-actions"><DeleteButton action={deleteTeam.bind(null, t.id)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-        <h1>Echipe</h1>
-        <Link href="/admin/teams/new" className="btn-primary">+ Echipă nouă</Link>
-      </div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr style={{ textAlign: "left", opacity: 0.6 }}><th>Nume</th><th>Tag</th><th></th></tr></thead>
-        <tbody>
-          {rows.map((t) => (
-            <tr key={t.id} style={{ borderTop: "1px solid var(--line,#333)" }}>
-              <td><Link href={`/admin/teams/${t.id}`}>{t.name}</Link></td>
-              <td>{t.tag ?? "—"}</td>
-              <td><DeleteButton action={deleteTeam.bind(null, t.id)} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

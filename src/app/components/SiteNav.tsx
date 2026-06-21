@@ -27,6 +27,8 @@ export function SiteNav() {
     };
   }, [open]);
 
+  if (pathname.startsWith("/admin")) return null;
+
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
