@@ -16,7 +16,7 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
   const mode = parseRequired(fd, "mode");
   const status = parseRequired(fd, "status") || "open";
   if (!name) return { error: "Numele este obligatoriu." };
-  if (!Number.isInteger(gameId)) return { error: "Alege un joc." };
+  if (!Number.isInteger(gameId) || gameId <= 0) return { error: "Alege un joc." };
   if (!MODES.includes(mode as typeof MODES[number])) return { error: "Mod invalid." };
   if (!STATUS.includes(status as typeof STATUS[number])) return { error: "Status invalid." };
   const slug = parseRequired(fd, "slug") || slugify(name);

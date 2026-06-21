@@ -39,9 +39,12 @@ export function TournamentForm({
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
 
-  const startsAtDefault = tournament?.startsAt
-    ? new Date(tournament.startsAt).toISOString().slice(0, 16)
-    : undefined;
+  function toLocalInput(d: Date | null | undefined): string {
+    if (!d) return "";
+    const dt = new Date(d);
+    return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+  const startsAtDefault = toLocalInput(tournament?.startsAt) || undefined;
 
   return (
     <form action={formAction} style={{ maxWidth: 520 }}>

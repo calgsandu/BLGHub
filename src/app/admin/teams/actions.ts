@@ -35,7 +35,12 @@ export async function updateTeam(id: number, _prev: ActionState, fd: FormData): 
 
 export async function deleteTeam(id: number): Promise<void> {
   await requireAdmin();
-  await db.delete(teams).where(eq(teams.id, id));
+  try {
+    await db.delete(teams).where(eq(teams.id, id));
+  } catch {
+    // FK violation: team referenced as tournament winner
+    redirect("/admin/teams?error=in-use");
+  }
   revalidatePath("/admin/teams");
   redirect("/admin/teams");
 }

@@ -38,6 +38,7 @@ export async function updateGame(id: number, _prev: ActionState, fd: FormData): 
   await requireAdmin();
   const g = readGame(fd);
   if (!g.name || !g.short || !g.slug) return { error: "Nume, abreviere și slug sunt obligatorii." };
+  if (g.steamAppId !== null && Number.isNaN(g.steamAppId)) return { error: "Steam App ID trebuie să fie număr." };
   try {
     await db.update(games).set(g).where(eq(games.id, id));
   } catch (e) {
