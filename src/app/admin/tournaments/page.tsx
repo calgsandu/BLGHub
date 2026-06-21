@@ -50,6 +50,7 @@ export default async function TournamentsAdmin() {
                   <td className="col-actions">
                     <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
                       <Link href={`/admin/tournaments/${t.id}/entries`} className="adm-rowlink">Înscrieri</Link>
+                      <Link href={`/admin/tournaments/${t.id}/bracket`} className="adm-rowlink">Bracket</Link>
                       <DeleteButton action={deleteTournament.bind(null, t.id)} />
                     </span>
                   </td>

@@ -11,6 +11,8 @@ export const tournamentStatus = pgEnum("tournament_status", [
   "open", "closing", "full", "past",
 ]);
 export const tournamentMode = pgEnum("tournament_mode", ["team", "solo"]);
+export const matchBracket = pgEnum("match_bracket", ["winners", "losers", "group", "final"]);
+export const matchStatus = pgEnum("match_status", ["pending", "live", "done"]);
 
 export const games = pgTable("games", {
   id: serial("id").primaryKey(),
@@ -82,6 +84,40 @@ export const tournamentEntries = pgTable("tournament_entries", {
   unique("entry_unique_player").on(t.tournamentId, t.playerId),
   unique("entry_unique_team").on(t.tournamentId, t.teamId),
 ]);
+
+export const matches = pgTable("matches", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  round: integer("round").notNull(),
+  roundLabel: text("round_label"),
+  bracket: matchBracket("bracket").notNull().default("winners"),
+  position: integer("position").notNull(),
+  bestOf: integer("best_of").notNull().default(1),
+  status: matchStatus("status").notNull().default("pending"),
+  winnerEntryId: integer("winner_entry_id").references(() => tournamentEntries.id, { onDelete: "set null" }),
+  nextMatchId: integer("next_match_id"),
+  nextSlot: integer("next_slot"),
+  loserNextMatchId: integer("loser_next_match_id"),
+  loserNextSlot: integer("loser_next_slot"),
+  streamUrl: text("stream_url"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const matchParticipants = pgTable("match_participants", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
+  entryId: integer("entry_id").references(() => tournamentEntries.id, { onDelete: "cascade" }),
+  slot: integer("slot").notNull(),
+  score: integer("score"),
+  placement: integer("placement"),
+  points: integer("points"),
+  isWinner: boolean("is_winner").notNull().default(false),
+}, (t) => [unique("mp_unique_slot").on(t.matchId, t.slot)]);
+
+export type Match = typeof matches.$inferSelect;
+export type MatchParticipant = typeof matchParticipants.$inferSelect;
 
 export type Game = typeof games.$inferSelect;
 export type NewGame = typeof games.$inferInsert;

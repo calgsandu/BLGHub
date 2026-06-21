@@ -1,0 +1,19 @@
+import { EngineNotImplementedError, type FormatEngine } from "./types";
+import { singleElim } from "./single-elim";
+
+const ENGINES: Record<string, FormatEngine> = {
+  single_elim: singleElim,
+  // double_elim, round_robin, groups_ko, swiss, br_points — Sub-project B
+};
+
+export function getEngine(kind: string): FormatEngine {
+  const engine = ENGINES[kind];
+  if (!engine) throw new EngineNotImplementedError(kind);
+  return engine;
+}
+
+export function isEngineImplemented(kind: string): boolean {
+  return kind in ENGINES;
+}
+
+export * from "./types";

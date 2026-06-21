@@ -383,6 +383,32 @@
 .adm-members .adm-check { margin: 0; padding: 7px 10px; border: 1px solid var(--border-divider); border-radius: var(--adm-radius-sm); background: var(--blg-surface-1); }
 .adm-members .adm-check:hover { border-color: var(--adm-line); }
 
+/* ---------- Bracket ---------- */
+.adm-bracket { display: flex; gap: 30px; overflow-x: auto; padding: 6px 2px 24px; }
+.adm-bracket-col { display: flex; flex-direction: column; justify-content: space-around; gap: 16px; min-width: 236px; }
+.adm-bracket-col > h3 {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--fg-4); margin-bottom: 2px;
+}
+.adm-match {
+  background: var(--blg-surface-1); border: 1px solid var(--adm-line);
+  border-radius: var(--adm-radius-sm); overflow: hidden;
+}
+.adm-match.is-live { border-color: rgba(255, 61, 90, 0.5); box-shadow: 0 0 0 1px rgba(255,61,90,0.25); }
+.adm-match.is-final { border-color: var(--border-purple); }
+.adm-match-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; }
+.adm-match-row + .adm-match-row { border-top: 1px solid var(--border-divider); }
+.adm-match-row .nm { color: var(--fg-3); font-size: var(--fs-body-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-match-row.is-win .nm { color: var(--fg-1); font-weight: 600; }
+.adm-match-row.is-win .nm::after { content: " ✓"; color: var(--blg-win-green); }
+.adm-match-row .sc { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg-2); min-width: 18px; text-align: right; }
+.adm-match-row .tbd { color: var(--fg-4); font-style: italic; }
+.adm-match-foot { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border-divider); background: rgba(255,255,255,0.015); }
+.adm-match-foot input { width: 48px; padding: 5px 7px !important; text-align: center; }
+.adm-match-foot .sep { color: var(--fg-4); }
+.adm-match-foot .grow { flex: 1; }
+.adm-match-done { padding: 7px 12px; border-top: 1px solid var(--border-divider); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-4); }
+
 /* back link */
 .adm-back { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-3); text-decoration: none; font-size: var(--fs-caption); margin-bottom: 14px; }
 .adm-back:hover { color: var(--blg-purple-300); }
