@@ -1,11 +1,13 @@
-import { BRACKETS, type BracketMatch } from "../lib/data";
 import { getGamesMap } from "../lib/db/queries/games";
+import { getPublicBrackets } from "../lib/db/queries/live";
+import type { PublicMatch } from "../lib/tournament/live";
+import { Poller } from "../components/Poller";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Bracket-uri — BLG Hub" };
 
-function MatchCard({ m, accent }: { m: BracketMatch; accent?: "live" | "final" }) {
+function MatchCard({ m, accent }: { m: PublicMatch; accent?: "live" | "final" }) {
   const numA = typeof m.sa === "number";
   const numB = typeof m.sb === "number";
   const aWin = numA && numB && (m.sa as number) > (m.sb as number);
@@ -27,9 +29,10 @@ function MatchCard({ m, accent }: { m: BracketMatch; accent?: "live" | "final" }
 }
 
 export default async function BracketPage() {
-  const GAMES = await getGamesMap();
+  const [GAMES, brackets] = await Promise.all([getGamesMap(), getPublicBrackets()]);
   return (
     <>
+      <Poller />
       <section className="page-hero">
         <div className="arena-grid" />
         <h1>Bracket-uri <span className="accent">Active</span></h1>
@@ -37,7 +40,10 @@ export default async function BracketPage() {
       </section>
 
       <div className="ls-wrap">
-        {BRACKETS.map((b) => {
+        {brackets.length === 0 && (
+          <section className="ls-section"><div className="ls-head"><div><h2 className="ls-title">Niciun bracket activ</h2><p className="ls-sub">Bracket-urile apar aici când un turneu e generat.</p></div></div></section>
+        )}
+        {brackets.map((b) => {
           const g = GAMES[b.game];
           return (
             <section className="ls-section" key={b.tournamentId}>
