@@ -35,13 +35,21 @@
   - **Scope C (blocat):** doar tree view (table renderer = B); slot overrides amânate; fără schema nouă.
   - **Verificat:** 25 teste pass, tsc sursă curat, dev server pornește, toate 5 rutele compilează + gate admin redirect la `/autentificare`. Verificarea **interactivă** (drag-drop persist, scoring auto-avansare, banner) NU e făcută — necesită login admin (parolă) pe care agentul nu-l poate tasta. De confirmat la prima rulare logată.
   - Preview: `.claude/launch.json` (`blghub`, `pnpm dev` :3000).
+- **Faza 4 / Sub-proiect D** — Live + comentarii + polling public (commits `a934cd0`→`99f88a7`):
+  - Spec `docs/superpowers/specs/2026-06-25-live-commentary-design.md` + plan `docs/superpowers/plans/2026-06-25-live-commentary.md`.
+  - **Schema:** tabel `commentary` + enum `commentary_kind` (migrația `0002_shocking_gauntlet.sql`, **aplicată pe Neon**).
+  - Helperi puri TDD: `src/app/lib/tournament/live.ts` (`youtubeIdFromUrl`, `liveStageLabel`, `groupPublicBracket`) + 9 teste. **Bug prins de test:** „Semifinale" conține „final" → `liveStageLabel` folosește `/(^|[^a-z])final/i`.
+  - Queries: `src/app/lib/db/queries/live.ts` (`getLiveMatches`, `getCommentaryForMatch/Tournament`, `getPublicBrackets`).
+  - **Admin = tab Live workspace** (consola globală `/admin/live` amânată): `live/{page,actions,MatchLiveCard}.tsx` — toggle live, stream URL, comentarii play-by-play per meci. Actions: `setMatchLive/setMatchStream/addCommentary/deleteCommentary`.
+  - **Polling:** `src/app/components/Poller.tsx` (`router.refresh()` la 5s) montat pe `/live` + `/bracket`.
+  - **Public cablat la DB:** `/live` (meciuri status=live + embed YouTube din `streamUrl` + panou comentarii, CSS în `live/live.css`) și `/bracket` (`getPublicBrackets`). `data.ts` `LIVE_MATCHES`/`BRACKETS` nemaifolosite acolo.
+  - **Verificat live end-to-end:** 34 teste pass, tsc curat; `/bracket` randează bracket-ul real al T26, `/live` empty state OK; am injectat temporar un meci live + 2 comentarii în DB → `/live` a afișat embed + play-by-play cu stilurile pe kind, apoi **revert** (DB curat). Fluxul admin interactiv (din UI) tot necesită login.
 
 ## Ce URMEAZĂ (Faza 4, ordinea aprobată — vezi specul)
 **Spec platformă:** `docs/superpowers/specs/2026-06-21-tournament-platform-design.md` (viziune + IA + model date + decompunere A–E + detaliu A).
 
-Ordinea: **A ✅ → C ✅ → D → B → E**
-- **C ✅** — vezi mai sus.
-- **D — Live + comentarii**: tabel `commentary` (play-by-play, vezi specul §4), consolă live globală, wire public `/live` + `/bracket` cu **polling ~5s**.
+Ordinea: **A ✅ → C ✅ → D ✅ → B → E**
+- **C ✅ / D ✅** — vezi mai sus.
 - **B — restul motoarelor**: `double_elim` (folosește deja coloanele `loser_next_*`), `round_robin`, `groups_ko`, `swiss`, `br_points` — fiecare modul pe interfața din A.
 - **E — Blog admin**: tabel `posts` (specul §4), CRUD → `/blog` public. `POSTS` încă static în `data.ts`.
 
