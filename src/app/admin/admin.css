@@ -442,3 +442,24 @@
 /* --- Bracket champion banner --- */
 .adm-champion { background: linear-gradient(90deg, rgba(123, 44, 255, 0.18), transparent); border: 1px solid rgba(123, 44, 255, 0.40); border-radius: var(--adm-radius); padding: 12px 18px; font-size: var(--fs-body); margin: 0 0 20px; }
 .adm-champion strong { color: var(--blg-purple-300); }
+
+/* --- Admin Live tab --- */
+.adm-live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.adm-live-card { background: var(--blg-surface-1); border: 1px solid var(--adm-line); border-radius: var(--adm-radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.adm-live-card.is-live { border-color: rgba(31, 230, 168, 0.4); }
+.adm-live-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-live-teams { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-body-s); color: var(--fg-2); }
+.adm-live-teams .vs { color: var(--fg-4); font-size: var(--fs-caption); }
+.adm-live-teams b { color: var(--fg-1); font-variant-numeric: tabular-nums; }
+.adm-live-stream { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-input { background: var(--blg-surface-2); border: 1px solid var(--adm-line); border-radius: var(--adm-radius-sm); padding: 8px 11px; color: var(--fg-1); font: inherit; font-size: var(--fs-body-s); flex: 1 1 180px; }
+.adm-input-sm { flex: 0 0 auto; }
+.adm-hint { color: var(--blg-win-green); font-size: var(--fs-caption); }
+.adm-live-cmt { border-top: 1px solid var(--border-divider); padding-top: 12px; }
+.adm-cmt-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.adm-cmt-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-cmt-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: var(--adm-radius-sm); background: var(--blg-white-06); border-left: 3px solid var(--fg-4); font-size: var(--fs-body-s); }
+.adm-cmt-item.kind-score { border-left-color: var(--blg-purple-400); }
+.adm-cmt-item.kind-highlight { border-left-color: var(--blg-mvp-gold); }
+.adm-cmt-del { background: none; border: none; color: var(--fg-4); cursor: pointer; font-size: 16px; line-height: 1; }
+.adm-cmt-del:hover { color: var(--blg-loss); }
