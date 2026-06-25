@@ -5,6 +5,8 @@ import {
   players, teams,
 } from "../db/schema";
 import { getEngine, type EngineEntry } from "./engine";
+import { getMatchesForTournament } from "../db/queries/matches";
+import { roundRobinStandings, brPointsStandings, type StandingsMatch } from "./engine/standings";
 
 export type ServiceResult = { ok: true } | { ok: false; error: string };
 
@@ -114,7 +116,12 @@ export async function recordMatchResult(
     return { ok: false, error: "Scorurile trebuie să fie numere întregi pozitive." };
   if (scoreA === scoreB) return { ok: false, error: "Scor egal — nu există câștigător." };
 
-  const engine = getEngine("single_elim"); // Sub-project A supports single_elim only
+  const [t] = await db.select().from(tournaments).where(eq(tournaments.id, m.tournamentId));
+  const [fmt] = t?.formatId
+    ? await db.select().from(tournamentFormats).where(eq(tournamentFormats.id, t.formatId))
+    : [undefined];
+  const kind = fmt?.kind ?? "single_elim";
+  const engine = getEngine(kind);
   const effect = engine.onResult({
     match: {
       round: m.round, bracket: m.bracket, position: m.position,
@@ -135,11 +142,72 @@ export async function recordMatchResult(
 
   if (effect.advanceWinnerToMatchId != null && effect.advanceWinnerToSlot != null && effect.winnerEntryId != null) {
     await setSlotEntry(effect.advanceWinnerToMatchId, effect.advanceWinnerToSlot, effect.winnerEntryId);
-  } else if (effect.winnerEntryId != null) {
-    // final → set tournament champion
+  } else if (effect.winnerEntryId != null && m.bracket === "final") {
+    // grand/final match → set tournament champion
     await setChampion(m.tournamentId, effect.winnerEntryId);
   }
 
+  // double_elim: drop the loser into the losers bracket
+  if (effect.advanceLoserToMatchId != null && effect.advanceLoserToSlot != null && effect.loserEntryId != null) {
+    await setSlotEntry(effect.advanceLoserToMatchId, effect.advanceLoserToSlot, effect.loserEntryId);
+  }
+
+  await maybeSetStandingsChampion(m.tournamentId, kind);
+  return { ok: true };
+}
+
+/** For table formats (no final match), set champion = rank-1 entry once every match is done. */
+async function maybeSetStandingsChampion(tournamentId: number, kind: string): Promise<void> {
+  if (kind !== "round_robin" && kind !== "br_points") return;
+  const all = await getMatchesForTournament(tournamentId);
+  if (all.length === 0 || all.some((mm) => mm.status !== "done")) return;
+  const sm: StandingsMatch[] = all.map((mm) => ({
+    status: mm.status, bracket: mm.bracket,
+    participants: mm.participants.map((p) => ({
+      entryId: p.entryId, name: p.name ?? "—", score: p.score,
+      placement: p.placement, points: p.points, isWinner: p.isWinner,
+    })),
+  }));
+  const table = kind === "round_robin" ? roundRobinStandings(sm) : brPointsStandings(sm);
+  const champ = table.find((r) => r.rank === 1);
+  if (champ?.entryId != null) await setChampion(tournamentId, champ.entryId);
+}
+
+/** Record an N-player lobby result by placement (br_points). */
+export async function recordLobbyResult(
+  matchId: number, placements: { slot: number; placement: number }[],
+): Promise<ServiceResult> {
+  const [m] = await db.select().from(matches).where(eq(matches.id, matchId));
+  if (!m) return { ok: false, error: "Meci inexistent." };
+  const parts = await db.select().from(matchParticipants).where(eq(matchParticipants.matchId, matchId));
+  const bySlot = new Map(parts.map((p) => [p.slot, p]));
+  const placeBySlot = new Map(placements.map((p) => [p.slot, p.placement]));
+  for (const p of parts) {
+    const pl = placeBySlot.get(p.slot);
+    if (pl == null || !Number.isInteger(pl) || pl < 1) return { ok: false, error: "Fiecare participant are nevoie de un plasament valid." };
+  }
+  const seen = new Set<number>();
+  for (const pl of placeBySlot.values()) {
+    if (seen.has(pl)) return { ok: false, error: "Plasamente duplicate în lobby." };
+    seen.add(pl);
+  }
+
+  const [t] = await db.select().from(tournaments).where(eq(tournaments.id, m.tournamentId));
+  const [fmt] = t?.formatId ? await db.select().from(tournamentFormats).where(eq(tournamentFormats.id, t.formatId)) : [undefined];
+  const kind = fmt?.kind ?? "br_points";
+  const engine = getEngine(kind);
+  const effect = engine.onResult({
+    match: { round: m.round, bracket: m.bracket, position: m.position, nextMatchId: null, nextSlot: null, loserNextMatchId: null, loserNextSlot: null },
+    participants: parts.map((p) => ({ slot: p.slot, entryId: p.entryId })),
+    scores: parts.map((p) => ({ slot: p.slot, score: placeBySlot.get(p.slot)! })),
+  });
+  for (const pp of effect.perParticipant) {
+    await db.update(matchParticipants)
+      .set({ points: pp.score, placement: placeBySlot.get(pp.slot)!, isWinner: pp.isWinner })
+      .where(eq(matchParticipants.id, bySlot.get(pp.slot)!.id));
+  }
+  await db.update(matches).set({ status: "done", winnerEntryId: effect.winnerEntryId }).where(eq(matches.id, matchId));
+  await maybeSetStandingsChampion(m.tournamentId, kind);
   return { ok: true };
 }
 

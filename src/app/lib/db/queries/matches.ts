@@ -7,6 +7,8 @@ export type MatchParticipantView = {
   entryId: number | null;
   name: string | null;
   score: number | null;
+  placement: number | null;
+  points: number | null;
   isWinner: boolean;
 };
 
@@ -39,6 +41,8 @@ export async function getMatchesForTournament(tournamentId: number): Promise<Mat
       slot: matchParticipants.slot,
       entryId: matchParticipants.entryId,
       score: matchParticipants.score,
+      placement: matchParticipants.placement,
+      points: matchParticipants.points,
       isWinner: matchParticipants.isWinner,
       playerName: players.name,
       teamName: teams.name,
@@ -65,7 +69,8 @@ export async function getMatchesForTournament(tournamentId: number): Promise<Mat
     if (r.slot != null) {
       m.participants.push({
         slot: r.slot, entryId: r.entryId, name: r.playerName ?? r.teamName ?? null,
-        score: r.score, isWinner: r.isWinner ?? false,
+        score: r.score, placement: r.placement ?? null, points: r.points ?? null,
+        isWinner: r.isWinner ?? false,
       });
     }
   }

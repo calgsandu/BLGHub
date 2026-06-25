@@ -34,12 +34,12 @@ describe("deriveStandings", () => {
   it("takes the champion from the done final match winner", () => {
     const matches: MatchView[] = [
       m({ round: 1, roundLabel: "Semifinale", bracket: "winners", participants: [
-        { slot: 1, entryId: 1, name: "A", score: 2, isWinner: true },
-        { slot: 2, entryId: 2, name: "B", score: 1, isWinner: false },
+        { slot: 1, entryId: 1, name: "A", score: 2, placement: null, points: null, isWinner: true },
+        { slot: 2, entryId: 2, name: "B", score: 1, placement: null, points: null, isWinner: false },
       ] }),
       m({ round: 2, roundLabel: "Finală", bracket: "final", participants: [
-        { slot: 1, entryId: 1, name: "A", score: 3, isWinner: true },
-        { slot: 2, entryId: 3, name: "C", score: 0, isWinner: false },
+        { slot: 1, entryId: 1, name: "A", score: 3, placement: null, points: null, isWinner: true },
+        { slot: 2, entryId: 3, name: "C", score: 0, placement: null, points: null, isWinner: false },
       ] }),
     ];
     const s = deriveStandings(matches);
@@ -50,8 +50,8 @@ describe("deriveStandings", () => {
   it("yields no champion while the final is not done", () => {
     const matches: MatchView[] = [
       m({ round: 1, roundLabel: "Finală", bracket: "final", status: "pending", participants: [
-        { slot: 1, entryId: 1, name: "A", score: null, isWinner: false },
-        { slot: 2, entryId: 2, name: "B", score: null, isWinner: false },
+        { slot: 1, entryId: 1, name: "A", score: null, placement: null, points: null, isWinner: false },
+        { slot: 2, entryId: 2, name: "B", score: null, placement: null, points: null, isWinner: false },
       ] }),
     ];
     expect(deriveStandings(matches).champion).toBeNull();
