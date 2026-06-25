@@ -2,12 +2,14 @@ import { EngineNotImplementedError, type FormatEngine } from "./types";
 import { singleElim } from "./single-elim";
 import { doubleElim } from "./double-elim";
 import { roundRobin } from "./round-robin";
+import { brPoints } from "./br-points";
 
 const ENGINES: Record<string, FormatEngine> = {
   single_elim: singleElim,
   double_elim: doubleElim,
   round_robin: roundRobin,
-  // groups_ko, swiss, br_points — Sub-project B
+  br_points: brPoints,
+  // groups_ko, swiss — Sub-project B2
 };
 
 export function getEngine(kind: string): FormatEngine {
