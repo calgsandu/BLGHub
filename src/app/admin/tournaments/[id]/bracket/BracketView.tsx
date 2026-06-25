@@ -1,5 +1,7 @@
 import type { MatchView } from "../../../../lib/db/queries/matches";
+import { roundRobinStandings, brPointsStandings, type StandingsMatch, type StandingRow } from "../../../../lib/tournament/engine/standings";
 import { MatchScoreForm } from "./MatchScoreForm";
+import { LobbyResultForm } from "./LobbyResultForm";
 
 function MatchCard({ m, tournamentId }: { m: MatchView; tournamentId: number }) {
   const p1 = m.participants.find((p) => p.slot === 1);
@@ -14,44 +16,124 @@ function MatchCard({ m, tournamentId }: { m: MatchView; tournamentId: number }) 
   );
   return (
     <div className={cls}>
-      {row(p1)}
-      {row(p2)}
+      {row(p1)}{row(p2)}
       {ready && <MatchScoreForm matchId={m.id} tournamentId={tournamentId} />}
       {m.status === "done" && <div className="adm-match-done">Final</div>}
     </div>
   );
 }
 
+function Columns({ matches, tournamentId }: { matches: MatchView[]; tournamentId: number }) {
+  const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
+  return (
+    <div className="adm-bracket">
+      {rounds.map((r) => {
+        const col = matches.filter((m) => m.round === r).sort((a, b) => a.position - b.position);
+        return (
+          <div key={r} className="adm-bracket-col">
+            <h4>{col[0]?.roundLabel ?? `Runda ${r}`}</h4>
+            {col.map((m) => <MatchCard key={m.id} m={m} tournamentId={tournamentId} />)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function StandingsTable({ rows, br }: { rows: StandingRow[]; br?: boolean }) {
+  return (
+    <div className="adm-table-wrap" style={{ marginTop: 20 }}>
+      <table className="adm-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Participant</th><th className="num">J</th>
+            {br ? <th className="num">Top1</th> : <><th className="num">V</th><th className="num">E</th><th className="num">Î</th></>}
+            <th className="num">Pct</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.entryId ?? r.name}>
+              <td className="num">{r.rank}</td><td>{r.name}</td>
+              <td className="num">{r.played}</td>
+              {br ? <td className="num">{r.wins}</td> : <><td className="num">{r.wins}</td><td className="num">{r.draws}</td><td className="num">{r.losses}</td></>}
+              <td className="num"><strong>{r.points}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function toStandingsMatch(matches: MatchView[]): StandingsMatch[] {
+  return matches.map((m) => ({
+    status: m.status, bracket: m.bracket,
+    participants: m.participants.map((p) => ({
+      entryId: p.entryId, name: p.name ?? "—", score: p.score, placement: p.placement, points: p.points, isWinner: p.isWinner,
+    })),
+  }));
+}
+
 export function BracketView({
-  matches, shape, tournamentId,
+  matches, shape, tournamentId, kind,
 }: {
   matches: MatchView[];
   shape: "tree" | "table";
   tournamentId: number;
+  kind: string;
 }) {
-  if (shape === "table") {
+  if (shape === "tree") {
+    const sides: { key: "winners" | "losers" | "final"; label: string }[] = [
+      { key: "winners", label: "Winners Bracket" },
+      { key: "losers", label: "Losers Bracket" },
+      { key: "final", label: "Grand Final" },
+    ];
+    const present = sides.filter((s) => matches.some((m) => m.bracket === s.key));
+    const single = present.length <= 1;
     return (
-      <div className="adm-table-wrap">
-        <div className="adm-empty"><p>Vizualizarea tabel pentru acest format vine în Sub-proiect B.</p></div>
+      <div>
+        {present.map((s) => {
+          const side = matches.filter((m) => m.bracket === s.key);
+          return (
+            <section key={s.key} style={{ marginBottom: 28 }}>
+              {!single && <h3 className="adm-bracket-side">{s.label}</h3>}
+              <Columns matches={side} tournamentId={tournamentId} />
+            </section>
+          );
+        })}
       </div>
     );
   }
-  const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
-  const byRound = rounds.map((r) => ({
-    round: r,
-    label: matches.find((m) => m.round === r)?.roundLabel ?? `Runda ${r}`,
-    matches: matches.filter((m) => m.round === r).sort((a, b) => a.position - b.position),
-  }));
+
+  // table shape
+  const isBr = kind === "br_points";
+  const standings = isBr ? brPointsStandings(toStandingsMatch(matches)) : roundRobinStandings(toStandingsMatch(matches));
+  const byRound = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
   return (
-    <div className="adm-bracket">
-      {byRound.map((col) => (
-        <div key={col.round} className="adm-bracket-col">
-          <h3>{col.label}</h3>
-          {col.matches.map((m) => (
-            <MatchCard key={m.id} m={m} tournamentId={tournamentId} />
-          ))}
-        </div>
-      ))}
+    <div>
+      {isBr
+        ? byRound.map((r) => {
+            const lobby = matches.find((m) => m.round === r)!;
+            return (
+              <section key={r} style={{ marginBottom: 18 }}>
+                <h4>{lobby.roundLabel ?? `Lobby ${r}`}</h4>
+                <LobbyResultForm m={lobby} tournamentId={tournamentId} />
+              </section>
+            );
+          })
+        : byRound.map((r) => {
+            const col = matches.filter((m) => m.round === r).sort((a, b) => a.position - b.position);
+            return (
+              <section key={r} style={{ marginBottom: 14 }}>
+                <h4>{col[0]?.roundLabel ?? `Runda ${r}`}</h4>
+                <div className="adm-rr-list">
+                  {col.map((m) => <MatchCard key={m.id} m={m} tournamentId={tournamentId} />)}
+                </div>
+              </section>
+            );
+          })}
+      <StandingsTable rows={standings} br={isBr} />
     </div>
   );
 }

@@ -1,9 +1,20 @@
 import { notFound } from "next/navigation";
 import { getTournamentById } from "../../../../lib/db/queries/tournaments";
+import { getFormatById } from "../../../../lib/db/queries/formats";
 import { getMatchesForTournament } from "../../../../lib/db/queries/matches";
 import { deriveStandings } from "../../../../lib/tournament/workspace";
+import { roundRobinStandings, brPointsStandings, type StandingsMatch } from "../../../../lib/tournament/engine/standings";
 
 export const dynamic = "force-dynamic";
+
+function toStandingsMatch(matches: Awaited<ReturnType<typeof getMatchesForTournament>>): StandingsMatch[] {
+  return matches.map((m) => ({
+    status: m.status, bracket: m.bracket,
+    participants: m.participants.map((p) => ({
+      entryId: p.entryId, name: p.name ?? "—", score: p.score, placement: p.placement, points: p.points, isWinner: p.isWinner,
+    })),
+  }));
+}
 
 export default async function ResultsTab({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,9 +22,47 @@ export default async function ResultsTab({ params }: { params: Promise<{ id: str
   const t = await getTournamentById(tournamentId);
   if (!t) notFound();
 
-  const matches = await getMatchesForTournament(tournamentId);
-  const { champion, rounds } = deriveStandings(matches);
+  const [matches, fmt] = await Promise.all([
+    getMatchesForTournament(tournamentId),
+    t.formatId ? getFormatById(t.formatId) : Promise.resolve(undefined),
+  ]);
 
+  // Table formats (group matches) → standings table.
+  if (matches.some((m) => m.bracket === "group")) {
+    const isBr = fmt?.kind === "br_points";
+    const rows = isBr ? brPointsStandings(toStandingsMatch(matches)) : roundRobinStandings(toStandingsMatch(matches));
+    const champ = rows.find((r) => r.rank === 1 && (matches.every((m) => m.status === "done")));
+    return (
+      <div>
+        <h2>Rezultate</h2>
+        {champ && <div className="adm-champion">🏆 Campion: <strong>{champ.name}</strong></div>}
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Participant</th><th className="num">J</th>
+                {isBr ? <th className="num">Top1</th> : <><th className="num">V</th><th className="num">E</th><th className="num">Î</th></>}
+                <th className="num">Pct</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.entryId ?? r.name}>
+                  <td className="num">{r.rank}</td><td>{r.name}</td>
+                  <td className="num">{r.played}</td>
+                  {isBr ? <td className="num">{r.wins}</td> : <><td className="num">{r.wins}</td><td className="num">{r.draws}</td><td className="num">{r.losses}</td></>}
+                  <td className="num"><strong>{r.points}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  // Tree formats → per-round results.
+  const { champion, rounds } = deriveStandings(matches);
   if (rounds.length === 0) {
     return (
       <div>

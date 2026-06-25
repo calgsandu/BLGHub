@@ -463,3 +463,13 @@
 .adm-cmt-item.kind-highlight { border-left-color: var(--blg-mvp-gold); }
 .adm-cmt-del { background: none; border: none; color: var(--fg-4); cursor: pointer; font-size: 16px; line-height: 1; }
 .adm-cmt-del:hover { color: var(--blg-loss); }
+
+/* --- Table-format brackets (round_robin / br_points) --- */
+.adm-bracket-side { font-size: var(--fs-body); color: var(--blg-purple-300); margin: 0 0 12px; }
+.adm-rr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.adm-lobby { background: var(--blg-surface-1); border: 1px solid var(--adm-line); border-radius: var(--adm-radius); padding: 14px; max-width: 420px; }
+.adm-lobby-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-lobby-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-lobby-name { font-size: var(--fs-body-s); color: var(--fg-2); }
+.adm-lobby-pts { font-size: var(--fs-caption); color: var(--blg-purple-300); font-variant-numeric: tabular-nums; }
+.adm-lobby-row input { max-width: 70px; }

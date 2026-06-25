@@ -3,8 +3,26 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../lib/auth/session";
-import { generateBracket, recordMatchResult } from "../../../../lib/tournament/service";
+import { generateBracket, recordMatchResult, recordLobbyResult } from "../../../../lib/tournament/service";
 import { parseRequired, type ActionState } from "../../../../lib/admin/validation";
+
+export async function recordLobbyAction(
+  matchId: number, tournamentId: number, _prev: ActionState, fd: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const placements: { slot: number; placement: number }[] = [];
+  for (const [k, v] of fd.entries()) {
+    if (!k.startsWith("place_")) continue;
+    const slot = Number(k.slice("place_".length));
+    const placement = Number(v);
+    if (!Number.isInteger(slot) || !Number.isInteger(placement)) return { error: "Plasament invalid." };
+    placements.push({ slot, placement });
+  }
+  const res = await recordLobbyResult(matchId, placements);
+  if (!res.ok) return { error: res.error };
+  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
+  return { ok: true };
+}
 
 export async function generateBracketAction(tournamentId: number): Promise<void> {
   await requireAdmin();

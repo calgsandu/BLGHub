@@ -65,7 +65,7 @@ export default async function BracketTab({
           </div>
         </div>
       ) : (
-        <BracketView matches={allMatches} shape={shape} tournamentId={tournamentId} />
+        <BracketView matches={allMatches} shape={shape} tournamentId={tournamentId} kind={fmt?.kind ?? "single_elim"} />
       )}
     </div>
   );
