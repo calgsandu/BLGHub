@@ -428,3 +428,13 @@
 .adm-tab:hover { color: var(--fg-1); }
 .adm-tab.is-active { color: var(--fg-1); border-bottom-color: var(--blg-purple-500); }
 .adm-tab-panel { min-height: 200px; }
+
+/* --- Seeding drag-drop --- */
+.adm-seed-hint { font-size: var(--fs-caption); color: var(--fg-3); margin: 0 0 10px; }
+.adm-seed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-seed-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--blg-surface-1); border: 1px solid var(--adm-line); border-radius: var(--adm-radius-sm); cursor: grab; user-select: none; }
+.adm-seed-row:active { cursor: grabbing; }
+.adm-seed-handle { color: var(--fg-4); font-size: 16px; }
+.adm-seed-num { min-width: 22px; font-weight: 700; color: var(--blg-purple-300); font-variant-numeric: tabular-nums; }
+.adm-seed-name { font-weight: 600; color: var(--fg-1); }
+.adm-msg-warn { color: var(--blg-mvp-gold); background: rgba(255, 210, 63, 0.08); border-color: rgba(255, 210, 63, 0.28); }
