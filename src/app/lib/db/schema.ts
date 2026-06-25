@@ -116,6 +116,18 @@ export const matchParticipants = pgTable("match_participants", {
   isWinner: boolean("is_winner").notNull().default(false),
 }, (t) => [unique("mp_unique_slot").on(t.matchId, t.slot)]);
 
+export const commentaryKind = pgEnum("commentary_kind", ["info", "score", "highlight"]);
+
+export const commentary = pgTable("commentary", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  kind: commentaryKind("kind").notNull().default("info"),
+  author: text("author"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type Commentary = typeof commentary.$inferSelect;
+
 export type Match = typeof matches.$inferSelect;
 export type MatchParticipant = typeof matchParticipants.$inferSelect;
 
