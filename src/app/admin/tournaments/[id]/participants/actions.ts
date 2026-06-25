@@ -49,12 +49,11 @@ export async function reseedEntries(
   if (orderedEntryIds.length !== valid.size || orderedEntryIds.some((id) => !valid.has(id))) {
     return { error: "Listă de seeding invalidă." };
   }
+  // neon-http driver has no interactive transactions — sequential updates (like service.ts).
   const updates = computeReseed(orderedEntryIds);
-  await db.transaction(async (tx) => {
-    for (const u of updates) {
-      await tx.update(tournamentEntries).set({ seed: u.seed }).where(eq(tournamentEntries.id, u.entryId));
-    }
-  });
+  for (const u of updates) {
+    await db.update(tournamentEntries).set({ seed: u.seed }).where(eq(tournamentEntries.id, u.entryId));
+  }
   revalidatePath(`/admin/tournaments/${tournamentId}/participants`);
   return { ok: true };
 }
