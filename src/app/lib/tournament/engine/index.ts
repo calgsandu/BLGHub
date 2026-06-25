@@ -16,4 +16,12 @@ export function isEngineImplemented(kind: string): boolean {
   return kind in ENGINES;
 }
 
+export function getEngineShape(kind: string): "tree" | "table" {
+  try {
+    return getEngine(kind).shape;
+  } catch {
+    return "tree";
+  }
+}
+
 export * from "./types";

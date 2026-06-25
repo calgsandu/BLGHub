@@ -438,3 +438,7 @@
 .adm-seed-num { min-width: 22px; font-weight: 700; color: var(--blg-purple-300); font-variant-numeric: tabular-nums; }
 .adm-seed-name { font-weight: 600; color: var(--fg-1); }
 .adm-msg-warn { color: var(--blg-mvp-gold); background: rgba(255, 210, 63, 0.08); border-color: rgba(255, 210, 63, 0.28); }
+
+/* --- Bracket champion banner --- */
+.adm-champion { background: linear-gradient(90deg, rgba(123, 44, 255, 0.18), transparent); border: 1px solid rgba(123, 44, 255, 0.40); border-radius: var(--adm-radius); padding: 12px 18px; font-size: var(--fs-body); margin: 0 0 20px; }
+.adm-champion strong { color: var(--blg-purple-300); }
