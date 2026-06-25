@@ -28,12 +28,19 @@
   - Service: `src/app/lib/tournament/service.ts` — `generateBracket` (seed→arbore, bye auto), `recordMatchResult` (scor→câștigător→auto-avansare, campion la finală).
   - UI: `src/app/admin/tournaments/[id]/bracket/` (generezi, scor inline, arbore). Link „Bracket" în lista turnee.
   - Verificat live: Aurochs League, 4 echipe → scor semifinală → câștigătorul urcă automat în finală.
+- **Faza 4 / Sub-proiect C** — Tournament Workspace (commits `79238cf`→`f106628`):
+  - Spec `docs/superpowers/specs/2026-06-25-tournament-workspace-design.md` + plan `docs/superpowers/plans/2026-06-25-tournament-workspace.md`.
+  - Shell cu taburi nested-route sub `admin/tournaments/[id]/`: `layout.tsx`+`WorkspaceTabs.tsx`, segmente `setup/` (editul mutat), `participants/` (înscrieri + **seeding drag-drop @dnd-kit** → `reseedEntries`), `bracket/` (BracketView extras, banner campion), `live/` (placeholder pt D), `results/` (read-only, `deriveStandings`). `[id]/page.tsx` redirect → setup.
+  - Helperi puri TDD: `src/app/lib/tournament/workspace.ts` (`computeReseed`, `deriveStandings`) + 6 teste.
+  - **Scope C (blocat):** doar tree view (table renderer = B); slot overrides amânate; fără schema nouă.
+  - **Verificat:** 25 teste pass, tsc sursă curat, dev server pornește, toate 5 rutele compilează + gate admin redirect la `/autentificare`. Verificarea **interactivă** (drag-drop persist, scoring auto-avansare, banner) NU e făcută — necesită login admin (parolă) pe care agentul nu-l poate tasta. De confirmat la prima rulare logată.
+  - Preview: `.claude/launch.json` (`blghub`, `pnpm dev` :3000).
 
 ## Ce URMEAZĂ (Faza 4, ordinea aprobată — vezi specul)
-**Spec complet:** `docs/superpowers/specs/2026-06-21-tournament-platform-design.md` (viziune + IA + model date + decompunere A–E + detaliu A).
+**Spec platformă:** `docs/superpowers/specs/2026-06-21-tournament-platform-design.md` (viziune + IA + model date + decompunere A–E + detaliu A).
 
-Ordinea: **A ✅ → C → D → B → E**
-- **C — Tournament Workspace**: taburi pe etape (Setup·Participanți+Seeding·Bracket·Live·Rezultate), **seeding drag-drop** (`@dnd-kit`), bracket lustruit (arbore + **tabel** pt formate non-arbore), scor inline.
+Ordinea: **A ✅ → C ✅ → D → B → E**
+- **C ✅** — vezi mai sus.
 - **D — Live + comentarii**: tabel `commentary` (play-by-play, vezi specul §4), consolă live globală, wire public `/live` + `/bracket` cu **polling ~5s**.
 - **B — restul motoarelor**: `double_elim` (folosește deja coloanele `loser_next_*`), `round_robin`, `groups_ko`, `swiss`, `br_points` — fiecare modul pe interfața din A.
 - **E — Blog admin**: tabel `posts` (specul §4), CRUD → `/blog` public. `POSTS` încă static în `data.ts`.
