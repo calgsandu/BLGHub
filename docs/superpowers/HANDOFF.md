@@ -48,9 +48,17 @@
 ## Ce URMEAZĂ (Faza 4, ordinea aprobată — vezi specul)
 **Spec platformă:** `docs/superpowers/specs/2026-06-21-tournament-platform-design.md` (viziune + IA + model date + decompunere A–E + detaliu A).
 
-Ordinea: **A ✅ → C ✅ → D ✅ → B → E**
+Ordinea: **A ✅ → C ✅ → D ✅ → B1 ✅ → B2 → E**
 - **C ✅ / D ✅** — vezi mai sus.
-- **B — restul motoarelor**: `double_elim` (folosește deja coloanele `loser_next_*`), `round_robin`, `groups_ko`, `swiss`, `br_points` — fiecare modul pe interfața din A.
+- **B1 ✅ — Tier 1 motoare** (commits `59952b0`→`a12d69a`; spec `…/specs/2026-06-26-format-engines-tier1-design.md`, plan `…/plans/2026-06-26-format-engines-tier1.md`):
+  - **`double_elim`** (tree, `engine/double-elim.ts`): winners+losers+grand final upfront, rutare loser via `loserNextMatchKey`. LB = perechi minor/major, pairing pozițional (fără crossover). TDD incl. invariant „niciun slot-țintă alimentat de 2 surse" (N=4/8/16).
+  - **`round_robin`** (table, `engine/round-robin.ts`): circle method, egaluri permise.
+  - **`br_points`** (table, `engine/br-points.ts`): R lobby-uri × N jucători, plasament→puncte (default `[10,8,6,5,4,3,2,1]`).
+  - **`engine/standings.ts`**: `roundRobinStandings` (3/1/0) + `brPointsStandings` (sumă puncte). TDD.
+  - **Service generalizat** (`service.ts`): folosește motorul REAL al turneului (înainte hardcoda single_elim — bug reparat), avansare loser, `recordLobbyResult(matchId, placements)` (cale N-jucători), `maybeSetStandingsChampion` (campion = rank-1 când toate done, pt formate table).
+  - **UI:** `BracketView` ramifică tree (secțiuni winners/losers/final) vs table (listă meciuri/lobby + tabel clasament); `LobbyResultForm` (input plasament/participant); `recordLobbyAction`; Results tab arată clasament pt formate group. `MatchView` + extins cu `placement`/`points`.
+  - **Verificat live end-to-end** (script tsx izolat, temp tournaments, apoi cleanup): double_elim generează 3WB+2LB+1GF și se joacă complet la 1 campion; round_robin clasament 3/1/0 corect; br_points puncte însumate corect. 54 teste pass, tsc curat. DB lăsat curat (T25/T26 neatinse).
+- **B2 — motoarele cu extensie de interfață**: `swiss` (pairing rundă-cu-rundă → cere `generateNextRound`), `groups_ko` (grupe→KO, seeding two-phase). Cer schimbare de interfață, separate intenționat.
 - **E — Blog admin**: tabel `posts` (specul §4), CRUD → `/blog` public. `POSTS` încă static în `data.ts`.
 
 **Decizii blocate:** polling (nu websockets); toate 6 formate prin motor pluggable; comentarii play-by-play per meci; drag-drop `@dnd-kit`.
