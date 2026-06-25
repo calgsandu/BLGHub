@@ -1,12 +1,35 @@
 import { getGamesMap } from "../lib/db/queries/games";
-import { LIVE_MATCHES } from "../lib/data";
-import LiveClient from "./LiveClient";
+import { getLiveMatches, getCommentaryForMatch } from "../lib/db/queries/live";
+import { liveStageLabel } from "../lib/tournament/live";
+import { Poller } from "../components/Poller";
+import LiveClient, { type LiveMatch } from "./LiveClient";
+import "./live.css";
 
 export const dynamic = "force-dynamic";
-
 export const metadata = { title: "Live Acum — BLG Hub" };
 
+type Cmt = { id: number; body: string; kind: string };
+
 export default async function LivePage() {
-  const GAMES = await getGamesMap();
-  return <LiveClient GAMES={GAMES} matches={LIVE_MATCHES} />;
+  const [GAMES, live] = await Promise.all([getGamesMap(), getLiveMatches()]);
+  const matches: LiveMatch[] = live.map((m) => ({
+    matchId: m.matchId,
+    game: m.game,
+    a: m.a, b: m.b, sa: m.sa, sb: m.sb,
+    stage: liveStageLabel(m.roundLabel, m.bracket),
+    streamUrl: m.streamUrl,
+  }));
+
+  const commentsByMatch: Record<number, Cmt[]> = {};
+  if (matches.length) {
+    const first = await getCommentaryForMatch(matches[0].matchId);
+    commentsByMatch[matches[0].matchId] = first.map((c) => ({ id: c.id, body: c.body, kind: c.kind }));
+  }
+
+  return (
+    <>
+      <Poller />
+      <LiveClient GAMES={GAMES} matches={matches} commentsByMatch={commentsByMatch} />
+    </>
+  );
 }

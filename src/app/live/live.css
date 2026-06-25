@@ -1,0 +1,7 @@
+/* --- Live play-by-play (Sub-project D) --- */
+.live-cmt { margin-top: 24px; }
+.live-cmt-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.live-cmt-item { padding: 10px 14px; border-radius: 10px; background: var(--blg-white-06); border-left: 3px solid var(--fg-4); }
+.live-cmt-item.kind-score { border-left-color: var(--blg-purple-400); }
+.live-cmt-item.kind-highlight { border-left-color: var(--blg-mvp-gold); }
+.player-empty { display: grid; place-items: center; color: var(--fg-4); min-height: 200px; background: var(--blg-surface-2); border-radius: 12px; }
