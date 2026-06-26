@@ -70,6 +70,8 @@ export const tournaments = pgTable("tournaments", {
   formatId: integer("format_id").references(() => tournamentFormats.id),
   winnerPlayerId: integer("winner_player_id").references(() => players.id),
   winnerTeamId: integer("winner_team_id").references(() => teams.id),
+  faceitChampionshipId: text("faceit_championship_id"),
+  faceitGameKey: text("faceit_game_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

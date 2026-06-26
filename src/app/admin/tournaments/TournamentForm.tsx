@@ -94,6 +94,21 @@ export function TournamentForm({
         </div>
       </div>
 
+      <div className="adm-grid-2">
+        <Field
+          label="FACEIT Championship ID"
+          name="faceitChampionshipId"
+          defaultValue={tournament?.faceitChampionshipId ?? ""}
+          placeholder="ex: 1a2b3c4d-..."
+        />
+        <Field
+          label="FACEIT game key (opțional)"
+          name="faceitGameKey"
+          defaultValue={tournament?.faceitGameKey ?? ""}
+          placeholder="cs2"
+        />
+      </div>
+
       <div className="adm-form-actions"><SubmitButton>{tournament ? "Salvează" : "Adaugă turneu"}</SubmitButton></div>
     </form>
   );

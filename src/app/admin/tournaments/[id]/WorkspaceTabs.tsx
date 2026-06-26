@@ -8,6 +8,7 @@ const TABS = [
   { seg: "bracket", label: "Bracket" },
   { seg: "live", label: "Live" },
   { seg: "results", label: "Rezultate" },
+  { seg: "ranking", label: "Ranking" },
 ] as const;
 
 export function WorkspaceTabs({ id }: { id: number }) {

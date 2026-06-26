@@ -33,6 +33,8 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
     maxSlots: maxRaw ? Number(maxRaw) : null,
     winnerPlayerId: wpRaw ? Number(wpRaw) : null,
     winnerTeamId: wtRaw ? Number(wtRaw) : null,
+    faceitChampionshipId: parseRequired(fd, "faceitChampionshipId") || null,
+    faceitGameKey: parseRequired(fd, "faceitGameKey") || null,
   } };
 }
 
