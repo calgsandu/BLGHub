@@ -33,11 +33,11 @@ async function faceitSnapshot(nickname: string): Promise<{ elo: number | null; l
 
 // Real partners of BLG HUB (per @blghub.md tournament posters).
 const PARTNER_ROWS = [
-  { name: "iziPlay",      url: "https://www.instagram.com/iziplay.md",   tier: "principal" as const, sortOrder: 1 },
-  { name: "NeoComputers", url: "https://www.instagram.com/neocomputermd", tier: "partener"  as const, sortOrder: 2 },
-  { name: "FB Kits",      url: "https://www.instagram.com/fbkits.store", tier: "partener"  as const, sortOrder: 3 },
-  { name: "Cinstit",      url: "https://www.instagram.com/cinstit.md",   tier: "partener"  as const, sortOrder: 4 },
-  { name: "3D Print",     url: "https://www.instagram.com/3dprint.md",   tier: "partener"  as const, sortOrder: 5 },
+  { name: "iziPlay",      url: "https://www.instagram.com/iziplay.md",   logoUrl: "/partners/iziplay.jpg",      tier: "principal" as const, sortOrder: 1 },
+  { name: "NeoComputers", url: "https://www.instagram.com/neocomputermd", logoUrl: "/partners/neocomputers.jpg", tier: "partener"  as const, sortOrder: 2 },
+  { name: "FB Kits",      url: "https://www.instagram.com/fbkits.store", logoUrl: "/partners/fbkits.jpg",        tier: "partener"  as const, sortOrder: 3 },
+  { name: "Cinstit",      url: "https://www.instagram.com/cinstit.md",   logoUrl: "/partners/cinstit.jpg",      tier: "partener"  as const, sortOrder: 4 },
+  { name: "3D Print",     url: "https://www.instagram.com/3dprint.md",   logoUrl: "/partners/3dprint.jpg",      tier: "partener"  as const, sortOrder: 5 },
 ];
 
 // Real games BLG HUB runs (per @blghub.md): EA FC 26, CS2, UFC, Clash Royale.
@@ -48,6 +48,9 @@ const GAME_ROWS = [
   { slug: "cs2",         name: "Counter-Strike 2", short: "CS2",      steamAppId: 730,     imageUrl: "/games/cs2.jpg",         tint: "#F8C9D4", tag: "FPS",      live: true, posY: "45%" },
   { slug: "ufc",         name: "EA Sports UFC",    short: "UFC",      steamAppId: null,    imageUrl: "/games/ufc.jpg",         tint: "#FCE8A2", tag: "FIGHT",    live: true, posY: "40%" },
   { slug: "clashroyale", name: "Clash Royale",     short: "CLASH R.", steamAppId: null,    imageUrl: "/games/clashroyale.jpg", tint: "#C8E0F4", tag: "STRATEGY", live: true, posY: "42%" },
+  { slug: "dota2",       name: "Dota 2",           short: "DOTA 2",   steamAppId: 570,     imageUrl: null,                     tint: "#E0C7B0", tag: "MOBA",     live: false, posY: "30%" },
+  { slug: "tekken8",     name: "Tekken 8",         short: "TEKKEN 8", steamAppId: 1778820, imageUrl: null,                     tint: "#E6B9C2", tag: "FIGHT",    live: false, posY: "28%" },
+  { slug: "r6",          name: "Rainbow Six Siege", short: "R6",      steamAppId: 359550,  imageUrl: null,                     tint: "#B9CFE6", tag: "FPS",      live: false, posY: "30%" },
 ] as const;
 
 // Real CS2 rosters from @blghub.md (BLG CS2 Cup #1).

@@ -42,12 +42,18 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
   return (
     <>
-      <section className="page-hero td-hero" style={{ ["--card-tint" as string]: g?.tint } as React.CSSProperties}>
+      <section className="td-hero" style={{ ["--card-tint" as string]: g?.tint } as React.CSSProperties}>
         <div className="td-hero-art" style={{ backgroundImage: heroBg }} aria-hidden />
-        <div className="arena-grid" />
         <div className="td-hero-inner">
           <Link href="/turnee" className="ls-ghost-btn td-back">← Toate turneele</Link>
-          <span className="tnt-game-tag">{g?.short ?? tn.gameSlug} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+          <div className="td-hero-tags">
+            <span className="tnt-game-tag">{g?.short ?? tn.gameSlug} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+            {tn.status === "past" ? (
+              <span className="tnt-pill closing">Încheiat</span>
+            ) : (
+              <span className="tnt-pill open">Înscrieri deschise</span>
+            )}
+          </div>
           <h1>{tn.name}</h1>
           {tn.description && <p className="td-desc">{tn.description}</p>}
         </div>

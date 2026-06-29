@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { gameArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
-import { getActiveTournaments, getPastTournaments } from "../lib/db/queries/tournaments";
+import { getActiveTournaments } from "../lib/db/queries/tournaments";
+import { Winners } from "../components/Winners";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,6 @@ export const metadata = { title: "Turnee — BLG Hub" };
 export default async function TurneePage() {
   const GAMES = await getGamesMap();
   const tournaments = await getActiveTournaments();
-  const past = await getPastTournaments();
 
   return (
     <>
@@ -90,38 +90,7 @@ export default async function TurneePage() {
           )}
         </section>
 
-        <section className="ls-section">
-          <div className="ls-head">
-            <div>
-              <h2 className="ls-title">Turnee anterioare</h2>
-              <p className="ls-sub">Câștigătorii edițiilor trecute și premiile distribuite.</p>
-            </div>
-          </div>
-          <div className="lb-table">
-            <div className="lb-head">
-              <span>Turneu</span>
-              <span>Joc · Mod</span>
-              <span className="num">Câștigător</span>
-              <span className="num">Dată</span>
-              <span></span>
-            </div>
-            {past.map((p) => {
-              const g = GAMES[p.gameSlug];
-              const dateStr = p.startsAt
-                ? p.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" })
-                : "—";
-              return (
-                <div className="lb-row" key={p.id}>
-                  <Link href={`/turnee/${p.slug}`} className="lb-name-link" style={{ fontFamily: "var(--font-display)", fontSize: 16, textTransform: "uppercase" }}>{p.name}</Link>
-                  <span className="lb-tag">{g?.short ?? p.gameSlug} · {p.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
-                  <span className="lb-pts">🏆 {p.winner ?? "—"}</span>
-                  <span className="lb-wl mono">{dateStr}</span>
-                  <span className="lb-tag" style={{ color: "var(--blg-mvp-gold)" }}>{p.prize ?? "—"}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <Winners />
       </div>
     </>
   );
