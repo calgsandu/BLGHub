@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POSTS } from "../../lib/data";
-import { STEAM_HEADER } from "../../lib/steam";
+import { gameArt } from "../../lib/steam";
 import { getGamesMap } from "../../lib/db/queries/games";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             style={{
               height: 340,
               borderRadius: 16,
-              backgroundImage: g?.steamAppId ? `url(${STEAM_HEADER(g.steamAppId)})` : undefined,
+              backgroundImage: gameArt(g, "banner"),
               backgroundSize: "cover",
               backgroundPosition: "center",
               marginBottom: 40,
@@ -46,17 +46,13 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <p style={{ fontSize: 18, lineHeight: 1.7, marginBottom: 24, color: "var(--fg-2)" }}>
             {post.excerpt}
           </p>
-          <p style={{ fontSize: 16, lineHeight: 1.75, marginBottom: 20, color: "var(--fg-2)" }}>
-            Ediția BLG Hub a fost printre cele mai disputate din istoria competiției locale. Echipele au pornit, doar una a rămas în picioare. În acest recap punem cap la cap cele mai importante momente, deciziile tactice care au făcut diferența și jucătorii care au impus tonul.
-          </p>
-          <p style={{ fontSize: 16, lineHeight: 1.75, marginBottom: 20, color: "var(--fg-2)" }}>
-            Format: dublu eliminare, BO3 din semifinale, BO5 în marea finală. Premii totale: 50 000 MDL plus echipament și slot direct pentru calificările internaționale.
-          </p>
-          <p style={{ fontSize: 16, lineHeight: 1.75, marginBottom: 40, color: "var(--fg-2)" }}>
-            <em>Articol complet în pregătire. Abonează-te la newsletter ca să fii primul care îl citește.</em>
-          </p>
+          {post.body.map((para, i) => (
+            <p key={i} style={{ fontSize: 16, lineHeight: 1.75, marginBottom: 20, color: "var(--fg-2)" }}>
+              {para}
+            </p>
+          ))}
 
-          <div style={{ display: "flex", gap: 12 }}>
+          <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
             <Link href="/blog" className="btn-ghost">← Înapoi la blog</Link>
             <Link href="/turnee" className="btn-primary">Vezi turneele active</Link>
           </div>
