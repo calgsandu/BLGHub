@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STEAM_IMG } from "../lib/steam";
+import { gameArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments, getPastTournaments } from "../lib/db/queries/tournaments";
 
@@ -24,11 +24,18 @@ export default async function TurneePage() {
         <section className="ls-section">
           <div className="ls-head">
             <div>
-              <div className="ls-eyebrow">Acum</div>
               <h2 className="ls-title">Înscrieri deschise</h2>
               <p className="ls-sub">Locuri limitate. Înscrierea închide cu 24h înainte de start.</p>
             </div>
           </div>
+          {tournaments.length === 0 ? (
+            <div className="tnt-empty">
+              <p>Nu sunt înscrieri deschise acum. Următoarele turnee se anunță în curând.</p>
+              <a href="https://www.instagram.com/blghub.md" target="_blank" rel="noreferrer" className="ls-ghost-btn">
+                Urmărește @blghub.md →
+              </a>
+            </div>
+          ) : (
           <div className="tnt-grid">
             {tournaments.map((tn) => {
               const g = GAMES[tn.gameSlug];
@@ -43,15 +50,15 @@ export default async function TurneePage() {
                   className="tnt-card"
                   style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
                 >
-                  <div className="tnt-poster" style={{ backgroundImage: g.steamAppId ? `url(${STEAM_IMG(g.steamAppId)})` : undefined }} />
-                  <div className="tnt-tint" />
+                  <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
                   <div className="tnt-top">
                     <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
                     {tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
                     {tn.status === "open" && <span className="tnt-pill open">Deschis</span>}
                   </div>
                   <div className="tnt-body">
-                    <div className="tnt-name">{tn.name}</div>
+                    <Link href={`/turnee/${tn.slug}`} className="tnt-name td-name-link">{tn.name}</Link>
+                    {tn.description && <p className="tnt-desc">{tn.description}</p>}
                     <div className="tnt-meta">
                       <div>
                         <span className="k">Start</span>
@@ -80,12 +87,12 @@ export default async function TurneePage() {
               );
             })}
           </div>
+          )}
         </section>
 
         <section className="ls-section">
           <div className="ls-head">
             <div>
-              <div className="ls-eyebrow">Arhivă</div>
               <h2 className="ls-title">Turnee anterioare</h2>
               <p className="ls-sub">Câștigătorii edițiilor trecute și premiile distribuite.</p>
             </div>
@@ -105,7 +112,7 @@ export default async function TurneePage() {
                 : "—";
               return (
                 <div className="lb-row" key={p.id}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: 16, textTransform: "uppercase" }}>{p.name}</span>
+                  <Link href={`/turnee/${p.slug}`} className="lb-name-link" style={{ fontFamily: "var(--font-display)", fontSize: 16, textTransform: "uppercase" }}>{p.name}</Link>
                   <span className="lb-tag">{g?.short ?? p.gameSlug} · {p.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
                   <span className="lb-pts">🏆 {p.winner ?? "—"}</span>
                   <span className="lb-wl mono">{dateStr}</span>

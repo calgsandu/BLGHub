@@ -1,13 +1,14 @@
 import { eq, asc } from "drizzle-orm";
 import { db } from "../index";
 import { tournaments, tournamentFormats, tournamentEntries, games, players, teams } from "../schema";
-import type { Tournament } from "../schema";
+import type { Tournament, PodiumEntry } from "../schema";
 
 export type TournamentView = {
   id: number;
   gameSlug: string;
   name: string;
   slug: string;
+  description: string | null;
   startsAt: Date | null;
   prize: string | null;
   maxSlots: number | null;
@@ -22,7 +23,8 @@ export async function getActiveTournaments(): Promise<TournamentView[]> {
   const rows = await db
     .select({
       id: tournaments.id, gameSlug: games.slug, name: tournaments.name,
-      slug: tournaments.slug, startsAt: tournaments.startsAt, prize: tournaments.prize,
+      slug: tournaments.slug, description: tournaments.description,
+      startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
       format: tournamentFormats.name,
     })
@@ -37,7 +39,8 @@ export async function getPastTournaments(): Promise<PastTournamentView[]> {
   const rows = await db
     .select({
       id: tournaments.id, gameSlug: games.slug, name: tournaments.name,
-      slug: tournaments.slug, startsAt: tournaments.startsAt, prize: tournaments.prize,
+      slug: tournaments.slug, description: tournaments.description,
+      startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
       format: tournamentFormats.name,
       winnerPlayer: players.name, winnerTeam: teams.name,
@@ -56,6 +59,36 @@ export async function getPastTournaments(): Promise<PastTournamentView[]> {
 export async function getTournamentById(id: number): Promise<Tournament | undefined> {
   const [row] = await db.select().from(tournaments).where(eq(tournaments.id, id));
   return row;
+}
+
+export type TournamentDetailView = {
+  id: number; gameSlug: string; name: string; slug: string; description: string | null;
+  startsAt: Date | null; prize: string | null; maxSlots: number | null;
+  status: "open" | "closing" | "full" | "past"; mode: "team" | "solo";
+  format: string | null; location: string | null; imageUrl: string | null;
+  entryFee: string | null; participants: number | null;
+  podium: PodiumEntry[]; winner: string | null;
+};
+
+export async function getTournamentDetail(slug: string): Promise<TournamentDetailView | undefined> {
+  const [row] = await db
+    .select({
+      id: tournaments.id, gameSlug: games.slug, name: tournaments.name, slug: tournaments.slug,
+      description: tournaments.description, startsAt: tournaments.startsAt, prize: tournaments.prize,
+      maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
+      format: tournamentFormats.name, location: tournaments.location, imageUrl: tournaments.imageUrl,
+      entryFee: tournaments.entryFee, participants: tournaments.participants, podium: tournaments.podium,
+      winnerPlayer: players.name, winnerTeam: teams.name,
+    })
+    .from(tournaments)
+    .innerJoin(games, eq(tournaments.gameId, games.id))
+    .leftJoin(tournamentFormats, eq(tournaments.formatId, tournamentFormats.id))
+    .leftJoin(players, eq(tournaments.winnerPlayerId, players.id))
+    .leftJoin(teams, eq(tournaments.winnerTeamId, teams.id))
+    .where(eq(tournaments.slug, slug));
+  if (!row) return undefined;
+  const { winnerPlayer, winnerTeam, ...rest } = row;
+  return { ...rest, podium: rest.podium ?? [], winner: winnerPlayer ?? winnerTeam ?? null };
 }
 
 export type TournamentAdminRow = {

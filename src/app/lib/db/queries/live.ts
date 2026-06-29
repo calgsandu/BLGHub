@@ -5,6 +5,7 @@ import {
   games, players, teams, commentary, type Commentary,
 } from "../schema";
 import { groupPublicBracket, type PublicBracketRow, type PublicBracketBundle } from "../../tournament/live";
+export type { PublicBracketBundle } from "../../tournament/live";
 
 export type LiveMatchView = {
   matchId: number;
@@ -119,4 +120,31 @@ export async function getPublicBrackets(): Promise<PublicBracketBundle[]> {
     score: r.score,
   }));
   return groupPublicBracket(mapped);
+}
+
+export async function getBracketForTournament(tournamentId: number): Promise<PublicBracketBundle | undefined> {
+  const rows = await db
+    .select({
+      tournamentId: matches.tournamentId, game: games.slug, title: tournaments.name,
+      format: tournamentFormats.name, round: matches.round, roundLabel: matches.roundLabel,
+      position: matches.position, status: matches.status, slot: matchParticipants.slot,
+      score: matchParticipants.score, playerName: players.name, teamName: teams.name,
+    })
+    .from(matches)
+    .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
+    .innerJoin(games, eq(tournaments.gameId, games.id))
+    .leftJoin(tournamentFormats, eq(tournaments.formatId, tournamentFormats.id))
+    .leftJoin(matchParticipants, eq(matchParticipants.matchId, matches.id))
+    .leftJoin(tournamentEntries, eq(matchParticipants.entryId, tournamentEntries.id))
+    .leftJoin(players, eq(tournamentEntries.playerId, players.id))
+    .leftJoin(teams, eq(tournamentEntries.teamId, teams.id))
+    .where(eq(matches.tournamentId, tournamentId))
+    .orderBy(asc(matches.sortOrder));
+  if (rows.length === 0) return undefined;
+  const mapped: PublicBracketRow[] = rows.map((r) => ({
+    tournamentId: r.tournamentId, game: r.game, title: r.title, format: r.format ?? "",
+    round: r.round, roundLabel: r.roundLabel, position: r.position, status: r.status,
+    slot: r.slot, name: r.playerName ?? r.teamName ?? null, score: r.score,
+  }));
+  return groupPublicBracket(mapped)[0];
 }
