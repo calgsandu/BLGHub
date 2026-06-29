@@ -41,18 +41,28 @@ function PlayerCard({ p }: { p: Player }) {
           <span className="flip-hint">Tap pentru reveal</span>
         </div>
         <div className="flip-face flip-back">
+          <span className="flip-back-glow" aria-hidden />
           <span className="flip-avatar">{p.initials}</span>
+          <span className="flip-kicker">{p.game} / {p.role}</span>
           <span className="flip-handle">{p.handle}</span>
           <span className="flip-name">{p.name}</span>
-          <span className="flip-meta">
-            <span className="flip-tag">{p.role}</span>
-            <span className="flip-tag ghost">{p.game}</span>
-          </span>
-          <span className="flip-bars" aria-hidden>
-            <i style={{ "--w": "82%" } as CSSProperties} />
-            <i style={{ "--w": "64%" } as CSSProperties} />
-            <i style={{ "--w": "91%" } as CSSProperties} />
-          </span>
+          {p.stats.length > 0 ? (
+            <span className="flip-stats">
+              {p.stats.map((stat) => (
+                <span className="flip-stat" key={stat.label}>
+                  <span className="flip-stat-top">
+                    <span>{stat.label}</span>
+                    <strong>{stat.value}</strong>
+                  </span>
+                  <span className="flip-stat-bar" aria-hidden>
+                    <i style={{ "--w": stat.meter } as CSSProperties} />
+                  </span>
+                </span>
+              ))}
+            </span>
+          ) : (
+            p.status && <span className="flip-status">{p.status}</span>
+          )}
         </div>
       </div>
     </button>
