@@ -13,6 +13,7 @@ export const tournamentStatus = pgEnum("tournament_status", [
 export const tournamentMode = pgEnum("tournament_mode", ["team", "solo"]);
 export const matchBracket = pgEnum("match_bracket", ["winners", "losers", "group", "final"]);
 export const matchStatus = pgEnum("match_status", ["pending", "live", "done"]);
+export const partnerTier = pgEnum("partner_tier", ["principal", "media", "partener"]);
 
 export const games = pgTable("games", {
   id: serial("id").primaryKey(),
@@ -20,6 +21,7 @@ export const games = pgTable("games", {
   name: text("name").notNull(),
   short: text("short").notNull(),
   steamAppId: integer("steam_app_id"),
+  imageUrl: text("image_url"),
   tint: text("tint").notNull(),
   tag: text("tag").notNull(),
   live: boolean("live").notNull().default(false),
@@ -33,6 +35,9 @@ export const players = pgTable("players", {
   gamertag: text("gamertag"),
   avatarUrl: text("avatar_url"),
   country: text("country"),
+  faceitNickname: text("faceit_nickname"),
+  faceitElo: integer("faceit_elo"),
+  faceitSkillLevel: integer("faceit_skill_level"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -57,11 +62,14 @@ export const tournamentFormats = pgTable("tournament_formats", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export type PodiumEntry = { place: number; name: string; detail?: string };
+
 export const tournaments = pgTable("tournaments", {
   id: serial("id").primaryKey(),
   gameId: integer("game_id").notNull().references(() => games.id),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  description: text("description"),
   startsAt: timestamp("starts_at", { withTimezone: true }),
   prize: text("prize"),
   maxSlots: integer("max_slots"),
@@ -72,6 +80,11 @@ export const tournaments = pgTable("tournaments", {
   winnerTeamId: integer("winner_team_id").references(() => teams.id),
   faceitChampionshipId: text("faceit_championship_id"),
   faceitGameKey: text("faceit_game_key"),
+  location: text("location"),
+  imageUrl: text("image_url"),
+  entryFee: text("entry_fee"),
+  participants: integer("participants"),
+  podium: jsonb("podium").$type<PodiumEntry[]>().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -86,6 +99,32 @@ export const tournamentEntries = pgTable("tournament_entries", {
   unique("entry_unique_player").on(t.tournamentId, t.playerId),
   unique("entry_unique_team").on(t.tournamentId, t.teamId),
 ]);
+
+export const registrationStatus = pgEnum("registration_status", ["pending", "approved", "rejected"]);
+
+export const registrations = pgTable("registrations", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  mode: tournamentMode("mode").notNull(),
+  status: registrationStatus("status").notNull().default("pending"),
+  // Team mode (null for solo)
+  teamName: text("team_name"),
+  teamTag: text("team_tag"),
+  teamLogoUrl: text("team_logo_url"),
+  // Captain / contact (for solo, captainName == the player)
+  captainName: text("captain_name").notNull(),
+  contactEmail: text("contact_email").notNull(),
+  contactPhone: text("contact_phone"),
+  contactDiscord: text("contact_discord"),
+  // Roster: [{ nickname, steam, discord, role: "captain" | "player" | "sub" }]
+  roster: jsonb("roster").notNull().default([]),
+  rulesAccepted: boolean("rules_accepted").notNull().default(false),
+  // Review
+  approvedEntryId: integer("approved_entry_id").references(() => tournamentEntries.id, { onDelete: "set null" }),
+  rejectReason: text("reject_reason"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const matches = pgTable("matches", {
   id: serial("id").primaryKey(),
@@ -118,6 +157,26 @@ export const matchParticipants = pgTable("match_participants", {
   isWinner: boolean("is_winner").notNull().default(false),
 }, (t) => [unique("mp_unique_slot").on(t.matchId, t.slot)]);
 
+export const partners = pgTable("partners", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logoUrl: text("logo_url"),
+  url: text("url"),
+  tier: partnerTier("tier").notNull().default("partener"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const playerRankingPoints = pgTable("player_ranking_points", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull().references(() => players.id, { onDelete: "cascade" }),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  points: integer("points").notNull(),
+  placement: integer("placement").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const commentaryKind = pgEnum("commentary_kind", ["info", "score", "highlight"]);
 
 export const commentary = pgTable("commentary", {
@@ -140,3 +199,12 @@ export type Team = typeof teams.$inferSelect;
 export type TournamentFormat = typeof tournamentFormats.$inferSelect;
 export type Tournament = typeof tournaments.$inferSelect;
 export type TournamentEntry = typeof tournamentEntries.$inferSelect;
+
+export type Partner = typeof partners.$inferSelect;
+export type NewPartner = typeof partners.$inferInsert;
+export type PlayerRankingPoint = typeof playerRankingPoints.$inferSelect;
+
+export type RosterRole = "captain" | "player" | "sub";
+export type RosterPlayer = { nickname: string; steam: string; discord: string; role: RosterRole };
+export type Registration = Omit<typeof registrations.$inferSelect, "roster"> & { roster: RosterPlayer[] };
+export type NewRegistration = typeof registrations.$inferInsert;

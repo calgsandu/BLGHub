@@ -29,6 +29,41 @@
       "when": 1782471672703,
       "tag": "0003_overconfident_nuke",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782512628603,
+      "tag": "0004_even_dakota_north",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1782548250076,
+      "tag": "0005_grey_baron_zemo",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782594003551,
+      "tag": "0006_handy_spot",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1782595763880,
+      "tag": "0007_last_amazoness",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1782734633041,
+      "tag": "0008_workable_rawhide_kid",
+      "breakpoints": true
     }
   ]
 }
