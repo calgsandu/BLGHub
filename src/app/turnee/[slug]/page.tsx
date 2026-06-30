@@ -1,18 +1,51 @@
 import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
-import { gameArt } from "../../lib/steam";
+import { PlaceMedal } from "../../components/Icons";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getTournamentDetail } from "../../lib/db/queries/tournaments";
+import { getBracketForTournament } from "../../lib/db/queries/live";
+import { BracketFull } from "../../components/BracketFull";
+import type { BracketData } from "../../lib/db/schema";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tn = await getTournamentDetail(slug);
-  return { title: tn ? `${tn.name} — BLG Hub` : "Turneu — BLG Hub" };
+  return { title: tn ? `${tn.name} - BLG Hub` : "Turneu - BLG Hub" };
 }
 
-const PLACE_MEDAL: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+const PLACE_LABEL: Record<number, string> = { 1: "Campion", 2: "Loc 2", 3: "Loc 3" };
+const STAGE_ORDER = [2, 1, 3];
+
+// Walks the bracket and reconstructs the champion's run (their matches, in order).
+type RunStep = { round: string; opp: string; for: number | string; against: number | string; won: boolean };
+function numWin(x: number | string, y: number | string) {
+  return typeof x === "number" && typeof y === "number" && x > y;
+}
+// Matches a podium/winner name to a bracket entry: first significant token in common
+// (handles "Blanaru Rareș (iRares)" vs "Blanaru Rareș").
+function sameEntrant(a: string, b: string): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").trim();
+  const na = norm(a), nb = norm(b);
+  if (!na || !nb) return false;
+  return na === nb || na.startsWith(nb) || nb.startsWith(na);
+}
+function championRun(data: BracketData | null, winner: string | null): RunStep[] {
+  if (!data || !winner) return [];
+  const steps: RunStep[] = [];
+  for (const r of data.rounds) {
+    if (r.label === "Finala mică") continue;
+    for (const m of r.matches) {
+      const aIs = sameEntrant(winner, m.a);
+      const bIs = sameEntrant(winner, m.b);
+      if (aIs && !bIs) steps.push({ round: r.label, opp: m.b, for: m.sa, against: m.sb, won: numWin(m.sa, m.sb) });
+      else if (bIs && !aIs) steps.push({ round: r.label, opp: m.a, for: m.sb, against: m.sa, won: numWin(m.sb, m.sa) });
+    }
+  }
+  return steps;
+}
 
 export default async function TournamentDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,77 +54,171 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
   const GAMES = await getGamesMap();
   const g = GAMES[tn.gameSlug];
-  const heroBg = tn.imageUrl ? `url(${tn.imageUrl})` : gameArt(g, "banner");
+  const dbBracket = await getBracketForTournament(tn.id);
+  const bracket = tn.bracketData ?? (dbBracket ? { rounds: dbBracket.rounds } : null);
+
+  const hasHeroImage = Boolean(tn.imageUrl);
   const unit = tn.mode === "solo" ? "jucători" : "echipe";
   const dateStr = tn.startsAt
-    ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
-    : "—";
+    ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "long", year: "numeric" })
+    : null;
+  const timeStr = tn.startsAt
+    ? tn.startsAt.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })
+    : null;
   const isOpen = tn.status === "open" || tn.status === "closing";
+  const podiumByPlace = new Map(tn.podium.map((p) => [p.place, p]));
+  const champ = podiumByPlace.get(1);
+  const run = championRun(tn.bracketData ?? null, tn.winner);
+  const recapParas = (tn.recap ?? "").split("\n").map((p) => p.trim()).filter(Boolean);
 
-  const meta: { k: string; v: string }[] = [
-    { k: "Start", v: dateStr },
-    { k: "Locație", v: tn.location ?? "—" },
+  const ribbon: { k: string; v: string }[] = [
+    { k: "Data", v: dateStr ?? "—" },
+    { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots}` : "—" },
+    { k: "Format", v: tn.format ?? "—" },
     { k: "Fond premii", v: tn.prize ?? "—" },
     { k: "Taxă", v: tn.entryFee ?? "—" },
-    { k: "Format", v: tn.format ?? "—" },
-    {
-      k: tn.participants != null ? "Participanți" : "Locuri",
-      v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots} ${unit}` : "—",
-    },
+    { k: "Locație", v: tn.location ?? "—" },
   ];
 
   return (
-    <>
-      <section className="td-hero" style={{ ["--card-tint" as string]: g?.tint } as React.CSSProperties}>
-        <div className="td-hero-art" style={{ backgroundImage: heroBg }} aria-hidden />
-        <div className="td-hero-inner">
-          <Link href="/turnee" className="ls-ghost-btn td-back">← Toate turneele</Link>
-          <div className="td-hero-tags">
-            <span className="tnt-game-tag">{g?.short ?? tn.gameSlug} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+    <article className="tdx" style={{ ["--card-tint" as string]: g?.tint ?? "#6B5797" } as React.CSSProperties}>
+      {/* HERO */}
+      <header className={`tdx-hero ${hasHeroImage ? "has-img" : "no-img"}`}>
+        {hasHeroImage ? (
+          <div className="tdx-hero-art" style={{ backgroundImage: `url(${tn.imageUrl})` }} aria-hidden />
+        ) : (
+          <div className="tdx-hero-art tdx-hero-pattern" aria-hidden>
+            <div className="tdx-hero-grid" />
+            <span className="tdx-hero-glyph">{g?.short ?? tn.gameSlug}</span>
+          </div>
+        )}
+        <div className="tdx-hero-scrim" aria-hidden />
+        <div className="tdx-hero-inner">
+          <Link href="/turnee" className="tdx-back">← Toate turneele</Link>
+          <h1 className="tdx-title">{tn.name}</h1>
+          <div className="tdx-hero-tags">
             {tn.status === "past" ? (
-              <span className="tnt-pill closing">Încheiat</span>
+              <span className="tdx-pill done">Încheiat</span>
             ) : (
-              <span className="tnt-pill open">Înscrieri deschise</span>
+              <span className="tdx-pill open">Înscrieri deschise</span>
+            )}
+            {champ && (
+              <span className="tdx-champ-ribbon">
+                <span className="t"><Trophy size={13} className="ico-inline" aria-hidden /> Campion</span>
+                <span className="n">{champ.name}</span>
+              </span>
             )}
           </div>
-          <h1>{tn.name}</h1>
-          {tn.description && <p className="td-desc">{tn.description}</p>}
+          {tn.description && <p className="tdx-desc">{tn.description}</p>}
         </div>
-      </section>
+      </header>
 
-      <div className="ls-wrap">
-        <section className="ls-section">
-          <div className="td-meta-grid">
-            {meta.map((m) => (
-              <div className="td-meta" key={m.k}>
-                <span className="k">{m.k}</span>
-                <span className="v">{m.v}</span>
-              </div>
-            ))}
-          </div>
-
-          {tn.podium.length > 0 && (
-            <div className="td-podium">
-              <h2 className="ls-title">Podium</h2>
-              <div className="td-podium-rows">
-                {tn.podium.slice().sort((a, b) => a.place - b.place).map((p) => (
-                  <div className="td-podium-row" key={p.place}>
-                    <span className="td-medal">{PLACE_MEDAL[p.place] ?? `#${p.place}`}</span>
-                    <span className="td-podium-name">{p.name}</span>
-                    {p.detail && <span className="td-podium-detail">{p.detail}</span>}
-                  </div>
-                ))}
-              </div>
+      {/* STAT RIBBON */}
+      <div className="tdx-ribbon">
+        <div className="tdx-ribbon-inner">
+          {ribbon.map((m) => (
+            <div className="tdx-ribbon-cell" key={m.k}>
+              <span className="k">{m.k}</span>
+              <span className="v">{m.v}</span>
             </div>
-          )}
-
-          {isOpen && (
-            <Link href="/inregistrare" className="btn-primary td-cta">
-              Înscrie-te<span className="arrow">→</span>
-            </Link>
-          )}
-        </section>
+          ))}
+        </div>
       </div>
-    </>
+
+      <div className="tdx-body">
+        {/* PODIUM */}
+        {tn.podium.length > 0 && (
+          <section className="tdx-sec">
+            <div className="tdx-sec-head">
+              <h2 className="tdx-h2">Podium</h2>
+            </div>
+            <div className="tdx-stage">
+              {STAGE_ORDER.map((place) => {
+                const p = podiumByPlace.get(place);
+                if (!p) return null;
+                return (
+                  <div className={`tdx-stand tdx-stand-${place}`} key={place}>
+                    <div className="tdx-stand-card">
+                      <span className="tdx-stand-medal"><PlaceMedal place={place} /></span>
+                      <span className="tdx-stand-place-label">{PLACE_LABEL[place] ?? `Loc ${place}`}</span>
+                      <span className="tdx-stand-name">{p.name}</span>
+                      {p.detail && <span className="tdx-stand-detail">{p.detail}</span>}
+                    </div>
+                    <div className="tdx-stand-block"><span>{place}</span></div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* CHAMPION RUN */}
+        {run.length > 0 && champ && (
+          <section className="tdx-sec">
+            <div className="tdx-sec-head">
+              <h2 className="tdx-h2">{champ.name}</h2>
+            </div>
+            <ol className="tdx-run">
+              {run.map((s, i) => (
+                <li className={`tdx-run-step ${s.won ? "won" : "lost"}`} key={i}>
+                  <span className="tdx-run-round">{s.round}</span>
+                  <span className="tdx-run-score">{s.for}<i>–</i>{s.against}</span>
+                  <span className="tdx-run-opp">vs {s.opp}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* RECAP */}
+        {recapParas.length > 0 && (
+          <section className="tdx-sec">
+            <div className="tdx-sec-head">
+              <h2 className="tdx-h2">Recap</h2>
+            </div>
+            <div className="tdx-recap">
+              {recapParas.map((p, i) => (
+                <p key={i} className={i === 0 ? "lead" : ""}>{p}</p>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* GALLERY */}
+        {tn.gallery.length > 0 && (
+          <section className="tdx-sec">
+            <div className="tdx-sec-head">
+              <h2 className="tdx-h2">Imagini din competiție</h2>
+            </div>
+            <div className="tdx-gallery">
+              {tn.gallery.map((img, i) => (
+                <figure className="tdx-shot" key={i}>
+                  <div className="tdx-shot-img" style={{ backgroundImage: `url(${img.url})` }} />
+                  {img.caption && <figcaption>{img.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* BRACKET — full-bleed */}
+      {bracket && bracket.rounds.length > 0 && (
+        <section className="tdx-bracket-sec">
+          <div className="tdx-bracket-head">
+            <h2 className="tdx-h2">Bracket complet</h2>
+          </div>
+          <BracketFull bundle={bracket} />
+        </section>
+      )}
+
+      {isOpen && (
+        <div className="tdx-cta-wrap">
+          <Link href={`/turnee/${tn.slug}/inscriere`} className="btn-primary tdx-cta">
+            Înscrie-te<span className="arrow">→</span>
+          </Link>
+        </div>
+      )}
+    </article>
   );
 }
