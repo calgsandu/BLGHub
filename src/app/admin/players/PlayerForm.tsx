@@ -18,6 +18,18 @@ export function PlayerForm({
       <Field label="Gamertag" name="gamertag" defaultValue={player?.gamertag ?? ""} />
       <Field label="URL avatar" name="avatarUrl" defaultValue={player?.avatarUrl ?? ""} />
       <Field label="Țară" name="country" defaultValue={player?.country ?? ""} />
+      <Field
+        label="Nickname FACEIT"
+        name="faceitNickname"
+        defaultValue={player?.faceitNickname ?? ""}
+        placeholder="ex. s1mple"
+      />
+      <Field
+        label="User ID cont (Neon Auth, opțional)"
+        name="userId"
+        defaultValue={player?.userId ?? ""}
+        placeholder="ex. abc123 (din dashboard Neon Auth)"
+      />
       <div className="adm-form-actions"><SubmitButton>{player ? "Salvează" : "Adaugă jucător"}</SubmitButton></div>
     </form>
   );
