@@ -3,11 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { authClient } from "../lib/auth/client";
 
 const NAV = [
   { href: "/turnee", label: "Turnee" },
+  { href: "/clasament", label: "Clasament" },
   { href: "/bracket", label: "Bracket" },
   { href: "/live", label: "Live" },
+  { href: "/echipa", label: "Echipă" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
@@ -15,6 +18,8 @@ const NAV = [
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { data: sessionData } = authClient.useSession();
+  const isLoggedIn = !!sessionData?.user;
 
   useEffect(() => {
     setOpen(false);
@@ -27,6 +32,19 @@ export function SiteNav() {
     };
   }, [open]);
 
+  // The drawer is position:fixed with no width guard, so an open mobile menu stays
+  // visible (and keeps body scroll locked) when the viewport grows to desktop. Close
+  // it once we cross the 900px breakpoint where the hamburger disappears.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 901px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    if (mq.matches) setOpen(false);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   if (pathname.startsWith("/admin")) return null;
 
   const isActive = (href: string) =>
@@ -35,7 +53,28 @@ export function SiteNav() {
   return (
     <>
       <nav className="site-nav">
-        <div className="nav-left">
+        <div className="nav-brand">
+          <Logo variant="compact" />
+        </div>
+        <div className="nav-links">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="nav-pill"
+              data-active={isActive(item.href)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <div className="nav-actions">
+          {isLoggedIn ? (
+            <Link href="/cont" className="nav-ghost">Contul meu</Link>
+          ) : (
+            <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
+          )}
+          <Link href="/turnee" className="nav-cta">Înscrie-te</Link>
           <button
             type="button"
             className="hamburger"
@@ -47,24 +86,6 @@ export function SiteNav() {
             <span />
             <span />
           </button>
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav-pill"
-              data-active={isActive(item.href)}
-            >
-              <span className="dot-active" />
-              {item.label}
-            </Link>
-          ))}
-        </div>
-        <div className="nav-center">
-          <Logo variant="compact" />
-        </div>
-        <div className="nav-right">
-          <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
-          <Link href="/inregistrare" className="nav-cta">Înscrie-te</Link>
         </div>
       </nav>
       <div className="nav-drawer" data-open={open} aria-hidden={!open}>
@@ -74,8 +95,12 @@ export function SiteNav() {
           </Link>
         ))}
         <div className="drawer-cta-row">
-          <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
-          <Link href="/inregistrare" className="nav-cta">Înscrie-te</Link>
+          {isLoggedIn ? (
+            <Link href="/cont" className="nav-ghost">Contul meu</Link>
+          ) : (
+            <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
+          )}
+          <Link href="/turnee" className="nav-cta">Înscrie-te</Link>
         </div>
       </div>
     </>
