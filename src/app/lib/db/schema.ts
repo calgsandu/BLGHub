@@ -38,6 +38,10 @@ export const players = pgTable("players", {
   faceitNickname: text("faceit_nickname"),
   faceitElo: integer("faceit_elo"),
   faceitSkillLevel: integer("faceit_skill_level"),
+  userId: text("user_id").unique(),
+  email: text("email").unique(),
+  phone: text("phone"),
+  discord: text("discord"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -46,12 +50,15 @@ export const teams = pgTable("teams", {
   name: text("name").notNull(),
   tag: text("tag"),
   logoUrl: text("logo_url"),
+  captainPlayerId: integer("captain_player_id").references(() => players.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const teamMembers = pgTable("team_members", {
   teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
   playerId: integer("player_id").notNull().references(() => players.id, { onDelete: "cascade" }),
+  role: text("role", { enum: ["captain", "player", "sub"] }).notNull().default("player"),
+  status: text("status", { enum: ["invited", "active"] }).notNull().default("active"),
 }, (t) => [primaryKey({ columns: [t.teamId, t.playerId] })]);
 
 export const tournamentFormats = pgTable("tournament_formats", {
@@ -63,6 +70,10 @@ export const tournamentFormats = pgTable("tournament_formats", {
 });
 
 export type PodiumEntry = { place: number; name: string; detail?: string };
+export type GalleryItem = { url: string; caption?: string };
+export type BracketMatch = { a: string; b: string; sa: number | string; sb: number | string };
+export type BracketRound = { label: string; matches: BracketMatch[] };
+export type BracketData = { rounds: BracketRound[] };
 
 export const tournaments = pgTable("tournaments", {
   id: serial("id").primaryKey(),
@@ -85,6 +96,9 @@ export const tournaments = pgTable("tournaments", {
   entryFee: text("entry_fee"),
   participants: integer("participants"),
   podium: jsonb("podium").$type<PodiumEntry[]>().notNull().default([]),
+  gallery: jsonb("gallery").$type<GalleryItem[]>().notNull().default([]),
+  recap: text("recap"),
+  bracketData: jsonb("bracket_data").$type<BracketData>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -107,6 +121,9 @@ export const registrations = pgTable("registrations", {
   tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
   mode: tournamentMode("mode").notNull(),
   status: registrationStatus("status").notNull().default("pending"),
+  userId: text("user_id"),
+  playerId: integer("player_id").references(() => players.id, { onDelete: "set null" }),
+  teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
   // Team mode (null for solo)
   teamName: text("team_name"),
   teamTag: text("team_tag"),

@@ -1,0 +1,1 @@
+ALTER TABLE "tournaments" ADD COLUMN "gallery" jsonb DEFAULT '[]'::jsonb NOT NULL;
