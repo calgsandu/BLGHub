@@ -13,5 +13,7 @@ import { auth } from "./app/lib/auth/server";
 export default auth.middleware({ loginUrl: "/autentificare" });
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // /admin: guard + OAuth token exchange. /cont: Google callbackURL now lands here,
+  // so the verifier token must be exchanged on /cont too (else session never lands).
+  matcher: ["/admin/:path*", "/cont/:path*"],
 };

@@ -51,8 +51,5 @@ export async function signUpAction(
   await createOrLinkPlayer(data.user.id, email, name);
   redirect("/cont");
 }
-
-export async function signOutAction(): Promise<void> {
-  await auth.signOut();
-  redirect("/");
-}
+// Logout is client-side (components/LogoutButton) — a server-action signOut throws
+// "unexpected response from server" and leaves the client session cache stale.
