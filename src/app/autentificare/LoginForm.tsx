@@ -25,7 +25,7 @@ export function LoginForm() {
     setGoogleError(null);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/admin",
+      callbackURL: "/cont",
     });
     if (error) {
       setGoogleError(error.message ?? "Conectarea cu Google a eșuat.");
