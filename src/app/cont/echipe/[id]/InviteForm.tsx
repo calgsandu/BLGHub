@@ -9,24 +9,18 @@ export function InviteForm({ teamId }: { teamId: number }) {
   );
 
   return (
-    <section className="ls-section" style={{ marginTop: 20 }}>
-      <h2 style={{ fontSize: 16, marginBottom: 12 }}>Invită jucător</h2>
-      {state.error && (
-        <div style={{ color: "#ff6b6b", marginBottom: 12, fontSize: 14 }}>{state.error}</div>
-      )}
-      {state.ok && (
-        <div style={{ color: "#34d399", marginBottom: 12, fontSize: 14 }}>Invitație trimisă.</div>
-      )}
+    <section className="acc-card">
+      <h2 className="acc-card-title">Invită jucător</h2>
+      {state.error && <div className="acc-msg-err">{state.error}</div>}
+      {state.ok && <div className="acc-msg-ok">Invitație trimisă.</div>}
       <form action={formAction} style={{ display: "flex", gap: 8 }}>
-        <input name="email" type="email" placeholder="email@jucator.md" required
-          style={{ flex: 1, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--line)", background: "var(--surface-1)", color: "var(--fg-1)" }}
-        />
+        <input name="email" type="email" placeholder="email@jucator.md" required className="acc-invite-input" />
         <button type="submit" className="btn-primary" disabled={pending}>
           {pending ? "…" : "Invită"}
         </button>
       </form>
-      <p style={{ fontSize: 12, color: "var(--fg-3)", marginTop: 8 }}>
-        Jucătorul trebuie să aibă cont pe BLG Hub.
+      <p className="acc-sub" style={{ marginTop: 10 }}>
+        Jucătorul trebuie să aibă deja cont pe BLG Hub.
       </p>
     </section>
   );

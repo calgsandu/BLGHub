@@ -4,14 +4,16 @@ import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
   getMyPrizeTournaments, getMyTeams, getTeamMemberships, getPendingInvitations,
 } from "../lib/db/queries/account";
-import { signOutAction } from "../lib/auth/actions";
+import { LogoutButton } from "../components/LogoutButton";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Contul meu - BLG Hub" };
 
+const STATUS_LABEL = { approved: "aprobat", rejected: "respins", pending: "în așteptare" } as const;
+
 export default async function ContPage() {
   const user = await getCurrentUser();
-  if (!user) return null; // layout garantează că ajungem aici logați
+  if (!user) return null; // layout garantează sesiune
 
   const player = await getPlayerByUserId(user.id);
 
@@ -27,139 +29,97 @@ export default async function ContPage() {
     : [[], [], [], [], 0, []] as const;
 
   const allTeams = [...myTeams, ...memberships];
+  const approvedCount = myRegs.filter((r) => r.status === "approved").length;
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
+      <section className="page-hero" style={{ paddingBottom: 18 }}>
         <h1>Bun venit, <span className="accent">{user.name ?? user.email}</span></h1>
       </section>
 
-      <div className="ls-wrap">
+      <div className="acc">
         {isAdminEmail(user.email) && (
-          <div style={{ marginBottom: 16, textAlign: "right" }}>
-            <Link href="/admin" className="nav-ghost">→ Admin panel</Link>
+          <div className="acc-toolbar">
+            <Link href="/admin" className="reg-btn-ghost acc-btn-sm">Admin panel →</Link>
           </div>
         )}
 
         {invitations.length > 0 && (
-          <section className="ls-section" style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 16, marginBottom: 12 }}>
-              Ai {invitations.length} invitați{invitations.length === 1 ? "e" : "i"} în echipă
-            </h2>
-            <p style={{ color: "var(--fg-3)", fontSize: 14 }}>
-              {invitations.map((inv) => inv.teamName).join(", ")}.{" "}
-              <Link href="/cont/echipe" style={{ color: "var(--blg-purple-300)" }}>
-                Vezi și răspunde →
-              </Link>
+          <section className="acc-card acc-invite">
+            <h2 className="acc-card-title">Invitații în echipă</h2>
+            <p className="acc-empty">
+              {invitations.map((inv) => inv.teamName).join(", ")} te-{invitations.length === 1 ? "a" : "au"} invitat.
             </p>
+            <Link href="/cont/echipe" className="acc-cardlink">Vezi și răspunde →</Link>
           </section>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-          <section className="ls-section">
-            <h2 style={{ fontSize: 16, marginBottom: 16 }}>Statistici</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--fg-3)" }}>Puncte BLG</span>
-                <strong>{totalPoints}</strong>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--fg-3)" }}>Turnee participat</span>
-                <strong>{myRegs.filter((r) => r.status === "approved").length}</strong>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--fg-3)" }}>Victorii</span>
-                <strong>{prizes.length}</strong>
-              </div>
+        <div className="acc-grid">
+          <section className="acc-card">
+            <h2 className="acc-card-title">Statistici</h2>
+            <div className="acc-kpis">
+              <div className="acc-kpi"><span className="acc-kpi-num">{totalPoints}</span><span className="acc-kpi-label">Puncte BLG</span></div>
+              <div className="acc-kpi"><span className="acc-kpi-num">{approvedCount}</span><span className="acc-kpi-label">Turnee</span></div>
+              <div className="acc-kpi"><span className="acc-kpi-num">{prizes.length}</span><span className="acc-kpi-label">Victorii</span></div>
             </div>
-            <div style={{ marginTop: 16 }}>
-              <Link href="/clasament" style={{ color: "var(--blg-purple-300)", fontSize: 13 }}>
-                Vezi clasamentul complet →
-              </Link>
-            </div>
+            <Link href="/clasament" className="acc-cardlink">Vezi clasamentul complet →</Link>
           </section>
 
-          <section className="ls-section">
-            <h2 style={{ fontSize: 16, marginBottom: 16 }}>Echipele mele</h2>
+          <section className="acc-card">
+            <h2 className="acc-card-title">Echipele mele</h2>
             {allTeams.length === 0 ? (
-              <p style={{ color: "var(--fg-3)", fontSize: 14 }}>Nu faci parte din nicio echipă.</p>
+              <p className="acc-empty">Nu faci parte din nicio echipă încă.</p>
             ) : (
               allTeams.map((t) => (
-                <div key={t.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
-                  <span>{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
-                  <span style={{ color: "var(--fg-3)", fontSize: 13 }}>{t.role === "captain" ? "căpitan" : "jucător"}</span>
+                <div key={t.id} className="acc-row">
+                  <span className="acc-row-main">{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
+                  <span className="acc-role">{t.role === "captain" ? "căpitan" : "jucător"}</span>
                 </div>
               ))
             )}
-            <div style={{ marginTop: 16, display: "flex", gap: 8 }}>
-              <Link href="/cont/echipe" style={{ color: "var(--blg-purple-300)", fontSize: 13 }}>
-                Gestionează echipele →
-              </Link>
-            </div>
+            <Link href="/cont/echipe" className="acc-cardlink">Gestionează echipele →</Link>
           </section>
         </div>
 
-        <section className="ls-section" style={{ marginTop: 20 }}>
-          <h2 style={{ fontSize: 16, marginBottom: 16 }}>Turneele mele</h2>
+        <section className="acc-card">
+          <h2 className="acc-card-title">Turneele mele</h2>
           {myRegs.length === 0 ? (
-            <p style={{ color: "var(--fg-3)", fontSize: 14 }}>
+            <p className="acc-empty">
               Nu ai participat la niciun turneu.{" "}
-              <Link href="/turnee" style={{ color: "var(--blg-purple-300)" }}>
-                Vezi turneele active →
-              </Link>
+              <Link href="/turnee" className="acc-link" style={{ color: "var(--blg-purple-300)" }}>Vezi turneele active →</Link>
             </p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {myRegs.map((r) => (
-                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-                  <div>
-                    <Link href={`/turnee/${r.tournamentSlug}`} style={{ color: "inherit", textDecoration: "none" }}>
-                      {r.tournamentName}
-                    </Link>
-                    {r.mode === "team" && r.teamName && (
-                      <span style={{ color: "var(--fg-3)", fontSize: 13, marginLeft: 8 }}>({r.teamName})</span>
-                    )}
-                  </div>
-                  <span style={{
-                    fontSize: 12, fontWeight: 600, padding: "2px 8px", borderRadius: 4,
-                    background: r.status === "approved" ? "rgba(52,211,153,0.15)" : r.status === "rejected" ? "rgba(255,107,107,0.15)" : "rgba(255,255,255,0.08)",
-                    color: r.status === "approved" ? "#34d399" : r.status === "rejected" ? "#ff6b6b" : "var(--fg-3)",
-                  }}>
-                    {r.status === "approved" ? "aprobat" : r.status === "rejected" ? "respins" : "în așteptare"}
-                  </span>
-                </div>
-              ))}
-            </div>
+            myRegs.map((r) => (
+              <div key={r.id} className="acc-row">
+                <span className="acc-row-main">
+                  <Link href={`/turnee/${r.tournamentSlug}`} className="acc-link">{r.tournamentName}</Link>
+                  {r.mode === "team" && r.teamName && <span className="acc-sub"> · {r.teamName}</span>}
+                </span>
+                <span className="acc-badge" data-s={r.status}>{STATUS_LABEL[r.status]}</span>
+              </div>
+            ))
           )}
         </section>
 
         {prizes.length > 0 && (
-          <section className="ls-section" style={{ marginTop: 20 }}>
-            <h2 style={{ fontSize: 16, marginBottom: 16 }}>Premii</h2>
+          <section className="acc-card">
+            <h2 className="acc-card-title">Premii</h2>
             {prizes.map((p) => (
-              <div key={p.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
-                <Link href={`/turnee/${p.slug}`} style={{ color: "inherit", textDecoration: "none" }}>
-                  {p.name}
-                </Link>
+              <div key={p.id} className="acc-row">
+                <Link href={`/turnee/${p.slug}`} className="acc-link acc-row-main">{p.name}</Link>
                 {p.prize && <span style={{ color: "var(--blg-purple-300)" }}>{p.prize}</span>}
               </div>
             ))}
           </section>
         )}
 
-        <section className="ls-section" style={{ marginTop: 20 }}>
-          <h2 style={{ fontSize: 16, marginBottom: 16 }}>Profil</h2>
-          <p style={{ color: "var(--fg-3)", fontSize: 14, marginBottom: 16 }}>
+        <section className="acc-card">
+          <h2 className="acc-card-title">Profil</h2>
+          <p className="acc-profile-meta">
             Email: <strong>{user.email}</strong>
-            {player?.faceitNickname && (
-              <> · FACEIT: <strong>{player.faceitNickname}</strong></>
-            )}
+            {player?.faceitNickname && <> · FACEIT: <strong>{player.faceitNickname}</strong></>}
           </p>
-          <form action={signOutAction}>
-            <button type="submit" className="reg-btn-ghost" style={{ fontSize: 13 }}>
-              Deconectează-te
-            </button>
-          </form>
+          <LogoutButton className="reg-btn-ghost acc-btn-sm" />
         </section>
       </div>
     </>

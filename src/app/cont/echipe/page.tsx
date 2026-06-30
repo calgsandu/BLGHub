@@ -12,8 +12,8 @@ export default async function EchipePage() {
   const player = await getPlayerByUserId(user.id);
   if (!player) {
     return (
-      <div className="ls-wrap"><section className="ls-section">
-        <p style={{ color: "var(--fg-3)" }}>Profilul nu a putut fi încărcat.</p>
+      <div className="acc"><section className="acc-card">
+        <p className="acc-empty">Profilul nu a putut fi încărcat. Reîncarcă pagina.</p>
       </section></div>
     );
   }
@@ -26,55 +26,63 @@ export default async function EchipePage() {
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
+      <section className="page-hero" style={{ paddingBottom: 18 }}>
         <h1>Echipele <span className="accent">mele</span></h1>
       </section>
-      <div className="ls-wrap">
+      <div className="acc">
         {invitations.length > 0 && (
-          <section className="ls-section" style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 16, marginBottom: 12 }}>Invitații în așteptare</h2>
+          <section className="acc-card acc-invite">
+            <h2 className="acc-card-title">Invitații în așteptare</h2>
             {invitations.map((inv) => (
-              <div key={inv.teamId} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-                <span style={{ flex: 1 }}>{inv.teamName}</span>
-                <form action={acceptInvite.bind(null, inv.teamId)}>
-                  <button type="submit" className="btn-primary" style={{ padding: "4px 12px", fontSize: 13 }}>Acceptă</button>
-                </form>
-                <form action={declineInvite.bind(null, inv.teamId)}>
-                  <button type="submit" className="reg-btn-ghost" style={{ padding: "4px 12px", fontSize: 13 }}>Refuză</button>
-                </form>
+              <div key={inv.teamId} className="acc-row">
+                <span className="acc-row-main">{inv.teamName}</span>
+                <div className="acc-actions">
+                  <form action={acceptInvite.bind(null, inv.teamId)}>
+                    <button type="submit" className="btn-primary acc-btn-sm">Acceptă</button>
+                  </form>
+                  <form action={declineInvite.bind(null, inv.teamId)}>
+                    <button type="submit" className="reg-btn-ghost acc-btn-sm">Refuză</button>
+                  </form>
+                </div>
               </div>
             ))}
           </section>
         )}
 
         {myTeams.length > 0 && (
-          <section className="ls-section" style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 16, marginBottom: 12 }}>Echipele mele (căpitan)</h2>
+          <section className="acc-card">
+            <h2 className="acc-card-title">Căpitan</h2>
             {myTeams.map((t) => (
-              <div key={t.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-                <span>{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
-                <Link href={`/cont/echipe/${t.id}`} style={{ color: "var(--blg-purple-300)", fontSize: 13 }}>Gestionează →</Link>
+              <div key={t.id} className="acc-row">
+                <span className="acc-row-main">{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
+                <Link href={`/cont/echipe/${t.id}`} className="acc-link" style={{ color: "var(--blg-purple-300)", fontSize: 13 }}>Gestionează →</Link>
               </div>
             ))}
           </section>
         )}
 
         {memberships.length > 0 && (
-          <section className="ls-section" style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 16, marginBottom: 12 }}>Echipe la care particip</h2>
+          <section className="acc-card">
+            <h2 className="acc-card-title">Echipe la care particip</h2>
             {memberships.map((t) => (
-              <div key={t.id} style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-                <Link href={`/cont/echipe/${t.id}`} style={{ color: "inherit", textDecoration: "none" }}>
-                  {t.name}{t.tag ? ` [${t.tag}]` : ""}
-                </Link>
+              <div key={t.id} className="acc-row">
+                <Link href={`/cont/echipe/${t.id}`} className="acc-link acc-row-main">{t.name}{t.tag ? ` [${t.tag}]` : ""}</Link>
               </div>
             ))}
           </section>
         )}
 
-        <Link href="/cont/echipe/new" className="btn-primary" style={{ display: "inline-block", textDecoration: "none" }}>
-          + Echipă nouă
-        </Link>
+        {myTeams.length === 0 && memberships.length === 0 && invitations.length === 0 && (
+          <section className="acc-card">
+            <p className="acc-empty">Nu faci parte din nicio echipă. Creează prima ta echipă mai jos.</p>
+          </section>
+        )}
+
+        <div>
+          <Link href="/cont/echipe/new" className="btn-primary" style={{ display: "inline-flex", textDecoration: "none" }}>
+            + Echipă nouă
+          </Link>
+        </div>
       </div>
     </>
   );

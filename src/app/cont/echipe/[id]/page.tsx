@@ -17,7 +17,7 @@ export default async function EchipaPage({ params }: { params: Promise<{ id: str
   const player = await getPlayerByUserId(user.id);
 
   const [team] = await db.select().from(teams).where(eq(teams.id, teamId));
-  if (!team) return <div className="ls-wrap"><p style={{ color: "var(--fg-3)" }}>Echipă negăsită.</p></div>;
+  if (!team) return <div className="acc"><section className="acc-card"><p className="acc-empty">Echipă negăsită.</p></section></div>;
 
   const isCaptain = player?.id === team.captainPlayerId;
 
@@ -29,21 +29,23 @@ export default async function EchipaPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
+      <section className="page-hero" style={{ paddingBottom: 18 }}>
         <h1>{team.name}{team.tag ? <span className="accent"> [{team.tag}]</span> : null}</h1>
       </section>
-      <div className="ls-wrap">
-        <section className="ls-section">
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>Roster</h2>
+      <div className="acc">
+        <section className="acc-card">
+          <h2 className="acc-card-title">Roster</h2>
           {members.map((m) => (
-            <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
-              <span style={{ flex: 1 }}>{m.gamertag ?? m.name}</span>
-              <span style={{ color: "var(--fg-3)", fontSize: 13 }}>{m.role} · {m.status}</span>
-              {isCaptain && m.id !== player?.id && (
-                <form action={removeMember.bind(null, teamId, m.id)}>
-                  <button type="submit" className="reg-btn-ghost" style={{ padding: "2px 8px", fontSize: 12 }}>Scoate</button>
-                </form>
-              )}
+            <div key={m.id} className="acc-row">
+              <span className="acc-row-main">{m.gamertag ?? m.name}</span>
+              <div className="acc-actions" style={{ alignItems: "center" }}>
+                <span className="acc-role">{m.role}{m.status === "invited" ? " · invitat" : ""}</span>
+                {isCaptain && m.id !== player?.id && (
+                  <form action={removeMember.bind(null, teamId, m.id)}>
+                    <button type="submit" className="reg-btn-ghost acc-btn-sm">Scoate</button>
+                  </form>
+                )}
+              </div>
             </div>
           ))}
         </section>
