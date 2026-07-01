@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTeams } from "../../lib/db/queries/teams";
 import { deleteTeam } from "./actions";
 import { DeleteButton } from "../ui";
+import { TableSearch } from "../TableSearch";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,8 @@ export default async function TeamsAdmin({ searchParams }: { searchParams: Promi
           <Link href="/admin/teams/new" className="adm-btn adm-btn-ghost adm-btn-sm">Adaugă prima echipă</Link></div></div>
       ) : (
         <div className="adm-table-wrap">
-          <table className="adm-table">
+          <TableSearch targetId="tbl-teams" placeholder="Caută echipă sau tag…" />
+          <table id="tbl-teams" className="adm-table">
             <thead><tr><th>Echipă</th><th>Tag</th><th className="col-actions"></th></tr></thead>
             <tbody>
               {rows.map((t) => (

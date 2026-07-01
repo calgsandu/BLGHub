@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "../lib/admin/validation";
 
@@ -34,10 +35,53 @@ export function Field({
   );
 }
 
-export function DeleteButton({ action, label = "Șterge" }: { action: () => Promise<void>; label?: string }) {
+function DangerSubmit({ label }: { label: string }) {
+  const { pending } = useFormStatus();
   return (
-    <form action={action} style={{ display: "inline" }}>
-      <button type="submit" className="adm-btn adm-btn-danger adm-btn-sm">{label}</button>
+    <button type="submit" className="adm-btn adm-btn-danger adm-btn-sm" disabled={pending}>
+      {pending ? "Se șterge…" : label}
+    </button>
+  );
+}
+
+export function DeleteButton({
+  action,
+  label = "Șterge",
+  confirmLabel = "Sigur?",
+}: {
+  action: () => Promise<void>;
+  label?: string;
+  confirmLabel?: string;
+}) {
+  const [armed, setArmed] = useState(false);
+
+  if (!armed) {
+    return (
+      <button
+        type="button"
+        className="adm-btn adm-btn-danger adm-btn-sm"
+        onClick={() => setArmed(true)}
+      >
+        {label}
+      </button>
+    );
+  }
+
+  return (
+    <form
+      action={action}
+      className="adm-confirm"
+      onMouseLeave={() => setArmed(false)}
+    >
+      <span className="adm-confirm-q">{confirmLabel}</span>
+      <DangerSubmit label="Da, șterge" />
+      <button
+        type="button"
+        className="adm-btn adm-btn-ghost adm-btn-sm"
+        onClick={() => setArmed(false)}
+      >
+        Anulează
+      </button>
     </form>
   );
 }

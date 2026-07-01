@@ -2,37 +2,47 @@ import Link from "next/link";
 import { HOME_LINEUP } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { GamesStage } from "./GamesStage";
+import DarkVeil from "./DarkVeil";
+import GlitchText from "./GlitchText";
 
+// True circular-arc fan: positions lie on a circle (radius R≈2136) and each
+// card's rotation equals its angular position, so rotation is tangent to the
+// arc. tx = R·sin(φ), ty = R·(1−cos(φ)) for φ = 0/6/12/18°. Keeping rot tangent
+// to ty is what makes it read as one clean arc instead of cards kicking up at
+// the ends.
 const LAYOUT = [
-  { tx: -660, ty: 96, rot: -18, z: 1 },
-  { tx: -440, ty: 54, rot: -12, z: 2 },
-  { tx: -220, ty: 20, rot: -6,  z: 3 },
-  { tx: 0,    ty: 4,  rot: 0,   z: 4 },
-  { tx: 220,  ty: 20, rot: 6,   z: 3 },
-  { tx: 440,  ty: 54, rot: 12,  z: 2 },
-  { tx: 660,  ty: 96, rot: 18,  z: 1 },
+  { tx: -660, ty: 105, rot: -18, z: 1 },
+  { tx: -444, ty: 47,  rot: -12, z: 2 },
+  { tx: -223, ty: 12,  rot: -6,  z: 3 },
+  { tx: 0,    ty: 0,   rot: 0,   z: 4 },
+  { tx: 223,  ty: 12,  rot: 6,   z: 3 },
+  { tx: 444,  ty: 47,  rot: 12,  z: 2 },
+  { tx: 660,  ty: 105, rot: 18,  z: 1 },
 ];
 
 export async function Hero() {
   const GAMES = await getGamesMap();
+  const offset = Math.max(0, Math.floor((LAYOUT.length - HOME_LINEUP.length) / 2));
   const items = HOME_LINEUP.map((id, i) => {
-    const cfg = LAYOUT[i];
+    const cfg = LAYOUT[i + offset];
     const game = GAMES[id];
     return game && cfg ? { id, game, cfg } : null;
   }).filter((x): x is { id: string; game: (typeof GAMES)[string]; cfg: (typeof LAYOUT)[number] } => x !== null);
   return (
     <section className="hero-stage">
-      <div className="bloom-layer" />
-      <div className="arena-grid" />
-
+      <div className="hero-veil" aria-hidden>
+        <DarkVeil speed={0.3} warpAmount={1.2} resolutionScale={0.7} />
+      </div>
       <div className="hero-headline">
         <h1 className="hero-h1">
-          <span>Aici se joacă</span>
-          <span className="accent">esportul</span>
+          <span>Aici se joacă </span>
+          <GlitchText speed={0.75} enableOnHover={false} className="accent">
+            esportul
+          </GlitchText>
           <span>moldovenesc.</span>
         </h1>
         <p className="hero-sub">
-          CS2, Dota 2, EA FC, Tekken. Solo sau echipă.
+          EA FC 26, CS2, UFC, Clash Royale. Solo sau echipă.
         </p>
         <div className="hero-ctas">
           <Link href="/turnee" className="btn-primary">

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import type { GameView } from "../lib/db/transforms";
-import { STEAM_HEADER } from "../lib/steam";
+import { gameArt } from "../lib/steam";
 import { youtubeIdFromUrl } from "../lib/tournament/live";
+import { ArcadeEmpty } from "../components/ArcadeEmpty";
 
 export type LiveMatch = {
   matchId: number;
@@ -29,11 +30,18 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
   const [idx, setIdx] = useState(0);
   if (!matches.length) {
     return (
-      <section className="page-hero">
-        <div className="arena-grid" />
-        <h1>Live <span className="accent">Acum</span></h1>
-        <p>Niciun meci live momentan. Revino în timpul unui turneu.</p>
-      </section>
+      <>
+        <section className="page-hero">
+          <h1>Live <span className="accent">Acum</span></h1>
+        </section>
+        <div className="ls-wrap">
+          <ArcadeEmpty
+            title="Ecranul e gol deocamdată"
+            message="Streamul pornește când intră un meci. Până atunci, un pong."
+            cta={{ href: "/turnee", label: "Vezi turneele" }}
+          />
+        </div>
+      </>
     );
   }
   const m = matches[idx];
@@ -44,9 +52,8 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
   return (
     <>
       <section className="page-hero">
-        <div className="arena-grid" />
         <h1>Live <span className="accent">Acum</span></h1>
-        <p>Urmărește meciurile sezonului direct de pe YouTube. Comentate în română.</p>
+        <p>Comentate în română.</p>
       </section>
 
       <div className="ls-wrap">
@@ -80,7 +87,6 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
 
           {comments.length > 0 && (
             <div className="live-cmt">
-              <div className="ls-eyebrow">Play-by-play</div>
               <ul className="live-cmt-list">
                 {comments.map((c) => (
                   <li key={c.id} className={`live-cmt-item kind-${c.kind}`}>{c.body}</li>
@@ -91,7 +97,6 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
 
           <div className="ls-head" style={{ marginTop: 32 }}>
             <div>
-              <div className="ls-eyebrow">Alte stream-uri</div>
               <h2 className="ls-title">Schimbă meciul</h2>
             </div>
           </div>
@@ -104,7 +109,7 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
                   onClick={() => setIdx(i)}
                   className={`stream-pick ${i === idx ? "active" : ""}`}
                 >
-                  <div className="thumb" style={{ backgroundImage: gg?.steamAppId ? `url(${STEAM_HEADER(gg.steamAppId)})` : undefined }} />
+                  <div className="thumb" style={{ backgroundImage: gameArt(gg, "banner") }} />
                   <div className="title">{mm.a} vs {mm.b}</div>
                   <div className="sub">{gg?.short ?? mm.game}{mm.viewers ? ` · ${mm.viewers} viewers` : ""}</div>
                 </button>

@@ -3,6 +3,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
 import { registrations, tournaments, teamMembers, players } from "../../../lib/db/schema";
 import { requireUser } from "../../../lib/auth/session";
+import { createOrLinkPlayer } from "../../../lib/auth/player";
 import { getPlayerByUserId, getMyTeams } from "../../../lib/db/queries/account";
 import type { RosterPlayer } from "../../../lib/db/schema";
 
@@ -19,6 +20,7 @@ export async function submitRegistrationLoggedIn(
   input: EnrollInput,
 ): Promise<EnrollState> {
   const user = await requireUser();
+  await createOrLinkPlayer(user.id, user.email, user.name ?? user.email);
   const player = await getPlayerByUserId(user.id);
   if (!player) return { error: "Profilul nu a putut fi găsit. Completează-ți profilul mai întâi." };
 

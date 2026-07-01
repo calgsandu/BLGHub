@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../lib/auth/session";
-import { generateBracket, recordMatchResult, recordLobbyResult } from "../../../../lib/tournament/service";
+import {
+  assignBracketSlot,
+  finalizeBracketSlots,
+  generateBracket,
+  generateEmptyBracket,
+  randomizeBracketSlots,
+  recordMatchResult,
+  recordLobbyResult,
+} from "../../../../lib/tournament/service";
 import { parseRequired, type ActionState } from "../../../../lib/admin/validation";
 
 export async function recordLobbyAction(
@@ -31,6 +39,50 @@ export async function generateBracketAction(tournamentId: number): Promise<void>
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
   revalidatePath(base);
   redirect(base);
+}
+
+export async function generateEmptyBracketAction(tournamentId: number): Promise<void> {
+  await requireAdmin();
+  const res = await generateEmptyBracket(tournamentId);
+  const base = `/admin/tournaments/${tournamentId}/bracket`;
+  if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
+  revalidatePath(base);
+  redirect(base);
+}
+
+export async function randomizeBracketSlotsAction(tournamentId: number): Promise<void> {
+  await requireAdmin();
+  const res = await randomizeBracketSlots(tournamentId);
+  const base = `/admin/tournaments/${tournamentId}/bracket`;
+  if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
+  revalidatePath(base);
+  redirect(base);
+}
+
+export async function finalizeBracketSlotsAction(tournamentId: number): Promise<void> {
+  await requireAdmin();
+  const res = await finalizeBracketSlots(tournamentId);
+  const base = `/admin/tournaments/${tournamentId}/bracket`;
+  if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
+  revalidatePath(base);
+  redirect(base);
+}
+
+export async function assignBracketSlotAction(
+  tournamentId: number,
+  matchId: number,
+  slot: number,
+  _prev: ActionState,
+  fd: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const raw = parseRequired(fd, "entryId");
+  const entryId = raw ? Number(raw) : null;
+  if (entryId != null && !Number.isInteger(entryId)) return { error: "Participant invalid." };
+  const res = await assignBracketSlot(tournamentId, matchId, slot, entryId);
+  if (!res.ok) return { error: res.error };
+  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
+  return { ok: true };
 }
 
 export async function recordResultAction(

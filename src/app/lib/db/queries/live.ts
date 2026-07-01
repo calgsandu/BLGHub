@@ -1,5 +1,5 @@
 import { eq, desc, asc, ne, inArray } from "drizzle-orm";
-import { db } from "../index";
+import { db, safe } from "../index";
 import {
   matches, matchParticipants, tournaments, tournamentEntries, tournamentFormats,
   games, players, teams, commentary, type Commentary,
@@ -21,6 +21,9 @@ export type LiveMatchView = {
 };
 
 export async function getLiveMatches(): Promise<LiveMatchView[]> {
+  return safe(fetchLiveMatches(), []);
+}
+async function fetchLiveMatches(): Promise<LiveMatchView[]> {
   const rows = await db
     .select({
       matchId: matches.id,
@@ -79,6 +82,9 @@ export async function getCommentaryForTournament(tournamentId: number): Promise<
 }
 
 export async function getPublicBrackets(): Promise<PublicBracketBundle[]> {
+  return safe(fetchPublicBrackets(), []);
+}
+async function fetchPublicBrackets(): Promise<PublicBracketBundle[]> {
   const rows = await db
     .select({
       tournamentId: matches.tournamentId,

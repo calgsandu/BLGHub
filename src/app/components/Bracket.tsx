@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { BRACKETS } from "../lib/data";
+import { Trophy } from "lucide-react";
 import { getGamesMap } from "../lib/db/queries/games";
+import { getPublicBrackets } from "../lib/db/queries/live";
 
 export async function Bracket() {
   const GAMES = await getGamesMap();
-  const b = BRACKETS[0];
+  const bundles = await getPublicBrackets();
+  if (bundles.length === 0) return null;
+  const b = bundles[0];
   const g = GAMES[b.game];
   const sf = b.rounds.find((r) => r.label === "Semifinale")?.matches ?? [];
   const f = b.rounds.find((r) => r.label === "Finală")?.matches[0] ?? { a: "?", b: "?", sa: "—", sb: "—" };
@@ -12,9 +15,8 @@ export async function Bracket() {
     <section className="ls-section">
       <div className="ls-head">
         <div>
-          <div className="ls-eyebrow">02 · Bracket</div>
           <h2 className="ls-title">Bracket-uri active</h2>
-          <p className="ls-sub">Drumul spre coroană pe fiecare joc. Preview din {b.title} · {g?.short ?? b.game}.</p>
+          <p className="ls-sub">Preview · {b.title}</p>
         </div>
         <Link href="/bracket" className="ls-ghost-btn">Toate bracket-urile →</Link>
       </div>
@@ -50,7 +52,7 @@ export async function Bracket() {
               <span className={`bk-name ${f.b === "?" ? "muted" : ""}`}>{f.b}</span>
               <span className={`bk-score ${f.b === "?" ? "muted" : ""}`}>{f.sb}</span>
             </div>
-            <span className="bk-trophy">🏆</span>
+            <span className="bk-trophy"><Trophy size={20} aria-hidden /></span>
           </div>
         </div>
       </div>

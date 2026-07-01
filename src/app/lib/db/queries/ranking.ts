@@ -1,5 +1,5 @@
 import { eq, and, sql, desc, isNotNull } from "drizzle-orm";
-import { db } from "../index";
+import { db, safe } from "../index";
 import { playerRankingPoints, players, games } from "../schema";
 import { eloBonus } from "../../ranking/points";
 
@@ -21,6 +21,9 @@ export type PlayerRankingRow = {
  * scoped to a single game by slug. Ordered by points desc.
  */
 export async function getPlayerRanking(gameSlug?: string): Promise<PlayerRankingRow[]> {
+  return safe(fetchPlayerRanking(gameSlug), []);
+}
+async function fetchPlayerRanking(gameSlug?: string): Promise<PlayerRankingRow[]> {
   const totalPoints = sql<number>`coalesce(sum(${playerRankingPoints.points}), 0)`.mapWith(Number);
   const events = sql<number>`count(distinct ${playerRankingPoints.tournamentId})`.mapWith(Number);
 
@@ -63,10 +66,10 @@ export type BlgIndexRow = {
  * Combined ladder for players who BOTH played a BLG tournament (in `gameSlug`)
  * AND have a cached FACEIT ELO. index = sum(BLG points) + eloBonus(elo).
  */
-export async function getBlgIndexRanking(
-  gameSlug = "cs2",
-  limit = 10,
-): Promise<BlgIndexRow[]> {
+export async function getBlgIndexRanking(gameSlug = "cs2", limit = 10): Promise<BlgIndexRow[]> {
+  return safe(fetchBlgIndexRanking(gameSlug, limit), []);
+}
+async function fetchBlgIndexRanking(gameSlug: string, limit: number): Promise<BlgIndexRow[]> {
   const totalPoints = sql<number>`coalesce(sum(${playerRankingPoints.points}), 0)`.mapWith(Number);
   const events = sql<number>`count(distinct ${playerRankingPoints.tournamentId})`.mapWith(Number);
 
@@ -113,6 +116,9 @@ export type FaceitRankingRow = {
  * bulk "Sync FACEIT" admin actions.
  */
 export async function getFaceitFallbackRanking(): Promise<FaceitRankingRow[]> {
+  return safe(fetchFaceitFallbackRanking(), []);
+}
+async function fetchFaceitFallbackRanking(): Promise<FaceitRankingRow[]> {
   const rows = await db
     .select({
       playerId: players.id,

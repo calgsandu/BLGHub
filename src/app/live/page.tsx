@@ -6,7 +6,7 @@ import LiveClient, { type LiveMatch } from "./LiveClient";
 import "./live.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Live Acum — BLG Hub" };
+export const metadata = { title: "Live Acum - BLG Hub" };
 
 type Cmt = { id: number; body: string; kind: string };
 

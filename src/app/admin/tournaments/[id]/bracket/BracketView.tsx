@@ -2,8 +2,16 @@ import type { MatchView } from "../../../../lib/db/queries/matches";
 import { roundRobinStandings, brPointsStandings, type StandingsMatch, type StandingRow } from "../../../../lib/tournament/engine/standings";
 import { MatchScoreForm } from "./MatchScoreForm";
 import { LobbyResultForm } from "./LobbyResultForm";
+import { BracketSlotForm, type BracketEntryOption } from "./BracketSlotForm";
 
-function MatchCard({ m, tournamentId }: { m: MatchView; tournamentId: number }) {
+function MatchCard({
+  m, tournamentId, entries, editableSlots,
+}: {
+  m: MatchView;
+  tournamentId: number;
+  entries: BracketEntryOption[];
+  editableSlots: boolean;
+}) {
   const p1 = m.participants.find((p) => p.slot === 1);
   const p2 = m.participants.find((p) => p.slot === 2);
   const ready = !!p1?.entryId && !!p2?.entryId && m.status !== "done";
@@ -17,13 +25,25 @@ function MatchCard({ m, tournamentId }: { m: MatchView; tournamentId: number }) 
   return (
     <div className={cls}>
       {row(p1)}{row(p2)}
+      {editableSlots && m.status === "pending" && (
+        <div className="adm-slot-editor">
+          <BracketSlotForm tournamentId={tournamentId} matchId={m.id} slot={1} entryId={p1?.entryId ?? null} entries={entries} />
+          <BracketSlotForm tournamentId={tournamentId} matchId={m.id} slot={2} entryId={p2?.entryId ?? null} entries={entries} />
+        </div>
+      )}
       {ready && <MatchScoreForm matchId={m.id} tournamentId={tournamentId} />}
       {m.status === "done" && <div className="adm-match-done">Final</div>}
     </div>
   );
 }
 
-function Columns({ matches, tournamentId }: { matches: MatchView[]; tournamentId: number }) {
+function Columns({
+  matches, tournamentId, entries,
+}: {
+  matches: MatchView[];
+  tournamentId: number;
+  entries: BracketEntryOption[];
+}) {
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
   return (
     <div className="adm-bracket">
@@ -32,7 +52,15 @@ function Columns({ matches, tournamentId }: { matches: MatchView[]; tournamentId
         return (
           <div key={r} className="adm-bracket-col">
             <h4>{col[0]?.roundLabel ?? `Runda ${r}`}</h4>
-            {col.map((m) => <MatchCard key={m.id} m={m} tournamentId={tournamentId} />)}
+            {col.map((m) => (
+              <MatchCard
+                key={m.id}
+                m={m}
+                tournamentId={tournamentId}
+                entries={entries}
+                editableSlots={r === 1 && (m.bracket === "winners" || m.bracket === "final")}
+              />
+            ))}
           </div>
         );
       })}
@@ -76,12 +104,13 @@ function toStandingsMatch(matches: MatchView[]): StandingsMatch[] {
 }
 
 export function BracketView({
-  matches, shape, tournamentId, kind,
+  matches, shape, tournamentId, kind, entries,
 }: {
   matches: MatchView[];
   shape: "tree" | "table";
   tournamentId: number;
   kind: string;
+  entries: BracketEntryOption[];
 }) {
   if (shape === "tree") {
     const sides: { key: "winners" | "losers" | "final"; label: string }[] = [
@@ -93,12 +122,22 @@ export function BracketView({
     const single = present.length <= 1;
     return (
       <div>
+        <div className="adm-slot-panel">
+          <div>
+            <span className="adm-kicker">Așezare participanți</span>
+            <h3>Sloturi bracket</h3>
+            <p>Alege manual participanții în runda 1 sau folosește random. După ce ai scoruri/live, sloturile se blochează.</p>
+          </div>
+          <div className="adm-slot-pool">
+            {entries.map((entry) => <span key={entry.id}>{entry.displayName}</span>)}
+          </div>
+        </div>
         {present.map((s) => {
           const side = matches.filter((m) => m.bracket === s.key);
           return (
             <section key={s.key} style={{ marginBottom: 28 }}>
               {!single && <h3 className="adm-bracket-side">{s.label}</h3>}
-              <Columns matches={side} tournamentId={tournamentId} />
+              <Columns matches={side} tournamentId={tournamentId} entries={entries} />
             </section>
           );
         })}
@@ -128,7 +167,15 @@ export function BracketView({
               <section key={r} style={{ marginBottom: 14 }}>
                 <h4>{col[0]?.roundLabel ?? `Runda ${r}`}</h4>
                 <div className="adm-rr-list">
-                  {col.map((m) => <MatchCard key={m.id} m={m} tournamentId={tournamentId} />)}
+                  {col.map((m) => (
+                    <MatchCard
+                      key={m.id}
+                      m={m}
+                      tournamentId={tournamentId}
+                      entries={entries}
+                      editableSlots={false}
+                    />
+                  ))}
                 </div>
               </section>
             );

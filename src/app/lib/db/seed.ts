@@ -4,6 +4,7 @@ import {
   games, players, teams, teamMembers, tournaments, tournamentFormats, tournamentEntries,
   partners, playerRankingPoints,
 } from "./schema";
+import type { BracketData, GalleryItem } from "./schema";
 import { awardForPlacement } from "../ranking/points";
 
 // BLG ESPORTS — CS2 roster (per #anunturi MPL qualifier post). Nicknames double
@@ -76,6 +77,7 @@ type PastRow = {
   location: string | null; entryFee: string | null; participants: number | null;
   podium: { place: number; name: string; detail?: string }[];
   desc: string;
+  recap?: string; bracketData?: BracketData; gallery?: GalleryItem[];
 };
 
 const PAST: PastRow[] = [
@@ -137,6 +139,37 @@ const PAST: PastRow[] = [
       { place: 3, name: "Alex Armașu", detail: "Locul 3, 5–1" },
     ],
     desc: "Ediția World Cup, 1v1 pe Kick-Off cu OVR Mode 95. Fiecare jucător a primit o naționala aleatoriu la extragere. 27 de participanți, grupe BO1 + play-off.",
+    recap: "BLG EA FC 26 — World Cup Edition a adunat 27 de jucători la iziPlay Gaming Club. Faza grupelor s-a jucat în BO1, iar primii clasați au avansat într-un play-off eliminatoriu de 16.\n\nBlanaru Rareș (iRares) a fost forța turneului: 16–2 în optimi cu Chiriac Cristian, 12–2 în sferturi cu Stângaciu Adrian și 4–0 în semifinală cu Catrinici Daniel — fără un meci pierdut pe drumul spre finală.\n\nFinala a fost singurul test real. Bulat Mihai (mbullat7), venit după un 8–2 cu Pocaznoi și un 5–3 cu Alex Armașu, l-a împins pe Rareș până la ultima repriză, dar campionul a închis 4–3. În finala mică, Alex Armașu s-a impus categoric, 5–1 cu Catrinici Daniel, pentru locul 3.",
+    bracketData: {
+      rounds: [
+        { label: "Optimi", matches: [
+          { a: "Pocaznoi Vladimir", b: "Sochirca Artiom", sa: 5, sb: 2 },
+          { a: "Bulat Mihai", b: "Viorel Harghel", sa: 10, sb: 2 },
+          { a: "Alex Armașu", b: "Stratu Andrei", sa: 3, sb: 2 },
+          { a: "Grajdieru Adrian", b: "Alex Capris", sa: 1, sb: 4 },
+          { a: "Blanaru Rareș", b: "Chiriac Cristian", sa: 16, sb: 2 },
+          { a: "Stângaciu Adrian", b: "Ciocîrlan Dan Sorin", sa: 13, sb: 4 },
+          { a: "Balaur Victor", b: "Bahov Ivan", sa: 6, sb: 3 },
+          { a: "Catrinici Daniel", b: "Macovei Alexandru", sa: 7, sb: 0 },
+        ] },
+        { label: "Sferturi", matches: [
+          { a: "Pocaznoi Vladimir", b: "Bulat Mihai", sa: 2, sb: 8 },
+          { a: "Alex Armașu", b: "Alex Capris", sa: 3, sb: 0 },
+          { a: "Blanaru Rareș", b: "Stângaciu Adrian", sa: 12, sb: 2 },
+          { a: "Balaur Victor", b: "Catrinici Daniel", sa: 6, sb: 9 },
+        ] },
+        { label: "Semifinale", matches: [
+          { a: "Bulat Mihai", b: "Alex Armașu", sa: 5, sb: 3 },
+          { a: "Blanaru Rareș", b: "Catrinici Daniel", sa: 4, sb: 0 },
+        ] },
+        { label: "Finala mică", matches: [
+          { a: "Catrinici Daniel", b: "Alex Armașu", sa: 1, sb: 5 },
+        ] },
+        { label: "Finală", matches: [
+          { a: "Bulat Mihai", b: "Blanaru Rareș", sa: 3, sb: 4 },
+        ] },
+      ],
+    },
   },
 ];
 
@@ -204,6 +237,7 @@ async function main() {
       winnerPlayerId, winnerTeamId,
       location: p.location, entryFee: p.entryFee, participants: p.participants,
       podium: p.podium,
+      recap: p.recap ?? null, bracketData: p.bracketData ?? null, gallery: p.gallery ?? [],
     });
   }
 

@@ -1,0 +1,38 @@
+"use client";
+import { useActionState } from "react";
+import { Field, SubmitButton, ErrorMsg } from "../ui";
+import type { ActionState } from "../../lib/admin/validation";
+import type { Partner } from "../../lib/db/schema";
+
+const TIERS: { value: Partner["tier"]; label: string }[] = [
+  { value: "principal", label: "Partener principal" },
+  { value: "media", label: "Partener media" },
+  { value: "partener", label: "Partener" },
+];
+
+export function PartnerForm({
+  action, partner,
+}: {
+  action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
+  partner?: Partner;
+}) {
+  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  return (
+    <form action={formAction} className="adm-form adm-card adm-card-pad">
+      <ErrorMsg state={state} />
+      <Field label="Nume" name="name" required defaultValue={partner?.name} />
+      <Field label="URL logo" name="logoUrl" defaultValue={partner?.logoUrl ?? ""} placeholder="https://…/logo.svg" />
+      <Field label="Link site" name="url" defaultValue={partner?.url ?? ""} placeholder="https://…" />
+      <div className="adm-field">
+        <label htmlFor="tier">Categorie</label>
+        <select id="tier" name="tier" defaultValue={partner?.tier ?? "partener"}>
+          {TIERS.map((t) => (
+            <option key={t.value} value={t.value}>{t.label}</option>
+          ))}
+        </select>
+      </div>
+      <Field label="Ordine" name="sortOrder" type="number" defaultValue={partner?.sortOrder ?? 0} />
+      <div className="adm-form-actions"><SubmitButton>{partner ? "Salvează" : "Adaugă partener"}</SubmitButton></div>
+    </form>
+  );
+}

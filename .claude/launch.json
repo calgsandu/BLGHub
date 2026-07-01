@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "blghub",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev"],
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "dev"],
       "port": 3000
     }
   ]

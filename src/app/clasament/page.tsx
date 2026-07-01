@@ -11,10 +11,17 @@ export const metadata = {
 
 export default function ClasamentPage() {
   return (
-    <div className="ls-wrap">
-      <BlgIndex />
-      <PlayerRanking />
-      <Leaderboard />
-    </div>
+    <>
+      <section className="page-hero">
+        <h1>Clasament <span className="accent">Moldova</span></h1>
+        <p>Live, după ELO FACEIT și puncte din turnee.</p>
+      </section>
+
+      <div className="ls-wrap">
+        <BlgIndex />
+        <PlayerRanking />
+        <Leaderboard />
+      </div>
+    </>
   );
 }

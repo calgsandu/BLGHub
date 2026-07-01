@@ -1,7 +1,7 @@
 import { eq, asc } from "drizzle-orm";
-import { db } from "../index";
+import { db, safe } from "../index";
 import { tournaments, tournamentFormats, tournamentEntries, games, players, teams } from "../schema";
-import type { Tournament, PodiumEntry } from "../schema";
+import type { Tournament, PodiumEntry, GalleryItem, BracketData } from "../schema";
 
 export type TournamentView = {
   id: number;
@@ -20,6 +20,9 @@ export type TournamentView = {
 export type PastTournamentView = TournamentView & { winner: string | null };
 
 export async function getActiveTournaments(): Promise<TournamentView[]> {
+  return safe(fetchActiveTournaments(), []);
+}
+async function fetchActiveTournaments(): Promise<TournamentView[]> {
   const rows = await db
     .select({
       id: tournaments.id, gameSlug: games.slug, name: tournaments.name,
@@ -36,6 +39,9 @@ export async function getActiveTournaments(): Promise<TournamentView[]> {
 }
 
 export async function getPastTournaments(): Promise<PastTournamentView[]> {
+  return safe(fetchPastTournaments(), []);
+}
+async function fetchPastTournaments(): Promise<PastTournamentView[]> {
   const rows = await db
     .select({
       id: tournaments.id, gameSlug: games.slug, name: tournaments.name,
@@ -67,7 +73,8 @@ export type TournamentDetailView = {
   status: "open" | "closing" | "full" | "past"; mode: "team" | "solo";
   format: string | null; location: string | null; imageUrl: string | null;
   entryFee: string | null; participants: number | null;
-  podium: PodiumEntry[]; winner: string | null;
+  podium: PodiumEntry[]; gallery: GalleryItem[]; winner: string | null;
+  recap: string | null; bracketData: BracketData | null;
 };
 
 export async function getTournamentDetail(slug: string): Promise<TournamentDetailView | undefined> {
@@ -78,6 +85,7 @@ export async function getTournamentDetail(slug: string): Promise<TournamentDetai
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
       format: tournamentFormats.name, location: tournaments.location, imageUrl: tournaments.imageUrl,
       entryFee: tournaments.entryFee, participants: tournaments.participants, podium: tournaments.podium,
+      gallery: tournaments.gallery, recap: tournaments.recap, bracketData: tournaments.bracketData,
       winnerPlayer: players.name, winnerTeam: teams.name,
     })
     .from(tournaments)
@@ -88,7 +96,7 @@ export async function getTournamentDetail(slug: string): Promise<TournamentDetai
     .where(eq(tournaments.slug, slug));
   if (!row) return undefined;
   const { winnerPlayer, winnerTeam, ...rest } = row;
-  return { ...rest, podium: rest.podium ?? [], winner: winnerPlayer ?? winnerTeam ?? null };
+  return { ...rest, podium: rest.podium ?? [], gallery: rest.gallery ?? [], bracketData: rest.bracketData ?? null, winner: winnerPlayer ?? winnerTeam ?? null };
 }
 
 export type TournamentAdminRow = {

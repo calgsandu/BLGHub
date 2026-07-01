@@ -2,6 +2,7 @@ import Link from "next/link";
 import { gameArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments } from "../lib/db/queries/tournaments";
+import { tournamentEnrollmentPath } from "../lib/tournament/registration";
 import { Winners } from "../components/Winners";
 import { TournamentEmptyState } from "../components/TournamentEmptyState";
 
@@ -24,7 +25,7 @@ export default async function TurneePage() {
         {tournaments.length === 0 ? (
           <TournamentEmptyState />
         ) : (
-          <section className="ls-section">
+          <section id="inscrieri" className="ls-section">
             <div className="ls-head">
               <div>
                 <h2 className="ls-title">Înscrieri deschise</h2>
@@ -70,7 +71,7 @@ export default async function TurneePage() {
                         </div>
                       )}
                     </div>
-                    <Link href="/inregistrare" className="btn-primary tnt-featured-cta">
+                    <Link href={tournamentEnrollmentPath(ft.slug)} className="btn-primary tnt-featured-cta">
                       Înscrie-te<span className="arrow">→</span>
                     </Link>
                   </div>
@@ -120,7 +121,7 @@ export default async function TurneePage() {
                           <span>Max {tn.maxSlots} {unit}</span>
                         </div>
                       )}
-                      <Link href="/inregistrare" className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
+                      <Link href={tournamentEnrollmentPath(tn.slug)} className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
                         Înscrie-te
                       </Link>
                     </div>

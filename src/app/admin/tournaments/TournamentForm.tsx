@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import type { ActionState } from "../../lib/admin/validation";
+import { galleryToText } from "../../lib/admin/gallery";
 import type { Game, TournamentFormat, Player, Team, Tournament } from "../../lib/db/schema";
 
 export function TournamentForm({
@@ -34,6 +35,11 @@ export function TournamentForm({
 
       <Field label="Nume" name="name" required defaultValue={tournament?.name} />
       <Field label="Slug (opțional)" name="slug" defaultValue={tournament?.slug} placeholder="se generează din nume" />
+
+      <div className="adm-field">
+        <label htmlFor="description">Descriere</label>
+        <textarea id="description" name="description" rows={3} defaultValue={tournament?.description ?? ""} placeholder="Scurtă descriere a turneului" />
+      </div>
 
       <div className="adm-grid-2">
         <div className="adm-field">
@@ -106,6 +112,27 @@ export function TournamentForm({
           name="faceitGameKey"
           defaultValue={tournament?.faceitGameKey ?? ""}
           placeholder="cs2"
+        />
+      </div>
+
+      <div className="adm-grid-2">
+        <Field label="Imagine principală (URL)" name="imageUrl" defaultValue={tournament?.imageUrl ?? ""} placeholder="/ig/foto.jpg sau https://..." />
+        <Field label="Locație" name="location" defaultValue={tournament?.location ?? ""} placeholder="Chișinău" />
+      </div>
+
+      <div className="adm-field">
+        <label htmlFor="recap">Recap (cum a decurs — un paragraf per rând gol)</label>
+        <textarea id="recap" name="recap" rows={5} defaultValue={tournament?.recap ?? ""} placeholder="Scrie cum a decurs turneul, momentele cheie, finala..." />
+      </div>
+
+      <div className="adm-field">
+        <label htmlFor="gallery">Galerie (un rând per imagine: URL | descriere)</label>
+        <textarea
+          id="gallery"
+          name="gallery"
+          rows={4}
+          defaultValue={galleryToText(tournament?.gallery)}
+          placeholder={"/ig/foto1.jpg | Finala 1v1\nhttps://.../foto2.jpg | Premiere"}
         />
       </div>
 

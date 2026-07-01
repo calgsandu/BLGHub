@@ -3,7 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { BlgAvatar } from "./BlgAvatar";
 import { authClient } from "../lib/auth/client";
+import type { AvatarConfig } from "../lib/avatar";
 
 const NAV = [
   { href: "/turnee", label: "Turnee" },
@@ -20,10 +22,31 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   const { data: sessionData } = authClient.useSession();
   const isLoggedIn = !!sessionData?.user;
+  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null);
 
   useEffect(() => {
-    setOpen(false);
+    const id = window.setTimeout(() => setOpen(false), 0);
+    return () => window.clearTimeout(id);
   }, [pathname]);
+
+  // Refetches on every route change so editing the avatar on /cont/avatar and
+  // navigating away updates the navbar icon without a full page reload.
+  useEffect(() => {
+    if (!isLoggedIn) {
+      const id = window.setTimeout(() => setAvatarConfig(null), 0);
+      return () => window.clearTimeout(id);
+    }
+    let cancelled = false;
+    fetch("/api/me/avatar")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setAvatarConfig(data.avatarConfig);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggedIn, pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -41,8 +64,11 @@ export function SiteNav() {
       if (e.matches) setOpen(false);
     };
     mq.addEventListener("change", onChange);
-    if (mq.matches) setOpen(false);
-    return () => mq.removeEventListener("change", onChange);
+    const id = mq.matches ? window.setTimeout(() => setOpen(false), 0) : null;
+    return () => {
+      if (id != null) window.clearTimeout(id);
+      mq.removeEventListener("change", onChange);
+    };
   }, []);
 
   if (pathname.startsWith("/admin")) return null;
@@ -70,11 +96,13 @@ export function SiteNav() {
         </div>
         <div className="nav-actions">
           {isLoggedIn ? (
-            <Link href="/cont" className="nav-ghost">Contul meu</Link>
+            <Link href="/cont" className="nav-avatar-link" aria-label="Contul meu">
+              <BlgAvatar config={avatarConfig ?? undefined} label="Contul meu" size="md" />
+            </Link>
           ) : (
             <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
           )}
-          <Link href="/turnee" className="nav-cta">Înscrie-te</Link>
+          <Link href="/turnee#inscrieri" className="nav-cta">Înscrie-te</Link>
           <button
             type="button"
             className="hamburger"
@@ -100,7 +128,7 @@ export function SiteNav() {
           ) : (
             <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
           )}
-          <Link href="/turnee" className="nav-cta">Înscrie-te</Link>
+          <Link href="/turnee#inscrieri" className="nav-cta">Înscrie-te</Link>
         </div>
       </div>
     </>

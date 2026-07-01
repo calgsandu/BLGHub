@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { gameArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPastTournaments } from "../lib/db/queries/tournaments";
@@ -48,7 +49,7 @@ export async function Winners() {
                 {p.description && <p className="winner-desc">{p.description}</p>}
                 {p.winner ? (
                   <div className="champ">
-                    <span className="medal">🏆</span>
+                    <span className="medal"><Trophy size={20} aria-hidden /></span>
                     <span className="who">
                       <span className="name">{p.winner}</span>
                       <span className="role">

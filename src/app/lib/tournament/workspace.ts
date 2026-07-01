@@ -4,6 +4,53 @@ export function computeReseed(orderedEntryIds: number[]): { entryId: number; see
   return orderedEntryIds.map((entryId, i) => ({ entryId, seed: i + 1 }));
 }
 
+export type BracketSlotRef = { matchId: number; slot: number };
+export type BracketSlotAssignment = BracketSlotRef & { entryId: number | null };
+
+export function validateSlotAssignments(
+  slots: BracketSlotRef[],
+  assignments: BracketSlotAssignment[],
+  registeredEntryIds: number[],
+): { ok: true } | { ok: false; error: string } {
+  const slotKeys = new Set(slots.map((s) => `${s.matchId}:${s.slot}`));
+  const registered = new Set(registeredEntryIds);
+  const used = new Set<number>();
+
+  for (const assignment of assignments) {
+    if (!slotKeys.has(`${assignment.matchId}:${assignment.slot}`)) {
+      return { ok: false, error: "Slot invalid pentru acest bracket." };
+    }
+    if (assignment.entryId == null) continue;
+    if (!registered.has(assignment.entryId)) {
+      return { ok: false, error: "Participant invalid pentru acest turneu." };
+    }
+    if (used.has(assignment.entryId)) {
+      return { ok: false, error: "Participantul este deja așezat în bracket." };
+    }
+    used.add(assignment.entryId);
+  }
+
+  return { ok: true };
+}
+
+export function computeRandomSlotAssignments(
+  entryIds: number[],
+  slots: BracketSlotRef[],
+  random: () => number = Math.random,
+): BracketSlotAssignment[] {
+  const shuffled = [...entryIds];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  const orderedSlots = [...slots].sort((a, b) => a.matchId - b.matchId || a.slot - b.slot);
+  return orderedSlots.map((slot, index) => ({
+    ...slot,
+    entryId: shuffled[index] ?? null,
+  }));
+}
+
 export type StandingMatch = {
   p1: string | null;
   p2: string | null;

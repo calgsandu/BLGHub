@@ -6,6 +6,7 @@ import { db } from "../../lib/db/index";
 import { tournaments } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
 import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { parseGallery } from "../../lib/admin/gallery";
 
 const STATUS = ["open","closing","full","past"] as const;
 const MODES = ["team","solo"] as const;
@@ -27,6 +28,7 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
   const wtRaw = parseRequired(fd, "winnerTeamId");
   return { value: {
     name, slug, gameId, mode, status,
+    description: parseRequired(fd, "description") || null,
     formatId: formatRaw ? Number(formatRaw) : null,
     startsAt: startsRaw ? new Date(startsRaw) : null,
     prize: parseRequired(fd, "prize") || null,
@@ -35,6 +37,10 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
     winnerTeamId: wtRaw ? Number(wtRaw) : null,
     faceitChampionshipId: parseRequired(fd, "faceitChampionshipId") || null,
     faceitGameKey: parseRequired(fd, "faceitGameKey") || null,
+    location: parseRequired(fd, "location") || null,
+    imageUrl: parseRequired(fd, "imageUrl") || null,
+    gallery: parseGallery(parseRequired(fd, "gallery")),
+    recap: parseRequired(fd, "recap") || null,
   } };
 }
 

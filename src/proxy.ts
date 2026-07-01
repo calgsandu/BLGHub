@@ -1,3 +1,4 @@
+import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "./app/lib/auth/server";
 
 /**
@@ -10,7 +11,23 @@ import { auth } from "./app/lib/auth/server";
  *
  * Scoped to /admin (the OAuth callbackURL) so public pages are untouched.
  */
-export default auth.middleware({ loginUrl: "/autentificare" });
+const neonAuthMiddleware = auth.middleware({ loginUrl: "/autentificare" });
+
+/**
+ * Server Actions (e.g. saving the avatar, admin mutations) POST to the same
+ * URL as the page. @neondatabase/auth's middleware forwards that method as-is
+ * when it proxies the session check to Neon Auth's GET-only /get-session
+ * endpoint, so the lookup always fails on POST, the middleware thinks the
+ * session is gone, and redirects the action to /autentificare — which breaks
+ * the action's flight response ("An unexpected response was received from
+ * the server"). requireUser()/requireAdmin() already guard /cont and /admin
+ * server-side, and the OAuth callback only ever arrives as GET, so it's safe
+ * to run Neon Auth's middleware on GET requests only.
+ */
+export default function proxy(request: NextRequest) {
+  if (request.method !== "GET") return NextResponse.next();
+  return neonAuthMiddleware(request);
+}
 
 export const config = {
   // /admin: guard + OAuth token exchange. /cont: Google callbackURL now lands here,

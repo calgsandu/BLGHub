@@ -30,6 +30,10 @@ export async function getPlayer(playerId: string): Promise<FaceitPlayer | null> 
   return get<FaceitPlayer>(`/players/${encodeURIComponent(playerId)}`);
 }
 
+export async function getPlayerByNickname(nickname: string): Promise<FaceitPlayer | null> {
+  return get<FaceitPlayer>(`/players?nickname=${encodeURIComponent(nickname)}`);
+}
+
 type SubsResponse = {
   items?: Array<{
     roster?: Array<{ player_id?: string; nickname?: string }>;

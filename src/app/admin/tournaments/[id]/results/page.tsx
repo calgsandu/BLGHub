@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTournamentById } from "../../../../lib/db/queries/tournaments";
 import { getFormatById } from "../../../../lib/db/queries/formats";
@@ -35,7 +36,7 @@ export default async function ResultsTab({ params }: { params: Promise<{ id: str
     return (
       <div>
         <h2>Rezultate</h2>
-        {champ && <div className="adm-champion">🏆 Campion: <strong>{champ.name}</strong></div>}
+        {champ && <div className="adm-champion"><Trophy size={16} className="ico-inline" aria-hidden /> Campion: <strong>{champ.name}</strong></div>}
         <div className="adm-table-wrap">
           <table className="adm-table">
             <thead>
@@ -75,7 +76,7 @@ export default async function ResultsTab({ params }: { params: Promise<{ id: str
   return (
     <div>
       <h2>Rezultate</h2>
-      {champion && <div className="adm-champion">🏆 Campion: <strong>{champion}</strong></div>}
+      {champion && <div className="adm-champion"><Trophy size={16} className="ico-inline" aria-hidden /> Campion: <strong>{champion}</strong></div>}
       {rounds.map((r) => (
         <div key={r.round} style={{ marginBottom: 24 }}>
           <h3>{r.label}</h3>

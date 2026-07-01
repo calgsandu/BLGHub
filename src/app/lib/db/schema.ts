@@ -3,6 +3,7 @@ import {
   timestamp, jsonb, primaryKey, unique, check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { AvatarConfig } from "../avatar";
 
 export const formatKind = pgEnum("format_kind", [
   "single_elim", "double_elim", "round_robin", "groups_ko", "swiss", "br_points",
@@ -34,6 +35,7 @@ export const players = pgTable("players", {
   name: text("name").notNull(),
   gamertag: text("gamertag"),
   avatarUrl: text("avatar_url"),
+  avatarConfig: jsonb("avatar_config").$type<AvatarConfig>(),
   country: text("country"),
   faceitNickname: text("faceit_nickname"),
   faceitElo: integer("faceit_elo"),
@@ -42,6 +44,7 @@ export const players = pgTable("players", {
   email: text("email").unique(),
   phone: text("phone"),
   discord: text("discord"),
+  notificationsSeenAt: timestamp("notifications_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

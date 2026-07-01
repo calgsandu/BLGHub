@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeReseed, deriveStandings } from "./workspace";
+import {
+  computeRandomSlotAssignments,
+  computeReseed,
+  deriveStandings,
+  validateSlotAssignments,
+} from "./workspace";
 import type { MatchView } from "../db/queries/matches";
 
 describe("computeReseed", () => {
@@ -17,6 +22,50 @@ describe("computeReseed", () => {
     const out = computeReseed([5, 4, 3, 2, 1]);
     expect(out.map((o) => o.entryId)).toEqual([5, 4, 3, 2, 1]);
     expect(out).toHaveLength(5);
+  });
+});
+
+describe("bracket slot assignment helpers", () => {
+  it("rejects assigning the same entry to two bracket slots", () => {
+    expect(validateSlotAssignments(
+      [
+        { matchId: 10, slot: 1 },
+        { matchId: 10, slot: 2 },
+      ],
+      [
+        { matchId: 10, slot: 1, entryId: 7 },
+        { matchId: 10, slot: 2, entryId: 7 },
+      ],
+      [7, 8],
+    )).toEqual({ ok: false, error: "Participantul este deja așezat în bracket." });
+  });
+
+  it("rejects assigning an entry that is not registered in the tournament", () => {
+    expect(validateSlotAssignments(
+      [{ matchId: 10, slot: 1 }],
+      [{ matchId: 10, slot: 1, entryId: 99 }],
+      [7, 8],
+    )).toEqual({ ok: false, error: "Participant invalid pentru acest turneu." });
+  });
+
+  it("shuffles entries and fills available slots without duplicating participants", () => {
+    const out = computeRandomSlotAssignments(
+      [1, 2, 3],
+      [
+        { matchId: 10, slot: 1 },
+        { matchId: 10, slot: 2 },
+        { matchId: 11, slot: 1 },
+        { matchId: 11, slot: 2 },
+      ],
+      () => 0.75,
+    );
+
+    expect(out).toEqual([
+      { matchId: 10, slot: 1, entryId: 1 },
+      { matchId: 10, slot: 2, entryId: 2 },
+      { matchId: 11, slot: 1, entryId: 3 },
+      { matchId: 11, slot: 2, entryId: null },
+    ]);
   });
 });
 

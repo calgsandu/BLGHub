@@ -41,7 +41,7 @@ export async function FaceitRanking({
               className="crest"
               style={{
                 background:
-                  "linear-gradient(135deg, var(--blg-purple-500), var(--blg-purple-700, #5B1FB5))",
+                  "linear-gradient(135deg, var(--blg-purple-500), var(--blg-purple-700, #3A2F4F))",
               }}
             >
               {r.nickname.slice(0, 2).toUpperCase()}

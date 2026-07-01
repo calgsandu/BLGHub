@@ -19,6 +19,7 @@ export function GameForm({
       <Field label="Slug (opțional)" name="slug" defaultValue={game?.slug} placeholder="se generează din nume" />
       <Field label="Tag" name="tag" defaultValue={game?.tag} placeholder="FPS / MOBA / …" />
       <Field label="Steam App ID" name="steamAppId" type="number" defaultValue={game?.steamAppId ?? ""} />
+      <Field label="Imagine (URL/cale)" name="imageUrl" defaultValue={game?.imageUrl ?? ""} placeholder="/games/cs2.jpg" />
       <Field label="Tint (hex)" name="tint" defaultValue={game?.tint} placeholder="#F8C9D4" />
       <Field label="Pos Y" name="posY" defaultValue={game?.posY} placeholder="20%" />
       <label className="adm-check">

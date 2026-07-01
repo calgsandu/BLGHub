@@ -4,7 +4,7 @@ import type { Game } from "./schema";
 
 const row = (over: Partial<Game> = {}): Game => ({
   id: 1, slug: "cs2", name: "Counter-Strike 2", short: "CS2",
-  steamAppId: 730, tint: "#F8C9D4", tag: "FPS", live: true, posY: "20%",
+  steamAppId: 730, imageUrl: null, tint: "#F8C9D4", tag: "FPS", live: true, posY: "20%",
   createdAt: new Date(), ...over,
 });
 

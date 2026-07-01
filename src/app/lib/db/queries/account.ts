@@ -1,10 +1,11 @@
-import { eq, desc, and, ne } from "drizzle-orm";
+import { eq, desc, and, ne, gt } from "drizzle-orm";
 import { db } from "../index";
 import {
   players, teams, teamMembers, registrations, tournaments,
   playerRankingPoints,
 } from "../schema";
 import type { Player, Tournament } from "../schema";
+import type { AvatarConfig } from "../../avatar";
 
 export type MyRegistrationView = {
   id: number;
@@ -16,7 +17,10 @@ export type MyRegistrationView = {
   teamName: string | null;
   captainName: string;
   createdAt: Date;
+  reviewedAt: Date | null;
 };
+
+export type RecentTournament = Pick<Tournament, "id" | "name" | "slug" | "createdAt">;
 
 export type PrizeTournament = Pick<Tournament, "id" | "name" | "slug" | "startsAt" | "prize">;
 
@@ -39,6 +43,34 @@ export async function getPlayerByUserId(userId: string): Promise<Player | null> 
   return p ?? null;
 }
 
+export async function updatePlayerAvatarConfig(playerId: number, avatarConfig: AvatarConfig): Promise<void> {
+  await db
+    .update(players)
+    .set({ avatarConfig })
+    .where(eq(players.id, playerId));
+}
+
+export async function updatePlayerProfile(
+  playerId: number,
+  profile: { name: string; phone: string | null; discord: string | null },
+): Promise<void> {
+  await db.update(players).set(profile).where(eq(players.id, playerId));
+}
+
+export async function updateNotificationsSeenAt(playerId: number): Promise<void> {
+  await db.update(players).set({ notificationsSeenAt: new Date() }).where(eq(players.id, playerId));
+}
+
+export async function getRecentTournaments(sinceDays: number, limit = 10): Promise<RecentTournament[]> {
+  const since = new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000);
+  return db
+    .select({ id: tournaments.id, name: tournaments.name, slug: tournaments.slug, createdAt: tournaments.createdAt })
+    .from(tournaments)
+    .where(gt(tournaments.createdAt, since))
+    .orderBy(desc(tournaments.createdAt))
+    .limit(limit);
+}
+
 export async function getMyRegistrations(userId: string): Promise<MyRegistrationView[]> {
   const rows = await db
     .select({
@@ -51,6 +83,7 @@ export async function getMyRegistrations(userId: string): Promise<MyRegistration
       teamName: registrations.teamName,
       captainName: registrations.captainName,
       createdAt: registrations.createdAt,
+      reviewedAt: registrations.reviewedAt,
     })
     .from(registrations)
     .innerJoin(tournaments, eq(registrations.tournamentId, tournaments.id))

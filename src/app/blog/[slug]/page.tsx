@@ -20,7 +20,6 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <section className="page-hero" style={{ paddingTop: 60, paddingBottom: 40 }}>
-        <div className="arena-grid" />
         <div style={{ marginBottom: 16 }}>
           <span className="tag" style={{ color: "var(--blg-mvp-gold)" }}>{post.tag}</span>
           <span style={{ margin: "0 12px", color: "var(--fg-4)" }}>·</span>

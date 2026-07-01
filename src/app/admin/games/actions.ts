@@ -16,8 +16,9 @@ function readGame(fd: FormData) {
   const posY = parseRequired(fd, "posY") || "20%";
   const steamRaw = parseRequired(fd, "steamAppId");
   const steamAppId = steamRaw ? Number(steamRaw) : null;
+  const imageUrl = parseRequired(fd, "imageUrl") || null;
   const live = fd.get("live") === "on";
-  return { name, short, slug, tag, tint, posY, steamAppId, live };
+  return { name, short, slug, tag, tint, posY, steamAppId, imageUrl, live };
 }
 
 export async function createGame(_prev: ActionState, fd: FormData): Promise<ActionState> {

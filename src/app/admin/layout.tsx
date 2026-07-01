@@ -1,4 +1,5 @@
 import "./admin.css";
+import Link from "next/link";
 import { requireAdmin } from "../lib/auth/session";
 import { LogoutButton } from "../components/LogoutButton";
 import { AdminNav } from "./AdminNav";
@@ -63,19 +64,28 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="adm-shell">
       <aside className="adm-sidebar">
-        <div className="adm-brand">
-          <span className="adm-dot" />
-          BL<b>G</b>&nbsp;Admin
+        <div className="adm-brand-block">
+          <Link href="/admin" className="adm-brand">
+            <span className="adm-dot" />
+            <span>BLG Admin</span>
+          </Link>
+          <p>Operațiuni turnee, conținut și înscrieri.</p>
         </div>
         <nav>
           <AdminNav />
         </nav>
-        <div className="adm-sidebar-foot">BLG Hub · panou de administrare</div>
+        <div className="adm-sidebar-foot">
+          <Link href="/" className="adm-home-link">Înapoi la Home</Link>
+          <span>BLG Hub · panou de administrare</span>
+        </div>
       </aside>
 
       <div className="adm-main">
         <header className="adm-topbar">
-          <CommandPaletteTrigger />
+          <div className="adm-topbar-left">
+            <span className="adm-kicker">Admin</span>
+            <CommandPaletteTrigger />
+          </div>
           <div className="adm-topbar-right">
             <span className="adm-user">
               <span className="adm-avatar">{initial}</span>

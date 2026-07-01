@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getGames } from "../../lib/db/queries/games";
 import { deleteGame } from "./actions";
 import { DeleteButton } from "../ui";
+import { TableSearch } from "../TableSearch";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,8 @@ export default async function GamesAdmin({ searchParams }: { searchParams: Promi
           <Link href="/admin/games/new" className="adm-btn adm-btn-ghost adm-btn-sm">Adaugă primul joc</Link></div></div>
       ) : (
         <div className="adm-table-wrap">
-          <table className="adm-table">
+          <TableSearch targetId="tbl-games" placeholder="Caută joc, slug sau tag…" />
+          <table id="tbl-games" className="adm-table">
             <thead><tr><th>Joc</th><th>Slug</th><th>Tag</th><th>Live</th><th className="col-actions"></th></tr></thead>
             <tbody>
               {rows.map((g) => (
