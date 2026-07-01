@@ -2080,6 +2080,54 @@ a.prt-tile:hover {
   font-size: 14px;
   margin-bottom: 16px;
 }
+.form-msg-err {
+  background: rgba(255,77,98,0.08);
+  border: 1px solid rgba(255,77,98,0.30);
+  color: #FF8A98;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* Auth: divider + Google button */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--fg-4);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-divider);
+}
+.btn-google {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-1);
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: box-shadow 200ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.btn-google:hover { box-shadow: 0 0 16px rgba(244,241,255,0.18); }
+.btn-google:active { transform: translateY(1px); }
+.auth-google-err { margin-top: 10px; color: #FF8A98; font-size: 13px; text-align: center; }
 
 /* Contact */
 .contact-grid {
@@ -4500,4 +4548,37 @@ a.prt-tile:hover {
   .account-profile-actions .reg-btn-ghost {
     justify-content: center;
   }
+}
+
+/* ---- /cont compact identity header (replaces the old account-hero + profile card) ---- */
+.acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 40px 0 22px;
+}
+.acc-head-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.acc-head-names { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.acc-head h1 {
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acc-head-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--fg-3);
+}
+.acc-head-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 640px) {
+  .acc-head { padding-top: 26px; }
+  .acc-head-actions { width: 100%; }
+  .acc-head-actions > * { flex: 1; justify-content: center; }
 }

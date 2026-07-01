@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Crown, ExternalLink, Swords, Trophy, Users } from "lucide-react";
+import { Crown, ExternalLink, Trophy, Users } from "lucide-react";
 import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
 import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
@@ -82,27 +82,30 @@ export default async function ContPage() {
 
   return (
     <>
-      <section className="account-hero">
-        <div className="account-hero-copy">
-          <h1>{displayName}</h1>
-          <p>
-            Controlează profilul, echipele, înscrierile și avatarul tău BLG
-            dintr-un singur cockpit.
-          </p>
-        </div>
-        <div className="account-hero-actions" aria-label="Acțiuni cont">
-          <Link href="/cont/echipe" className="account-action">
-            <Users size={16} aria-hidden />
-            Echipe
-          </Link>
-          <Link href="/turnee" className="account-action account-action-primary">
-            <Swords size={16} aria-hidden />
-            Turnee
-          </Link>
-        </div>
-      </section>
-
       <div className="acc">
+        <header className="acc-head" aria-label="Identitate cont">
+          <div className="acc-head-id">
+            <BlgAvatar config={avatarConfig} label="Avatarul tău" size="md" />
+            <div className="acc-head-names">
+              <h1>{displayName}</h1>
+              <span className="acc-head-handle mono">
+                {handle}
+                {player?.faceitSkillLevel != null && (
+                  <span className={`lvl-badge lvl-${player.faceitSkillLevel}`}>LVL {player.faceitSkillLevel}</span>
+                )}
+              </span>
+            </div>
+          </div>
+          <div className="acc-head-actions">
+            {isAdminEmail(user.email) && (
+              <Link href="/admin" className="reg-btn-ghost acc-btn-sm">
+                <Crown size={14} aria-hidden />
+                Admin
+              </Link>
+            )}
+            <LogoutButton className="reg-btn-ghost acc-btn-sm" />
+          </div>
+        </header>
         <AccountTabs
           unreadCount={unreadCount}
           prezentare={
@@ -146,34 +149,6 @@ export default async function ContPage() {
               </aside>
 
               <div className="account-details">
-                <section className="acc-card account-profile-card">
-                  <div className="account-card-head">
-                    <div>
-                      <h2 className="acc-card-title">{displayName}</h2>
-                    </div>
-                    {unreadCount > 0 && (
-                      <span className="account-alert-pill">
-                        <Bell size={13} aria-hidden />
-                        {unreadCount} noi
-                      </span>
-                    )}
-                  </div>
-                  <div className="account-profile-meta">
-                    <span>{handle}</span>
-                    <span>{approvedCount} turnee aprobate</span>
-                    <span>{allTeams.length} echipe</span>
-                  </div>
-                  <div className="account-profile-actions">
-                    {isAdminEmail(user.email) && (
-                      <Link href="/admin" className="reg-btn-ghost acc-btn-sm">
-                        <Crown size={14} aria-hidden />
-                        Admin
-                      </Link>
-                    )}
-                    <LogoutButton className="reg-btn-ghost acc-btn-sm" />
-                  </div>
-                </section>
-
                 {invitations.length > 0 && (
                   <section className="acc-card acc-invite">
                     <div className="account-card-head">
@@ -231,6 +206,9 @@ export default async function ContPage() {
                         <span className="acc-badge" data-s={r.status}>{STATUS_LABEL[r.status]}</span>
                       </div>
                     ))
+                  )}
+                  {myRegs.length > 0 && (
+                    <Link href="/turnee" className="acc-cardlink">Înscrie-te la alt turneu</Link>
                   )}
                 </section>
 

@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { signUpAction, type AuthFormState } from "../lib/auth/actions";
+import { GoogleAuth } from "./GoogleAuth";
 
 export function SignupForm() {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
@@ -10,18 +11,7 @@ export function SignupForm() {
 
   return (
     <form action={formAction} className="form-card">
-      {state.error && (
-        <div
-          className="form-msg-ok"
-          style={{
-            color: "#ff6b6b",
-            borderColor: "rgba(255,107,107,0.3)",
-            background: "rgba(255,107,107,0.08)",
-          }}
-        >
-          {state.error}
-        </div>
-      )}
+      {state.error && <div className="form-msg-err">{state.error}</div>}
       <div className="form-row">
         <label htmlFor="su-name">Nume afișat</label>
         <input id="su-name" name="name" type="text" required placeholder="Andrei Popescu" />
@@ -46,6 +36,8 @@ export function SignupForm() {
       >
         {pending ? "Se creează contul…" : "Creează cont →"}
       </button>
+
+      <GoogleAuth />
     </form>
   );
 }

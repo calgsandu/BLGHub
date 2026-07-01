@@ -27,15 +27,15 @@ export default async function AutentificarePage({
           <div style={{ display: "flex", gap: 8, marginBottom: 24, justifyContent: "center" }}>
             <Link
               href="/autentificare?tab=login"
-              className={`nav-pill${!isSignup ? " is-active" : ""}`}
-              style={{ textDecoration: "none" }}
+              className="nav-pill"
+              data-active={!isSignup}
             >
               Intră în cont
             </Link>
             <Link
               href="/autentificare?tab=signup"
-              className={`nav-pill${isSignup ? " is-active" : ""}`}
-              style={{ textDecoration: "none" }}
+              className="nav-pill"
+              data-active={isSignup}
             >
               Cont nou
             </Link>
