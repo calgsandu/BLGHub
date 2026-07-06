@@ -54,7 +54,7 @@ export async function PlayerRanking({
               <strong>Clasamentul se încarcă.</strong>
               <span>Nu am putut contacta FACEIT acum, revino în câteva minute.</span>
             </div>
-            <Link href="/inregistrare" className="ls-ghost-btn">Intră în clasament →</Link>
+            <Link href="/turnee" className="ls-ghost-btn">Intră în clasament →</Link>
           </div>
         </section>
       );

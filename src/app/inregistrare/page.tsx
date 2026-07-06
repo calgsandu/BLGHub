@@ -1,24 +1,6 @@
-import { getActiveTournaments } from "../lib/db/queries/tournaments";
-import { RegisterForm } from "./RegisterForm";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export const metadata = { title: "Înscrie-te - BLG Hub" };
-
-export default async function InregistrarePage() {
-  const tournaments = await getActiveTournaments();
-  return (
-    <>
-      <section className="page-hero">
-        <h1>Înscrie <span className="accent">echipa</span></h1>
-        <p>Alege turneul, completează formularul, primești confirmarea pe Discord în 10 minute.</p>
-      </section>
-
-      <div className="ls-wrap">
-        <section className="ls-section">
-          <RegisterForm tournaments={tournaments} />
-        </section>
-      </div>
-    </>
-  );
+/** Fluxul vechi de înscriere a fost unificat pe /turnee/[slug]/inscriere. */
+export default function InregistrarePage() {
+  redirect("/turnee");
 }
