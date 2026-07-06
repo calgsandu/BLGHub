@@ -12,6 +12,16 @@ vi.mock("../../../lib/db/queries/account", () => ({
   getPlayerByUserId,
   getMyTeams: vi.fn(),
 }));
+vi.mock("../../../lib/db/queries/enrollment", () => ({
+  confirmSlot: vi.fn(),
+  createEnrollment: vi.fn(),
+  getEnrollmentByToken: vi.fn(),
+  getEnrollmentForUser: vi.fn(),
+  leaveSlot: vi.fn(),
+  submitEnrollment: vi.fn(),
+  withdrawEnrollment: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../../../lib/db/index", () => ({ db: {} }));
 vi.mock("../../../lib/db/schema", () => ({
   registrations: {},
@@ -25,28 +35,32 @@ beforeEach(() => {
 });
 
 // ponytail: validation-logic unit check, no DB
-describe("submitRegistrationLoggedIn validation", () => {
-  it("rejects when rulesAccepted is false", () => {
-    const validate = (rulesAccepted: boolean) =>
-      rulesAccepted ? null : "Trebuie să accepți regulamentul.";
-    expect(validate(false)).toBe("Trebuie să accepți regulamentul.");
-    expect(validate(true)).toBeNull();
-  });
-
+describe("startEnrollment validation", () => {
   it("ensures the authenticated user has a linked player before enrollment", async () => {
     requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One" });
     createOrLinkPlayer.mockResolvedValue(77);
     getPlayerByUserId.mockResolvedValue(null);
 
-    const { submitRegistrationLoggedIn } = await import("./actions");
+    const { startEnrollment } = await import("./actions");
 
-    const res = await submitRegistrationLoggedIn({}, {
+    const res = await startEnrollment({}, {
       tournamentId: 88,
       rulesAccepted: true,
     });
 
     expect(createOrLinkPlayer).toHaveBeenCalledWith("auth-1", "player@example.com", "Player One");
     expect(getPlayerByUserId).toHaveBeenCalledWith("auth-1");
-    expect(res).toEqual({ error: "Profilul nu a putut fi găsit. Completează-ți profilul mai întâi." });
+    expect(res).toEqual({ error: "Profilul nu a putut fi găsit." });
+  });
+
+  it("rejects when rulesAccepted is false", async () => {
+    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One" });
+    createOrLinkPlayer.mockResolvedValue(77);
+    getPlayerByUserId.mockResolvedValue({ id: 77, faceitId: null, faceitSkillLevel: null });
+
+    const { startEnrollment } = await import("./actions");
+
+    const res = await startEnrollment({}, { tournamentId: 88, rulesAccepted: false });
+    expect(res).toEqual({ error: "Trebuie să accepți regulamentul." });
   });
 });

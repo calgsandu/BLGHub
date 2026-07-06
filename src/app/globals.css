@@ -3527,6 +3527,135 @@ a.prt-tile:hover {
 .acc-msg-err { color: var(--blg-loss); font-size: 13px; margin-bottom: 12px; }
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
+/* Dashboard înscriere (roster self-service). */
+.enr-dash { display: flex; flex-direction: column; gap: 18px; max-width: 720px; }
+.enr-timeline {
+  display: flex;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+}
+.enr-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-2);
+  border-left-width: 0;
+  background: var(--bg-2);
+  white-space: nowrap;
+}
+.enr-step:first-child { border-left-width: 1px; border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.enr-step:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.enr-step-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-4);
+}
+.enr-step-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.enr-step[data-done="true"] .enr-step-dot,
+.enr-step[data-current="true"] .enr-step-dot {
+  border-color: var(--blg-purple-400);
+  color: var(--blg-purple-300);
+}
+.enr-step[data-current="true"] {
+  border-color: var(--blg-purple-400);
+  background: rgba(139,92,246,0.08);
+  box-shadow: 0 0 12px rgba(139,92,246,0.25);
+}
+.enr-step[data-current="true"] .enr-step-label { color: var(--fg-1); }
+.enr-alert { font-size: 13px; margin: 10px 0 0; padding: 10px 14px; border-radius: var(--r-sm); }
+.enr-alert-warn { color: #e8a24a; border: 1px solid rgba(232,162,74,0.38); background: rgba(232,162,74,0.08); }
+.enr-alert-err { color: var(--blg-loss); border: 1px solid rgba(239,68,68,0.35); background: rgba(239,68,68,0.07); }
+.enr-alert-ok { color: var(--blg-win-green); border: 1px solid rgba(34,197,94,0.35); background: rgba(34,197,94,0.07); }
+
+.enr-slots { display: flex; flex-direction: column; gap: 8px; }
+.enr-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+}
+.enr-slot[data-confirmed="true"] {
+  border-style: solid;
+  border-color: rgba(139,92,246,0.4);
+  background: rgba(139,92,246,0.06);
+}
+.enr-slot-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-2);
+  color: var(--fg-4);
+}
+.enr-slot[data-confirmed="true"] .enr-slot-icon { color: var(--blg-win-green); border-color: rgba(34,197,94,0.4); }
+.enr-slot-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.enr-slot-main b { font-size: 14px; color: var(--fg-1); overflow: hidden; text-overflow: ellipsis; }
+.enr-slot-role { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-4); }
+.enr-slot-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.enr-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  color: var(--fg-4);
+}
+.enr-badge[data-on] { color: var(--blg-win-green); border-color: rgba(34,197,94,0.4); }
+
+.enr-invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-1);
+}
+.enr-invite-url {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.enr-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .enr-step { padding: 8px; gap: 6px; }
+  .enr-step-label { font-size: 9px; }
+}
+
 /* Conturi conectate (Discord/FACEIT). */
 .acc-conn-row {
   display: flex;

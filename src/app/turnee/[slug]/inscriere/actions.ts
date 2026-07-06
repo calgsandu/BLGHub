@@ -1,98 +1,122 @@
 "use server";
-import { eq, and } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
-import { registrations, tournaments, teamMembers, players } from "../../../lib/db/schema";
+import { tournaments } from "../../../lib/db/schema";
 import { requireUser } from "../../../lib/auth/session";
 import { createOrLinkPlayer } from "../../../lib/auth/player";
 import { getPlayerByUserId, getMyTeams } from "../../../lib/db/queries/account";
-import type { RosterPlayer } from "../../../lib/db/schema";
+import {
+  confirmSlot, createEnrollment, getEnrollmentByToken, getEnrollmentForUser,
+  leaveSlot, submitEnrollment, withdrawEnrollment,
+} from "../../../lib/db/queries/enrollment";
+import { checkEligibility } from "../../../lib/tournament/eligibility";
 
-export type EnrollState = { error?: string; ok?: boolean };
+export type EnrollActionState = { error?: string; ok?: boolean };
 
-export type EnrollInput = {
-  tournamentId: number;
-  teamId?: number; // pentru mode=team; absent = solo
-  rulesAccepted: boolean;
-};
-
-export async function submitRegistrationLoggedIn(
-  _prev: EnrollState,
-  input: EnrollInput,
-): Promise<EnrollState> {
+async function currentPlayer() {
   const user = await requireUser();
   await createOrLinkPlayer(user.id, user.email, user.name ?? user.email);
   const player = await getPlayerByUserId(user.id);
-  if (!player) return { error: "Profilul nu a putut fi găsit. Completează-ți profilul mai întâi." };
+  return { user, player };
+}
 
+function enrollPath(slug: string): string {
+  return `/turnee/${slug}/inscriere`;
+}
+
+export async function startEnrollment(
+  _prev: EnrollActionState,
+  input: { tournamentId: number; teamId?: number; rulesAccepted: boolean },
+): Promise<EnrollActionState> {
+  const { user, player } = await currentPlayer();
+  if (!player) return { error: "Profilul nu a putut fi găsit." };
   if (!input.rulesAccepted) return { error: "Trebuie să accepți regulamentul." };
 
   const [t] = await db.select().from(tournaments).where(eq(tournaments.id, input.tournamentId));
   if (!t) return { error: "Turneu inexistent." };
-  if (t.status === "past" || t.status === "full") return { error: "Înscrierile la acest turneu sunt închise." };
+  if (t.status === "past" || t.status === "full") return { error: "Înscrierile sunt închise." };
 
-  // Duplicat: același cont, același turneu
-  const [dup] = await db
-    .select({ id: registrations.id })
-    .from(registrations)
-    .where(and(eq(registrations.userId, user.id), eq(registrations.tournamentId, t.id)));
-  if (dup) return { error: "Te-ai înscris deja la acest turneu." };
+  const ineligible = checkEligibility(t, player);
+  if (ineligible) return { error: ineligible };
 
-  try {
-    if (t.mode === "solo") {
-      const roster: RosterPlayer[] = [
-        { nickname: player.gamertag ?? player.name, steam: "", discord: player.discord ?? "", role: "captain" },
-      ];
-      await db.insert(registrations).values({
-        tournamentId: t.id,
-        mode: "solo",
-        userId: user.id,
-        playerId: player.id,
-        captainName: player.name,
-        contactEmail: player.email ?? user.email,
-        contactDiscord: player.discord ?? null,
-        contactPhone: player.phone ?? null,
-        roster,
-        rulesAccepted: true,
-      });
-    } else {
-      if (!input.teamId) return { error: "Alege echipa cu care te înscrii." };
+  const existing = await getEnrollmentForUser(t.id, user.id);
+  if (existing) return { error: "Ai deja o înscriere la acest turneu." };
 
-      const myTeams = await getMyTeams(player.id);
-      const team = myTeams.find((tm) => tm.id === input.teamId);
-      if (!team) return { error: "Nu ești căpitanul acestei echipe." };
-
-      const memberRows = await db
-        .select({ nickname: players.gamertag, name: players.name, discord: players.discord, role: teamMembers.role })
-        .from(teamMembers)
-        .innerJoin(players, eq(teamMembers.playerId, players.id))
-        .where(and(eq(teamMembers.teamId, input.teamId), eq(teamMembers.status, "active")));
-
-      const roster: RosterPlayer[] = memberRows.map((m) => ({
-        nickname: m.nickname ?? m.name,
-        steam: "",
-        discord: m.discord ?? "",
-        role: m.role as RosterPlayer["role"],
-      }));
-
-      await db.insert(registrations).values({
-        tournamentId: t.id,
-        mode: "team",
-        userId: user.id,
-        playerId: player.id,
-        teamId: input.teamId,
-        teamName: team.name,
-        teamTag: team.tag ?? null,
-        captainName: player.name,
-        contactEmail: player.email ?? user.email,
-        contactDiscord: player.discord ?? null,
-        contactPhone: player.phone ?? null,
-        roster,
-        rulesAccepted: true,
-      });
+  if (t.mode === "team") {
+    if (!input.teamId) return { error: "Alege echipa cu care te înscrii." };
+    const myTeams = await getMyTeams(player.id);
+    if (!myTeams.some((tm) => tm.id === input.teamId)) {
+      return { error: "Nu ești căpitanul acestei echipe." };
     }
-  } catch {
-    return { error: "Înscrierea nu a putut fi procesată. Încearcă din nou." };
   }
 
+  const regId = await createEnrollment({
+    tournament: t, player, userId: user.id, userEmail: user.email, teamId: input.teamId,
+  });
+  if (t.mode === "solo") await submitEnrollment(regId);
+
+  revalidatePath(enrollPath(t.slug));
+  return { ok: true };
+}
+
+export async function joinByToken(
+  _prev: EnrollActionState,
+  input: { token: string },
+): Promise<EnrollActionState> {
+  const { player } = await currentPlayer();
+  if (!player) return { error: "Profilul nu a putut fi găsit." };
+
+  const view = await getEnrollmentByToken(input.token);
+  if (!view) return { error: "Link de invitație invalid sau expirat." };
+
+  const ineligible = checkEligibility(view.tournament, player);
+  if (ineligible) return { error: ineligible };
+
+  const err = await confirmSlot(view, player);
+  if (err) return { error: err };
+
+  revalidatePath(enrollPath(view.tournament.slug));
+  return { ok: true };
+}
+
+export async function submitMyEnrollment(
+  _prev: EnrollActionState,
+  input: { tournamentId: number },
+): Promise<EnrollActionState> {
+  const { user } = await currentPlayer();
+  const view = await getEnrollmentForUser(input.tournamentId, user.id);
+  if (!view) return { error: "Înscriere inexistentă." };
+  const err = await submitEnrollment(view.registration.id);
+  if (err) return { error: err };
+  revalidatePath(enrollPath(view.tournament.slug));
+  return { ok: true };
+}
+
+export async function leaveMySlot(
+  _prev: EnrollActionState,
+  input: { token: string },
+): Promise<EnrollActionState> {
+  const { player } = await currentPlayer();
+  if (!player) return { error: "Profilul nu a putut fi găsit." };
+  const view = await getEnrollmentByToken(input.token);
+  if (!view) return { error: "Înscriere inexistentă." };
+  await leaveSlot(view, player.id);
+  revalidatePath(enrollPath(view.tournament.slug));
+  return { ok: true };
+}
+
+export async function withdrawMyEnrollment(
+  _prev: EnrollActionState,
+  input: { tournamentId: number },
+): Promise<EnrollActionState> {
+  const { user } = await currentPlayer();
+  const view = await getEnrollmentForUser(input.tournamentId, user.id);
+  if (!view) return { error: "Înscriere inexistentă." };
+  if (["approved", "checked_in"].includes(view.registration.state)) {
+    return { error: "Înscrierea e aprobată — contactează un admin pentru retragere." };
+  }
+  await withdrawEnrollment(view.registration.id);
+  revalidatePath(enrollPath(view.tournament.slug));
   return { ok: true };
 }

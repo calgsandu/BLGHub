@@ -1,0 +1,242 @@
+"use client";
+import { useActionState, startTransition, useState } from "react";
+import Link from "next/link";
+import { Check, Copy, LogOut, Send, UserRound } from "lucide-react";
+import {
+  leaveMySlot, startEnrollment, submitMyEnrollment, withdrawMyEnrollment,
+  type EnrollActionState,
+} from "./actions";
+
+type SlotView = {
+  id: number;
+  role: "captain" | "player" | "sub";
+  nickname: string | null;
+  faceitNickname: string | null;
+  faceitLevel: number | null;
+  discord: string | null;
+  confirmed: boolean;
+  isMe: boolean;
+};
+
+const ROLE_LABEL = { captain: "căpitan", player: "jucător", sub: "rezervă" } as const;
+const TIMELINE: Array<{ id: string; label: string }> = [
+  { id: "draft", label: "Roster" },
+  { id: "complete", label: "Complet" },
+  { id: "pending", label: "În review" },
+  { id: "approved", label: "Aprobat" },
+  { id: "checked_in", label: "Check-in" },
+];
+const STATE_ALERTS: Record<string, { text: string; tone: "warn" | "err" | "ok" }> = {
+  waitlisted: { text: "Turneul e plin — ești pe lista de așteptare. Te anunțăm când se eliberează un loc.", tone: "warn" },
+  rejected: { text: "Înscrierea a fost respinsă.", tone: "err" },
+  no_show: { text: "Check-in ratat — locul a fost eliberat.", tone: "err" },
+};
+
+export function EnrollTimeline({ state }: { state: string }) {
+  const idx = TIMELINE.findIndex((s) => s.id === state);
+  const alert = STATE_ALERTS[state];
+  return (
+    <div>
+      <ol className="enr-timeline" aria-label="Starea înscrierii">
+        {TIMELINE.map((s, i) => (
+          <li
+            key={s.id}
+            className="enr-step"
+            data-done={idx >= 0 && i < idx}
+            data-current={i === idx}
+          >
+            <span className="enr-step-dot" aria-hidden>{idx >= 0 && i < idx ? "✓" : i + 1}</span>
+            <span className="enr-step-label">{s.label}</span>
+          </li>
+        ))}
+      </ol>
+      {alert && <p className={`enr-alert enr-alert-${alert.tone}`}>{alert.text}</p>}
+    </div>
+  );
+}
+
+export function StartEnrollment({
+  tournamentId, mode, myTeams, playerLabel, ineligible,
+}: {
+  tournamentId: number;
+  mode: "solo" | "team";
+  myTeams: { id: number; name: string; tag: string | null }[];
+  playerLabel: string;
+  ineligible: string | null;
+}) {
+  const [state, dispatch, pending] = useActionState<
+    EnrollActionState,
+    { tournamentId: number; teamId?: number; rulesAccepted: boolean }
+  >(startEnrollment, {});
+  const [teamId, setTeamId] = useState<number | null>(myTeams[0]?.id ?? null);
+  const [rules, setRules] = useState(false);
+
+  if (ineligible) {
+    return (
+      <div className="form-card" style={{ maxWidth: 560 }}>
+        <div className="reg-error">{ineligible}</div>
+        <Link href="/cont?tab=conturi" className="btn-primary" style={{ display: "inline-flex" }}>
+          Leagă contul FACEIT →
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="form-card" style={{ maxWidth: 560 }}>
+      {state.error && <div className="reg-error">{state.error}</div>}
+
+      {mode === "team" ? (
+        myTeams.length === 0 ? (
+          <p style={{ color: "var(--fg-3)", marginBottom: 16 }}>
+            Nu ai nicio echipă.{" "}
+            <Link href="/cont/echipe/new" style={{ color: "var(--blg-purple-300)" }}>Creează una →</Link>
+          </p>
+        ) : (
+          <div className="form-row" style={{ marginBottom: 16 }}>
+            <label>Echipă</label>
+            <select value={teamId ?? ""} onChange={(e) => setTeamId(Number(e.target.value))}>
+              {myTeams.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}{t.tag ? ` [${t.tag}]` : ""}</option>
+              ))}
+            </select>
+            <p className="caption" style={{ color: "var(--fg-4)", marginTop: 8 }}>
+              Coechipierii primesc link de invitație și își confirmă singuri locul, cu datele din contul lor.
+            </p>
+          </div>
+        )
+      ) : (
+        <p style={{ marginBottom: 16, fontSize: 14 }}>
+          Te înscrii ca <strong>{playerLabel}</strong> — datele vin din profilul tău.
+        </p>
+      )}
+
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 20, fontSize: 14 }}>
+        <input type="checkbox" checked={rules} onChange={(e) => setRules(e.target.checked)} />
+        <span>Am citit și accept regulamentul și codul de conduită BLG Hub.</span>
+      </label>
+
+      <button
+        type="button"
+        className="btn-primary"
+        style={{ width: "100%", justifyContent: "center" }}
+        disabled={pending || !rules || (mode === "team" && !teamId)}
+        onClick={() =>
+          startTransition(() =>
+            dispatch({ tournamentId, teamId: mode === "team" ? (teamId ?? undefined) : undefined, rulesAccepted: rules }),
+          )
+        }
+      >
+        {pending ? "Se creează…" : mode === "team" ? "Pornește înscrierea echipei →" : "Confirmă înscrierea →"}
+      </button>
+    </div>
+  );
+}
+
+export function EnrollmentDashboard({
+  tournamentId, state, slots, inviteUrl, canManage, canSubmit, myToken, rosterMin,
+}: {
+  tournamentId: number;
+  state: string;
+  slots: SlotView[];
+  inviteUrl: string | null;
+  canManage: boolean;
+  canSubmit: boolean;
+  myToken: string | null;
+  rosterMin: number;
+}) {
+  const [submitState, submitDispatch, submitting] = useActionState<EnrollActionState, { tournamentId: number }>(
+    submitMyEnrollment, {},
+  );
+  const [withdrawState, withdrawDispatch, withdrawing] = useActionState<EnrollActionState, { tournamentId: number }>(
+    withdrawMyEnrollment, {},
+  );
+  const [, leaveDispatch, leaving] = useActionState<EnrollActionState, { token: string }>(leaveMySlot, {});
+  const [copied, setCopied] = useState(false);
+
+  const confirmedCount = slots.filter((s) => s.confirmed && s.role !== "sub").length;
+  const editable = state === "draft" || state === "complete";
+
+  return (
+    <div className="enr-dash">
+      <EnrollTimeline state={state} />
+      {(submitState.error || withdrawState.error) && (
+        <div className="reg-error">{submitState.error ?? withdrawState.error}</div>
+      )}
+
+      <div className="enr-slots" role="list" aria-label="Roster">
+        {slots.map((s) => (
+          <div key={s.id} className="enr-slot" role="listitem" data-confirmed={s.confirmed}>
+            <span className="enr-slot-icon" aria-hidden>
+              {s.confirmed ? <Check size={15} /> : <UserRound size={15} />}
+            </span>
+            <span className="enr-slot-main">
+              <b>{s.nickname ?? "Loc liber"}</b>
+              <span className="enr-slot-role">{ROLE_LABEL[s.role]}{s.isMe ? " · tu" : ""}</span>
+            </span>
+            <span className="enr-slot-badges">
+              {s.faceitNickname && (
+                <span className="enr-badge" data-on={s.faceitLevel != null}>FACEIT ✓</span>
+              )}
+              {s.discord && <span className="enr-badge" data-on>Discord ✓</span>}
+              {!s.confirmed && <span className="enr-badge">așteaptă confirmarea</span>}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="caption" style={{ color: "var(--fg-4)" }}>
+        {confirmedCount}/{rosterMin} titulari confirmați{state === "draft" ? " — rosterul nu e complet" : ""}.
+      </p>
+
+      {editable && inviteUrl && canManage && (
+        <div className="enr-invite">
+          <span className="enr-invite-url">{inviteUrl}</span>
+          <button
+            type="button"
+            className="acc-btn acc-btn-sm"
+            onClick={() => {
+              navigator.clipboard.writeText(inviteUrl);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1600);
+            }}
+          >
+            <Copy size={14} aria-hidden /> {copied ? "Copiat!" : "Copiază linkul"}
+          </button>
+        </div>
+      )}
+
+      <div className="enr-actions">
+        {canManage && canSubmit && (
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={submitting}
+            onClick={() => startTransition(() => submitDispatch({ tournamentId }))}
+          >
+            <Send size={15} aria-hidden /> {submitting ? "Se trimite…" : "Trimite spre aprobare"}
+          </button>
+        )}
+        {canManage && editable && (
+          <button
+            type="button"
+            className="acc-btn-ghost"
+            disabled={withdrawing}
+            onClick={() => startTransition(() => withdrawDispatch({ tournamentId }))}
+          >
+            Retrage înscrierea
+          </button>
+        )}
+        {!canManage && editable && myToken && (
+          <button
+            type="button"
+            className="acc-btn-ghost"
+            disabled={leaving}
+            onClick={() => startTransition(() => leaveDispatch({ token: myToken }))}
+          >
+            <LogOut size={14} aria-hidden /> Părăsește rosterul
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
