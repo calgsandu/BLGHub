@@ -1,8 +1,7 @@
 import "./admin.css";
-import Link from "next/link";
 import { requireAdmin } from "../lib/auth/session";
 import { LogoutButton } from "../components/LogoutButton";
-import { AdminNav } from "./AdminNav";
+import { AdminSidebar } from "./Sidebar";
 import { CommandPalette, CommandPaletteTrigger, type CommandItem } from "./CommandPalette";
 import { getGames } from "../lib/db/queries/games";
 import { getPlayers } from "../lib/db/queries/players";
@@ -63,22 +62,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="adm-shell">
-      <aside className="adm-sidebar">
-        <div className="adm-brand-block">
-          <Link href="/admin" className="adm-brand">
-            <span className="adm-dot" />
-            <span>BLG Admin</span>
-          </Link>
-          <p>Operațiuni turnee, conținut și înscrieri.</p>
-        </div>
-        <nav>
-          <AdminNav />
-        </nav>
-        <div className="adm-sidebar-foot">
-          <Link href="/" className="adm-home-link">Înapoi la Home</Link>
-          <span>BLG Hub · panou de administrare</span>
-        </div>
-      </aside>
+      <AdminSidebar />
 
       <div className="adm-main">
         <header className="adm-topbar">

@@ -4,15 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../lib/auth/session";
 import {
-  assignBracketSlot,
   finalizeBracketSlots,
   generateBracket,
   generateEmptyBracket,
+  moveEntryToSlot,
   randomizeBracketSlots,
-  recordMatchResult,
   recordLobbyResult,
 } from "../../../../lib/tournament/service";
-import { parseRequired, type ActionState } from "../../../../lib/admin/validation";
+import { type ActionState } from "../../../../lib/admin/validation";
 
 export async function recordLobbyAction(
   matchId: number, tournamentId: number, _prev: ActionState, fd: FormData,
@@ -68,34 +67,15 @@ export async function finalizeBracketSlotsAction(tournamentId: number): Promise<
   redirect(base);
 }
 
-export async function assignBracketSlotAction(
+/** Drag & drop: place an entry in a round-1 slot, or back into the pool (target null). */
+export async function moveBracketEntryAction(
   tournamentId: number,
-  matchId: number,
-  slot: number,
-  _prev: ActionState,
-  fd: FormData,
+  entryId: number,
+  target: { matchId: number; slot: number } | null,
 ): Promise<ActionState> {
   await requireAdmin();
-  const raw = parseRequired(fd, "entryId");
-  const entryId = raw ? Number(raw) : null;
-  if (entryId != null && !Number.isInteger(entryId)) return { error: "Participant invalid." };
-  const res = await assignBracketSlot(tournamentId, matchId, slot, entryId);
-  if (!res.ok) return { error: res.error };
-  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
-  return { ok: true };
-}
-
-export async function recordResultAction(
-  matchId: number,
-  tournamentId: number,
-  _prev: ActionState,
-  fd: FormData,
-): Promise<ActionState> {
-  await requireAdmin();
-  const a = Number(parseRequired(fd, "scoreA"));
-  const b = Number(parseRequired(fd, "scoreB"));
-  if (Number.isNaN(a) || Number.isNaN(b)) return { error: "Scor invalid." };
-  const res = await recordMatchResult(matchId, a, b);
+  if (!Number.isInteger(entryId)) return { error: "Participant invalid." };
+  const res = await moveEntryToSlot(tournamentId, entryId, target);
   if (!res.ok) return { error: res.error };
   revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
   return { ok: true };

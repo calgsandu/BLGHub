@@ -21,10 +21,10 @@ export default async function LivePage() {
   }));
 
   const commentsByMatch: Record<number, Cmt[]> = {};
-  if (matches.length) {
-    const first = await getCommentaryForMatch(matches[0].matchId);
-    commentsByMatch[matches[0].matchId] = first.map((c) => ({ id: c.id, body: c.body, kind: c.kind }));
-  }
+  await Promise.all(matches.map(async (m) => {
+    const rows = await getCommentaryForMatch(m.matchId);
+    commentsByMatch[m.matchId] = rows.map((c) => ({ id: c.id, body: c.body, kind: c.kind }));
+  }));
 
   return (
     <>

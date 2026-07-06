@@ -5,3 +5,25 @@
 .live-cmt-item.kind-score { border-left-color: var(--blg-purple-400); }
 .live-cmt-item.kind-highlight { border-left-color: var(--blg-mvp-gold); }
 .player-empty { display: grid; place-items: center; color: var(--fg-4); min-height: 200px; background: var(--blg-surface-2); border-radius: 12px; }
+
+/* --- Match detail page --- */
+.match-board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 22px 18px; background: var(--bg-2); border: 1px solid var(--border-1); border-radius: var(--r-lg); }
+.match-side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.match-side.right { align-items: flex-end; text-align: right; }
+.match-side .name { color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.match-side .score { font-size: clamp(34px, 6vw, 56px); font-weight: 700; line-height: 1; color: var(--fg-1); font-variant-numeric: tabular-nums; }
+.match-side.is-winner .score { color: var(--blg-win-green); }
+.match-mid { display: grid; place-items: center; }
+.match-status { font-size: var(--fs-caption); color: var(--fg-4); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.match-status.live { color: var(--blg-win-green); display: inline-flex; align-items: center; gap: 6px; }
+.match-status.live .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: match-pulse 1.4s ease-in-out infinite; }
+@keyframes match-pulse { 50% { opacity: 0.3; } }
+.live-cmt-time { color: var(--fg-4); font-variant-numeric: tabular-nums; margin-right: 10px; font-size: var(--fs-caption); }
+.live-match-link { margin-top: 10px; }
+.match-detail-section .live-cmt { margin-top: clamp(36px, 5vw, 56px); }
+.match-detail-actions { margin-top: 30px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+@media (max-width: 520px) {
+  .match-detail-actions { gap: 10px; }
+  .match-detail-actions .ls-ghost-btn { flex: 1; padding-inline: 10px; }
+}

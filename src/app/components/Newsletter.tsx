@@ -7,7 +7,7 @@ export function Newsletter() {
   return (
     <section className="ls-section">
       <div className="news-card">
-        <img src="/art/mascot-owl.png" alt="" aria-hidden className="news-mascot" />
+        <img src="/art/invader.svg" alt="" aria-hidden className="news-mascot" />
         <div>
           <h2 className="ls-title">Stai în priză</h2>
           <p className="ls-sub">Turnee și rezultate, săptămânal.</p>

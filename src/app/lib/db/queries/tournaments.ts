@@ -71,6 +71,7 @@ export type TournamentDetailView = {
   id: number; gameSlug: string; name: string; slug: string; description: string | null;
   startsAt: Date | null; prize: string | null; maxSlots: number | null;
   status: "open" | "closing" | "full" | "past"; mode: "team" | "solo";
+  scoreMode: "score" | "winner_only";
   format: string | null; location: string | null; imageUrl: string | null;
   entryFee: string | null; participants: number | null;
   podium: PodiumEntry[]; gallery: GalleryItem[]; winner: string | null;
@@ -83,6 +84,7 @@ export async function getTournamentDetail(slug: string): Promise<TournamentDetai
       id: tournaments.id, gameSlug: games.slug, name: tournaments.name, slug: tournaments.slug,
       description: tournaments.description, startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
+      scoreMode: tournaments.scoreMode,
       format: tournamentFormats.name, location: tournaments.location, imageUrl: tournaments.imageUrl,
       entryFee: tournaments.entryFee, participants: tournaments.participants, podium: tournaments.podium,
       gallery: tournaments.gallery, recap: tournaments.recap, bracketData: tournaments.bracketData,

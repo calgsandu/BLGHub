@@ -25,9 +25,9 @@ export function SiteFooter() {
           <div className="ls-footer-col">
             <h4>BLG Hub</h4>
             <Link href="/contact">Contact</Link>
-            <a href="#">Despre noi</a>
-            <a href="#">Cod de conduită</a>
-            <a href="#">Suport</a>
+            <Link href="/termeni">Termeni & condiții</Link>
+            <Link href="/confidentialitate">Confidențialitate</Link>
+            <Link href="/cookies">Cookie-uri</Link>
           </div>
           <div className="ls-footer-col">
             <h4>Social</h4>

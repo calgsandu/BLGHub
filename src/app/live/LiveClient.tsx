@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import type { GameView } from "../lib/db/transforms";
 import { gameArt } from "../lib/steam";
 import { youtubeIdFromUrl } from "../lib/tournament/live";
@@ -78,6 +79,9 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
                 <div className="body-s mono" style={{ letterSpacing: "0.1em" }}>
                   {m.stage === "semis" ? "Semifinală" : "Finală"} · BO3{m.map ? ` · ${m.map}` : ""}{m.viewers ? ` · ${m.viewers} spectatori` : ""}
                 </div>
+                <Link href={`/live/${m.matchId}`} className="ls-ghost-btn live-match-link">
+                  Pagina meciului →
+                </Link>
               </div>
               <div className="ls-score">
                 {m.sa}<span className="sep">—</span>{m.sb}

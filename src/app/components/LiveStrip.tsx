@@ -35,7 +35,9 @@ export async function LiveStrip() {
                     </span>
                     <span className="name">{m.a}</span>
                   </div>
-                  <div className="ls-score">{m.sa}<span className="sep">—</span>{m.sb}</div>
+                  {m.scoreMode === "winner_only"
+                    ? <div className="ls-score"><span className="sep">vs</span></div>
+                    : <div className="ls-score">{m.sa}<span className="sep">—</span>{m.sb}</div>}
                   <div className="lt">
                     <span className="crest" style={{ background: "linear-gradient(135deg,#E2495E,#B83247)" }}>
                       {m.b.slice(0, 2).toUpperCase()}
@@ -43,8 +45,8 @@ export async function LiveStrip() {
                     <span className="name">{m.b}</span>
                   </div>
                 </div>
-                <Link href="/live" className="live-cta" style={{ display: "grid", placeItems: "center" }}>
-                  Vezi stream →
+                <Link href={`/live/${m.matchId}`} className="live-cta" style={{ display: "grid", placeItems: "center" }}>
+                  Vezi meciul →
                 </Link>
               </div>
             </article>

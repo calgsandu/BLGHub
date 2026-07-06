@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { addEntry } from "./actions";
-import { SubmitButton, ErrorMsg, Field } from "../../../ui";
+import { SubmitButton, ErrorMsg } from "../../../ui";
 import type { Player, Team } from "../../../../lib/db/schema";
 
 interface EntryFormProps {
@@ -38,7 +38,6 @@ export function EntryForm({ tournamentId, mode, players, teams }: EntryFormProps
           </select>
         </div>
       )}
-      <Field label="Seed (opțional)" name="seed" type="number" />
       <div className="adm-form-actions"><SubmitButton>Adaugă</SubmitButton></div>
     </form>
   );

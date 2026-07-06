@@ -29,8 +29,8 @@ const GROUPS: { label: string; items: { href: string; label: string; icon: keyof
   {
     label: "Operațiuni",
     items: [
-      { href: "/admin/tournaments", label: "Turnee", icon: "tournaments", hint: "setup, bracket, live" },
-      { href: "/admin/registrations", label: "Înscrieri", icon: "registrations", hint: "aprobare rapidă" },
+      { href: "/admin/tournaments", label: "Turnee", icon: "tournaments" },
+      { href: "/admin/registrations", label: "Înscrieri", icon: "registrations" },
     ],
   },
   {

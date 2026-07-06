@@ -40,7 +40,7 @@ export function SecurityForm() {
   }
 
   return (
-    <section className="acc-card">
+    <section className="acc-card acc-card-narrow">
       <h2 className="acc-card-title">Securitate</h2>
       <form onSubmit={handleSubmit}>
         {error && <div className="acc-msg-err">{error}</div>}
@@ -59,7 +59,7 @@ export function SecurityForm() {
             <input id="confirmPassword" name="confirmPassword" type="password" required minLength={8} placeholder="••••••••" />
           </div>
         </div>
-        <button type="submit" className="btn-primary acc-btn-sm" disabled={pending}>
+        <button type="submit" className="acc-btn" disabled={pending}>
           {pending ? "Se schimbă..." : "Schimbă parola"}
         </button>
       </form>

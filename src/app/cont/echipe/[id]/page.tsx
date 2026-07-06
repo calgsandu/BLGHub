@@ -42,7 +42,7 @@ export default async function EchipaPage({ params }: { params: Promise<{ id: str
                 <span className="acc-role">{m.role}{m.status === "invited" ? " · invitat" : ""}</span>
                 {isCaptain && m.id !== player?.id && (
                   <form action={removeMember.bind(null, teamId, m.id)}>
-                    <button type="submit" className="reg-btn-ghost acc-btn-sm">Scoate</button>
+                    <button type="submit" className="acc-btn-ghost acc-btn-sm">Scoate</button>
                   </form>
                 )}
               </div>

@@ -8,17 +8,17 @@ type BracketRenderData = { rounds: { label: string; matches: PublicMatch[] }[] }
 function MatchCard({ m, accent }: { m: PublicMatch; accent?: "live" | "final" }) {
   const numA = typeof m.sa === "number";
   const numB = typeof m.sb === "number";
-  const aWin = numA && numB && (m.sa as number) > (m.sb as number);
-  const bWin = numA && numB && (m.sb as number) > (m.sa as number);
+  const aWin = m.aWin ?? (numA && numB && (m.sa as number) > (m.sb as number));
+  const bWin = m.bWin ?? (numA && numB && (m.sb as number) > (m.sa as number));
   return (
     <div className={`bk-match ${accent ?? ""}`} style={{ position: "relative" }}>
       <div className="bk-row">
         <span className={`bk-name ${aWin ? "win" : m.a === "?" || m.a === "TBD" ? "muted" : ""}`}>{m.a}</span>
-        <span className={`bk-score ${m.a === "?" || m.a === "TBD" ? "muted" : ""}`}>{m.sa}</span>
+        <span className={`bk-score ${m.a === "?" || m.a === "TBD" ? "muted" : ""}`}>{aWin && m.sa === "" ? "✓" : m.sa}</span>
       </div>
       <div className="bk-row">
         <span className={`bk-name ${bWin ? "win" : m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{m.b}</span>
-        <span className={`bk-score ${m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{m.sb}</span>
+        <span className={`bk-score ${m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{bWin && m.sb === "" ? "✓" : m.sb}</span>
       </div>
       {m.live && <span className="bk-live"><span className="pulse" />LIVE</span>}
       {accent === "final" && <span className="bk-trophy"><Trophy size={20} aria-hidden /></span>}

@@ -10,16 +10,19 @@ import { parseGallery } from "../../lib/admin/gallery";
 
 const STATUS = ["open","closing","full","past"] as const;
 const MODES = ["team","solo"] as const;
+const SCORE_MODES = ["score","winner_only"] as const;
 
 function readTournament(fd: FormData): { error?: string; value?: Record<string, unknown> } {
   const name = parseRequired(fd, "name");
   const gameId = Number(parseRequired(fd, "gameId"));
   const mode = parseRequired(fd, "mode");
   const status = parseRequired(fd, "status") || "open";
+  const scoreMode = parseRequired(fd, "scoreMode") || "score";
   if (!name) return { error: "Numele este obligatoriu." };
   if (!Number.isInteger(gameId) || gameId <= 0) return { error: "Alege un joc." };
   if (!MODES.includes(mode as typeof MODES[number])) return { error: "Mod invalid." };
   if (!STATUS.includes(status as typeof STATUS[number])) return { error: "Status invalid." };
+  if (!SCORE_MODES.includes(scoreMode as typeof SCORE_MODES[number])) return { error: "Mod scor invalid." };
   const slug = parseRequired(fd, "slug") || slugify(name);
   const formatRaw = parseRequired(fd, "formatId");
   const startsRaw = parseRequired(fd, "startsAt");
@@ -27,7 +30,7 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
   const wpRaw = parseRequired(fd, "winnerPlayerId");
   const wtRaw = parseRequired(fd, "winnerTeamId");
   return { value: {
-    name, slug, gameId, mode, status,
+    name, slug, gameId, mode, status, scoreMode,
     description: parseRequired(fd, "description") || null,
     formatId: formatRaw ? Number(formatRaw) : null,
     startsAt: startsRaw ? new Date(startsRaw) : null,

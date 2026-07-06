@@ -7,8 +7,8 @@ import { recalcTournamentRanking } from "../../../../lib/ranking/service";
 export async function recalcRanking(tournamentId: number): Promise<void> {
   await requireAdmin();
   const res = await recalcTournamentRanking(tournamentId);
-  revalidatePath(`/admin/tournaments/${tournamentId}/ranking`);
+  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
   revalidatePath("/clasament");
   revalidatePath("/");
-  redirect(`/admin/tournaments/${tournamentId}/ranking?recalc=${res.ok ? res.awarded : "err"}`);
+  redirect(`/admin/tournaments/${tournamentId}/bracket?recalc=${res.ok ? res.awarded : "err"}`);
 }

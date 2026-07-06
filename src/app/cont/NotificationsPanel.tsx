@@ -23,7 +23,7 @@ export function NotificationsPanel({ items, unreadCount }: { items: Notification
         {unreadCount > 0 && (
           <button
             type="button"
-            className="reg-btn-ghost acc-btn-sm"
+            className="acc-btn-ghost acc-btn-sm"
             disabled={pending}
             onClick={() => startTransition(() => markNotificationsSeen())}
           >

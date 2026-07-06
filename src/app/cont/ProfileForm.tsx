@@ -14,7 +14,7 @@ export function ProfileForm({
   const [state, formAction, pending] = useActionState<ProfileActionState, FormData>(updateProfile, {});
 
   return (
-    <section className="acc-card">
+    <section className="acc-card acc-card-narrow">
       <h2 className="acc-card-title">Profil</h2>
       <form action={formAction}>
         {state.error && <div className="acc-msg-err">{state.error}</div>}
@@ -39,8 +39,8 @@ export function ProfileForm({
             <input id="discord" name="discord" type="text" defaultValue={discord ?? ""} placeholder="username" />
           </div>
         </div>
-        <p className="acc-empty">Emailul de autentificare nu poate fi schimbat aici — contactează un admin.</p>
-        <button type="submit" className="btn-primary acc-btn-sm" disabled={pending}>
+        <p className="acc-form-note">Emailul de autentificare nu poate fi schimbat aici — contactează un admin.</p>
+        <button type="submit" className="acc-btn" disabled={pending}>
           {pending ? "Se salvează..." : "Salvează profilul"}
         </button>
       </form>

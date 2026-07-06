@@ -57,9 +57,9 @@ export function SiteNav() {
 
   // The drawer is position:fixed with no width guard, so an open mobile menu stays
   // visible (and keeps body scroll locked) when the viewport grows to desktop. Close
-  // it once we cross the 900px breakpoint where the hamburger disappears.
+  // it once we cross the 1024px breakpoint where the hamburger disappears.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 901px)");
+    const mq = window.matchMedia("(min-width: 1025px)");
     const onChange = (e: MediaQueryListEvent) => {
       if (e.matches) setOpen(false);
     };

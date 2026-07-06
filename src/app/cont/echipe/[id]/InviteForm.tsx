@@ -15,7 +15,7 @@ export function InviteForm({ teamId }: { teamId: number }) {
       {state.ok && <div className="acc-msg-ok">Invitație trimisă.</div>}
       <form action={formAction} style={{ display: "flex", gap: 8 }}>
         <input name="email" type="email" placeholder="email@jucator.md" required className="acc-invite-input" />
-        <button type="submit" className="btn-primary" disabled={pending}>
+        <button type="submit" className="acc-btn" disabled={pending}>
           {pending ? "…" : "Invită"}
         </button>
       </form>

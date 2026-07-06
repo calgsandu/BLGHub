@@ -30,7 +30,7 @@ export default function EchipaNoua() {
               <label htmlFor="logoUrl">URL logo (opțional)</label>
               <input id="logoUrl" name="logoUrl" type="url" placeholder="https://…" />
             </div>
-            <button type="submit" className="btn-primary" disabled={pending} style={{ width: "100%", justifyContent: "center" }}>
+            <button type="submit" className="acc-btn" disabled={pending} style={{ width: "100%", justifyContent: "center" }}>
               {pending ? "Se creează…" : "Creează echipa →"}
             </button>
           </form>

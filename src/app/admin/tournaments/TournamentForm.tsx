@@ -77,64 +77,79 @@ export function TournamentForm({
       </div>
 
       <div className="adm-grid-2">
+        <div className="adm-field">
+          <label htmlFor="scoreMode">Mod scor</label>
+          <select id="scoreMode" name="scoreMode" defaultValue={tournament?.scoreMode ?? "score"}>
+            <option value="score">Cu scor (ex. 2 – 1)</option>
+            <option value="winner_only">Doar câștigător (fără scor, ex. UFC)</option>
+          </select>
+        </div>
         <Field label="Data începerii" name="startsAt" type="datetime-local" defaultValue={startsAtDefault} />
-        <Field label="Premiu" name="prize" defaultValue={tournament?.prize} placeholder="50 000 MDL" />
       </div>
+
+      <Field label="Premiu" name="prize" defaultValue={tournament?.prize} placeholder="50 000 MDL" />
 
       <Field label="Locuri maxime" name="maxSlots" type="number" defaultValue={tournament?.maxSlots ?? ""} />
 
-      <div className="adm-grid-2">
-        <div className="adm-field">
-          <label htmlFor="winnerPlayerId">Câștigător (jucător)</label>
-          <select id="winnerPlayerId" name="winnerPlayerId" defaultValue={tournament?.winnerPlayerId ?? ""}>
-            <option value="">— niciunul —</option>
-            {players.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
-          </select>
+      <details className="adm-details">
+        <summary>Detalii extra — imagine, locație, FACEIT</summary>
+        <div className="adm-details-body">
+          <div className="adm-grid-2">
+            <Field label="Imagine principală (URL)" name="imageUrl" defaultValue={tournament?.imageUrl ?? ""} placeholder="/ig/foto.jpg sau https://..." />
+            <Field label="Locație" name="location" defaultValue={tournament?.location ?? ""} placeholder="Chișinău" />
+          </div>
+          <div className="adm-grid-2">
+            <Field
+              label="FACEIT Championship ID"
+              name="faceitChampionshipId"
+              defaultValue={tournament?.faceitChampionshipId ?? ""}
+              placeholder="ex: 1a2b3c4d-..."
+            />
+            <Field
+              label="FACEIT game key (opțional)"
+              name="faceitGameKey"
+              defaultValue={tournament?.faceitGameKey ?? ""}
+              placeholder="cs2"
+            />
+          </div>
         </div>
-        <div className="adm-field">
-          <label htmlFor="winnerTeamId">Câștigător (echipă)</label>
-          <select id="winnerTeamId" name="winnerTeamId" defaultValue={tournament?.winnerTeamId ?? ""}>
-            <option value="">— nicio echipă —</option>
-            {teams.map((t) => (<option key={t.id} value={t.id}>{t.name}</option>))}
-          </select>
+      </details>
+
+      <details className="adm-details">
+        <summary>După turneu — câștigători, recap, galerie</summary>
+        <div className="adm-details-body">
+          <div className="adm-grid-2">
+            <div className="adm-field">
+              <label htmlFor="winnerPlayerId">Câștigător (jucător)</label>
+              <select id="winnerPlayerId" name="winnerPlayerId" defaultValue={tournament?.winnerPlayerId ?? ""}>
+                <option value="">— niciunul —</option>
+                {players.map((p) => (<option key={p.id} value={p.id}>{p.name}</option>))}
+              </select>
+            </div>
+            <div className="adm-field">
+              <label htmlFor="winnerTeamId">Câștigător (echipă)</label>
+              <select id="winnerTeamId" name="winnerTeamId" defaultValue={tournament?.winnerTeamId ?? ""}>
+                <option value="">— nicio echipă —</option>
+                {teams.map((t) => (<option key={t.id} value={t.id}>{t.name}</option>))}
+              </select>
+            </div>
+          </div>
+          <div className="adm-field">
+            <label htmlFor="recap">Recap (cum a decurs — un paragraf per rând gol)</label>
+            <textarea id="recap" name="recap" rows={5} defaultValue={tournament?.recap ?? ""} placeholder="Scrie cum a decurs turneul, momentele cheie, finala..." />
+          </div>
+          <div className="adm-field">
+            <label htmlFor="gallery">Galerie (un rând per imagine: URL | descriere)</label>
+            <textarea
+              id="gallery"
+              name="gallery"
+              rows={4}
+              defaultValue={galleryToText(tournament?.gallery)}
+              placeholder={"/ig/foto1.jpg | Finala 1v1\nhttps://.../foto2.jpg | Premiere"}
+            />
+          </div>
         </div>
-      </div>
-
-      <div className="adm-grid-2">
-        <Field
-          label="FACEIT Championship ID"
-          name="faceitChampionshipId"
-          defaultValue={tournament?.faceitChampionshipId ?? ""}
-          placeholder="ex: 1a2b3c4d-..."
-        />
-        <Field
-          label="FACEIT game key (opțional)"
-          name="faceitGameKey"
-          defaultValue={tournament?.faceitGameKey ?? ""}
-          placeholder="cs2"
-        />
-      </div>
-
-      <div className="adm-grid-2">
-        <Field label="Imagine principală (URL)" name="imageUrl" defaultValue={tournament?.imageUrl ?? ""} placeholder="/ig/foto.jpg sau https://..." />
-        <Field label="Locație" name="location" defaultValue={tournament?.location ?? ""} placeholder="Chișinău" />
-      </div>
-
-      <div className="adm-field">
-        <label htmlFor="recap">Recap (cum a decurs — un paragraf per rând gol)</label>
-        <textarea id="recap" name="recap" rows={5} defaultValue={tournament?.recap ?? ""} placeholder="Scrie cum a decurs turneul, momentele cheie, finala..." />
-      </div>
-
-      <div className="adm-field">
-        <label htmlFor="gallery">Galerie (un rând per imagine: URL | descriere)</label>
-        <textarea
-          id="gallery"
-          name="gallery"
-          rows={4}
-          defaultValue={galleryToText(tournament?.gallery)}
-          placeholder={"/ig/foto1.jpg | Finala 1v1\nhttps://.../foto2.jpg | Premiere"}
-        />
-      </div>
+      </details>
 
       <div className="adm-form-actions"><SubmitButton>{tournament ? "Salvează" : "Adaugă turneu"}</SubmitButton></div>
     </form>

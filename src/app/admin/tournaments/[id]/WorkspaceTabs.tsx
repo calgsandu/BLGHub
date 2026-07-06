@@ -3,11 +3,8 @@ import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 
 const TABS = [
-  { seg: "setup", label: "Setup", hint: "date" },
-  { seg: "bracket", label: "Bracket", hint: "sloturi" },
-  { seg: "live", label: "Live", hint: "update-uri" },
-  { seg: "results", label: "Rezultate", hint: "final" },
-  { seg: "ranking", label: "Ranking", hint: "puncte" },
+  { seg: "setup", label: "Setup", hint: "date & format" },
+  { seg: "bracket", label: "Bracket & Meciuri", hint: "sloturi, scor live, rezultate" },
 ] as const;
 
 export function WorkspaceTabs({ id }: { id: number }) {

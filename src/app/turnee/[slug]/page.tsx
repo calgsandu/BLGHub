@@ -162,7 +162,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
               {run.map((s, i) => (
                 <li className={`tdx-run-step ${s.won ? "won" : "lost"}`} key={i}>
                   <span className="tdx-run-round">{s.round}</span>
-                  <span className="tdx-run-score">{s.for}<i>–</i>{s.against}</span>
+                  {tn.scoreMode !== "winner_only" && <span className="tdx-run-score">{s.for}<i>–</i>{s.against}</span>}
                   <span className="tdx-run-opp">vs {s.opp}</span>
                 </li>
               ))}

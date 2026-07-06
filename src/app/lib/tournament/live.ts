@@ -31,8 +31,13 @@ export type PublicBracketRow = {
   slot: number | null;
   name: string | null;
   score: number | null;
+  isWinner?: boolean | null;
+  scoreMode?: "score" | "winner_only";
 };
-export type PublicMatch = { a: string; b: string; sa: number | string; sb: number | string; live?: boolean; done?: boolean };
+export type PublicMatch = {
+  a: string; b: string; sa: number | string; sb: number | string;
+  live?: boolean; done?: boolean; aWin?: boolean; bWin?: boolean;
+};
 export type PublicBracketBundle = {
   tournamentId: number;
   game: string;
@@ -62,14 +67,18 @@ export function groupPublicBracket(rows: PublicBracketRow[]): PublicBracketBundl
         const p2 = mr.find((r) => r.slot === 2);
         const status = mr[0]?.status ?? "pending";
         const done = status === "done";
-        const hasScore = (p: typeof p1) => done && p?.score != null;
+        const winnerOnly = mr[0]?.scoreMode === "winner_only";
+        const hasScore = (p: typeof p1) => done && p?.score != null && !winnerOnly;
         return {
           a: p1?.name ?? "TBD",
           b: p2?.name ?? "TBD",
-          sa: hasScore(p1) ? (p1!.score as number) : "—",
-          sb: hasScore(p2) ? (p2!.score as number) : "—",
+          // winner-only tournaments: no score on the public bracket, just the winner highlight
+          sa: hasScore(p1) ? (p1!.score as number) : winnerOnly && done ? "" : "—",
+          sb: hasScore(p2) ? (p2!.score as number) : winnerOnly && done ? "" : "—",
           live: status === "live",
           done,
+          aWin: done ? !!p1?.isWinner : undefined,
+          bWin: done ? !!p2?.isWinner : undefined,
         };
       });
       return { label: rr[0]?.roundLabel ?? `Runda ${round}`, matches };

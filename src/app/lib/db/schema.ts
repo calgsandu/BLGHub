@@ -12,6 +12,7 @@ export const tournamentStatus = pgEnum("tournament_status", [
   "open", "closing", "full", "past",
 ]);
 export const tournamentMode = pgEnum("tournament_mode", ["team", "solo"]);
+export const scoreMode = pgEnum("score_mode", ["score", "winner_only"]);
 export const matchBracket = pgEnum("match_bracket", ["winners", "losers", "group", "final"]);
 export const matchStatus = pgEnum("match_status", ["pending", "live", "done"]);
 export const partnerTier = pgEnum("partner_tier", ["principal", "media", "partener"]);
@@ -40,6 +41,8 @@ export const players = pgTable("players", {
   faceitNickname: text("faceit_nickname"),
   faceitElo: integer("faceit_elo"),
   faceitSkillLevel: integer("faceit_skill_level"),
+  faceitId: text("faceit_id").unique(),
+  slug: text("slug").unique(),
   userId: text("user_id").unique(),
   email: text("email").unique(),
   phone: text("phone"),
@@ -89,11 +92,20 @@ export const tournaments = pgTable("tournaments", {
   maxSlots: integer("max_slots"),
   status: tournamentStatus("status").notNull().default("open"),
   mode: tournamentMode("mode").notNull(),
+  scoreMode: scoreMode("score_mode").notNull().default("score"),
   formatId: integer("format_id").references(() => tournamentFormats.id),
   winnerPlayerId: integer("winner_player_id").references(() => players.id),
   winnerTeamId: integer("winner_team_id").references(() => teams.id),
   faceitChampionshipId: text("faceit_championship_id"),
   faceitGameKey: text("faceit_game_key"),
+  checkinOpensAt: timestamp("checkin_opens_at", { withTimezone: true }),
+  checkinClosesAt: timestamp("checkin_closes_at", { withTimezone: true }),
+  rosterLockAt: timestamp("roster_lock_at", { withTimezone: true }),
+  requireFaceitLinked: boolean("require_faceit_linked").notNull().default(false),
+  minFaceitLevel: integer("min_faceit_level"),
+  rosterMin: integer("roster_min"),
+  rosterMax: integer("roster_max"),
+  subsMax: integer("subs_max"),
   location: text("location"),
   imageUrl: text("image_url"),
   entryFee: text("entry_fee"),
@@ -118,12 +130,20 @@ export const tournamentEntries = pgTable("tournament_entries", {
 ]);
 
 export const registrationStatus = pgEnum("registration_status", ["pending", "approved", "rejected"]);
+export const registrationState = pgEnum("registration_state", [
+  "draft", "complete", "pending", "approved", "rejected", "waitlisted", "checked_in", "no_show",
+]);
 
 export const registrations = pgTable("registrations", {
   id: serial("id").primaryKey(),
   tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
   mode: tournamentMode("mode").notNull(),
   status: registrationStatus("status").notNull().default("pending"),
+  // Mașina de stări nouă; `status` rămâne pt. compat cu adminul istoric.
+  state: registrationState("state").notNull().default("pending"),
+  inviteToken: text("invite_token").unique(),
+  waitlistPosition: integer("waitlist_position"),
+  checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
   userId: text("user_id"),
   playerId: integer("player_id").references(() => players.id, { onDelete: "set null" }),
   teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
@@ -143,6 +163,21 @@ export const registrations = pgTable("registrations", {
   approvedEntryId: integer("approved_entry_id").references(() => tournamentEntries.id, { onDelete: "set null" }),
   rejectReason: text("reject_reason"),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const registrationSlots = pgTable("registration_slots", {
+  id: serial("id").primaryKey(),
+  registrationId: integer("registration_id").notNull().references(() => registrations.id, { onDelete: "cascade" }),
+  role: text("role", { enum: ["captain", "player", "sub"] }).notNull().default("player"),
+  playerId: integer("player_id").references(() => players.id, { onDelete: "set null" }),
+  userId: text("user_id"),
+  nickname: text("nickname"),
+  faceitNickname: text("faceit_nickname"),
+  faceitElo: integer("faceit_elo"),
+  faceitLevel: integer("faceit_level"),
+  discord: text("discord"),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -228,3 +263,5 @@ export type RosterRole = "captain" | "player" | "sub";
 export type RosterPlayer = { nickname: string; steam: string; discord: string; role: RosterRole };
 export type Registration = Omit<typeof registrations.$inferSelect, "roster"> & { roster: RosterPlayer[] };
 export type NewRegistration = typeof registrations.$inferInsert;
+export type RegistrationSlot = typeof registrationSlots.$inferSelect;
+export type NewRegistrationSlot = typeof registrationSlots.$inferInsert;

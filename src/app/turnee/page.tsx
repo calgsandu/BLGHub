@@ -5,6 +5,7 @@ import { getActiveTournaments } from "../lib/db/queries/tournaments";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
 import { Winners } from "../components/Winners";
 import { TournamentEmptyState } from "../components/TournamentEmptyState";
+import { TournamentFeatured } from "../components/TournamentFeatured";
 
 export const dynamic = "force-dynamic";
 
@@ -32,52 +33,9 @@ export default async function TurneePage() {
                 <p className="ls-sub">Locuri limitate.</p>
               </div>
             </div>
-            {(() => {
-              const ft = tournaments[0];
-              const g = GAMES[ft.gameSlug];
-              if (!g) return null;
-              const ftDate = ft.startsAt
-                ? ft.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })
-                : "—";
-              return (
-                <div
-                  className="tnt-featured"
-                  style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
-                >
-                  <div className="tnt-featured-art" style={{ backgroundImage: gameArt(g, "poster") }}>
-                    <span className="tnt-featured-badge">★ Turneul săptămânii</span>
-                  </div>
-                  <div className="tnt-featured-body">
-                    <span className="tnt-featured-tag">
-                      {g.short}<span className="sep">/</span>{ft.mode === "solo" ? "1v1 · SOLO" : "ECHIPE"}
-                    </span>
-                    <Link href={`/turnee/${ft.slug}`} className="td-name-link" style={{ textDecoration: "none" }}>
-                      <h2>{ft.name}</h2>
-                    </Link>
-                    {ft.description && <p className="tnt-featured-desc">{ft.description}</p>}
-                    <div className="tnt-featured-stats">
-                      <div>
-                        <span className="k">Start</span>
-                        <span className="v">{ftDate}</span>
-                      </div>
-                      <div>
-                        <span className="k">Fond de premii</span>
-                        <span className="v prize">{ft.prize ?? "—"}</span>
-                      </div>
-                      {ft.maxSlots && (
-                        <div>
-                          <span className="k">Locuri</span>
-                          <span className="v">{ft.maxSlots}</span>
-                        </div>
-                      )}
-                    </div>
-                    <Link href={tournamentEnrollmentPath(ft.slug)} className="btn-primary tnt-featured-cta">
-                      Înscrie-te<span className="arrow">→</span>
-                    </Link>
-                  </div>
-                </div>
-              );
-            })()}
+            {GAMES[tournaments[0].gameSlug] && (
+              <TournamentFeatured tn={tournaments[0]} g={GAMES[tournaments[0].gameSlug]} />
+            )}
             <div className="tnt-grid">
               {tournaments.slice(1).map((tn) => {
                 const g = GAMES[tn.gameSlug];

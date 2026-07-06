@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, ExternalLink, Trophy, Users } from "lucide-react";
+import { Crown, Pencil, Trophy, Users } from "lucide-react";
 import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
 import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
@@ -15,7 +15,7 @@ import { SecurityForm } from "./SecurityForm";
 import { NotificationsPanel, type NotificationItem } from "./NotificationsPanel";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Contul meu - BLG Hub" };
+export const metadata = { title: "Contul meu - BLG Hub", robots: { index: false } };
 
 const STATUS_LABEL = { approved: "aprobat", rejected: "respins", pending: "în așteptare" } as const;
 const ACTIVITY_WINDOW_DAYS = 30;
@@ -79,170 +79,140 @@ export default async function ContPage() {
   const unreadCount = notifications.filter((n) => n.unread).length;
   const displayName = player?.name || user.name || user.email;
   const handle = player?.faceitNickname ? `FACEIT ${player.faceitNickname}` : user.email;
+  const inviteNames = invitations.map((inv) => inv.teamName).join(", ");
 
   return (
-    <>
-      <div className="acc">
-        <header className="acc-head" aria-label="Identitate cont">
-          <div className="acc-head-id">
-            <BlgAvatar config={avatarConfig} label="Avatarul tău" size="md" />
-            <div className="acc-head-names">
-              <h1>{displayName}</h1>
-              <span className="acc-head-handle mono">
-                {handle}
-                {player?.faceitSkillLevel != null && (
-                  <span className={`lvl-badge lvl-${player.faceitSkillLevel}`}>LVL {player.faceitSkillLevel}</span>
-                )}
-              </span>
-            </div>
+    <div className="acc">
+      <section className="acc-id-band" aria-label="Identitate cont">
+        <div className="acc-id-avatar">
+          <div className="acc-id-avatar-frame">
+            <BlgAvatar config={avatarConfig} label="Avatarul tău" />
           </div>
-          <div className="acc-head-actions">
-            {isAdminEmail(user.email) && (
-              <Link href="/admin" className="reg-btn-ghost acc-btn-sm">
-                <Crown size={14} aria-hidden />
-                Admin
-              </Link>
+          <Link href="/cont/avatar" className="acc-id-avatar-edit" aria-label="Editează avatarul" title="Editează avatarul">
+            <Pencil size={14} aria-hidden />
+          </Link>
+        </div>
+        <div className="acc-id-info">
+          <h1>{displayName}</h1>
+          <div className="acc-id-meta">
+            <span>{handle}</span>
+            {player?.faceitSkillLevel != null && (
+              <span className={`lvl-badge lvl-${player.faceitSkillLevel}`}>LVL {player.faceitSkillLevel}</span>
             )}
-            <LogoutButton className="reg-btn-ghost acc-btn-sm" />
           </div>
-        </header>
-        <AccountTabs
-          unreadCount={unreadCount}
-          prezentare={
-            <div className="account-layout">
-              <aside className="account-editor" aria-label="Identitate jucător">
-                <section className="acc-card account-identity-card">
-                  <div className="account-avatar-stage">
-                    <BlgAvatar config={avatarConfig} label="Avatarul tău BLG" />
-                  </div>
-                  <Link href="/cont/avatar" className="acc-cardlink account-avatar-edit">
-                    Editează avatarul
-                    <ExternalLink size={13} aria-hidden />
-                  </Link>
-                </section>
+        </div>
+        <div className="acc-id-stats" aria-label="Statistici jucător">
+          <div className="acc-id-stat"><b>{totalPoints}</b><span>Puncte BLG</span></div>
+          <div className="acc-id-stat"><b>{approvedCount}</b><span>Turnee</span></div>
+          <div className="acc-id-stat"><b>{prizes.length}</b><span>Victorii</span></div>
+        </div>
+        <div className="acc-id-actions">
+          {isAdminEmail(user.email) && (
+            <Link href="/admin" className="acc-btn-ghost acc-btn-sm">
+              <Crown size={14} aria-hidden />
+              Admin
+            </Link>
+          )}
+          <LogoutButton className="acc-btn-ghost acc-btn-sm" />
+        </div>
+      </section>
 
-                <section className="acc-card account-stats-card">
-                  <div className="account-card-head">
-                    <div>
-                      <h2 className="acc-card-title">Rezumat competițional</h2>
-                    </div>
-                    <Link href="/clasament" className="acc-cardlink">Clasament</Link>
-                  </div>
-                  <div className="acc-kpis">
-                    <div className="acc-kpi">
-                      <img src="/account/icon-points.svg" alt="" className="acc-kpi-icon" />
-                      <span className="acc-kpi-num">{totalPoints}</span>
-                      <span className="acc-kpi-label">Puncte BLG</span>
-                    </div>
-                    <div className="acc-kpi">
-                      <img src="/account/icon-tournaments.svg" alt="" className="acc-kpi-icon" />
-                      <span className="acc-kpi-num">{approvedCount}</span>
-                      <span className="acc-kpi-label">Turnee</span>
-                    </div>
-                    <div className="acc-kpi">
-                      <img src="/account/icon-wins.svg" alt="" className="acc-kpi-icon" />
-                      <span className="acc-kpi-num">{prizes.length}</span>
-                      <span className="acc-kpi-label">Victorii</span>
-                    </div>
-                  </div>
-                </section>
-              </aside>
-
-              <div className="account-details">
-                {invitations.length > 0 && (
-                  <section className="acc-card acc-invite">
-                    <div className="account-card-head">
-                      <div>
-                        <h2 className="acc-card-title">Invitații în echipă</h2>
-                      </div>
-                      <span className="account-alert-pill">{invitations.length}</span>
-                    </div>
-                    <p className="acc-empty">
-                      {invitations.map((inv) => inv.teamName).join(", ")} te-{invitations.length === 1 ? "a" : "au"} invitat.
-                    </p>
-                    <Link href="/cont/echipe" className="acc-cardlink">Vezi și răspunde</Link>
-                  </section>
-                )}
-
+      <AccountTabs
+        unreadCount={unreadCount}
+        prezentare={
+          <>
+            {invitations.length > 0 && (
+              <div className="acc-alert" role="status">
+                <p><strong>{inviteNames}</strong> te-{invitations.length === 1 ? "a" : "au"} invitat în echipă.</p>
+                <Link href="/cont/echipe" className="acc-btn acc-btn-sm">Răspunde</Link>
+              </div>
+            )}
+            <div className="acc-panel-grid">
+              <div className="acc-col">
                 <section className="acc-card">
-                  <div className="account-card-head">
-                    <div>
-                      <h2 className="acc-card-title">Echipele mele</h2>
-                    </div>
-                    <Users size={18} aria-hidden />
-                  </div>
-                  {allTeams.length === 0 ? (
-                    <p className="acc-empty">Nu faci parte din nicio echipă încă.</p>
-                  ) : (
-                    allTeams.map((t) => (
-                      <div key={t.id} className="acc-row">
-                        <span className="acc-row-main">{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
-                        <span className="acc-role">{t.role === "captain" ? "căpitan" : "jucător"}</span>
-                      </div>
-                    ))
-                  )}
-                  <Link href="/cont/echipe" className="acc-cardlink">Gestionează echipele</Link>
-                </section>
-
-                <section className="acc-card">
-                  <div className="account-card-head">
-                    <div>
-                      <h2 className="acc-card-title">Turneele mele</h2>
-                    </div>
-                    <Trophy size={18} aria-hidden />
+                  <div className="acc-card-head">
+                    <h2 className="acc-card-title">Turneele mele</h2>
+                    {myRegs.length > 0
+                      ? <span className="acc-card-count">{myRegs.length}</span>
+                      : <Trophy size={18} aria-hidden />}
                   </div>
                   {myRegs.length === 0 ? (
-                    <p className="acc-empty">
-                      Nu ai participat la niciun turneu.{" "}
-                      <Link href="/turnee" className="acc-link" style={{ color: "var(--blg-purple-300)" }}>Vezi turneele active →</Link>
-                    </p>
+                    <div className="acc-empty-box">
+                      <p className="acc-empty">Nu ai participat la niciun turneu încă.</p>
+                      <Link href="/turnee" className="acc-btn acc-btn-sm">Vezi turneele active</Link>
+                    </div>
                   ) : (
-                    myRegs.map((r) => (
-                      <div key={r.id} className="acc-row">
-                        <span className="acc-row-main">
-                          <Link href={`/turnee/${r.tournamentSlug}`} className="acc-link">{r.tournamentName}</Link>
-                          {r.mode === "team" && r.teamName && <span className="acc-sub"> · {r.teamName}</span>}
-                        </span>
-                        <span className="acc-badge" data-s={r.status}>{STATUS_LABEL[r.status]}</span>
-                      </div>
-                    ))
-                  )}
-                  {myRegs.length > 0 && (
-                    <Link href="/turnee" className="acc-cardlink">Înscrie-te la alt turneu</Link>
+                    <>
+                      {myRegs.map((r) => (
+                        <div key={r.id} className="acc-row">
+                          <span className="acc-row-main">
+                            <Link href={`/turnee/${r.tournamentSlug}`} className="acc-link">{r.tournamentName}</Link>
+                            {r.mode === "team" && r.teamName && <span className="acc-sub"> · {r.teamName}</span>}
+                          </span>
+                          <span className="acc-badge" data-s={r.status}>{STATUS_LABEL[r.status]}</span>
+                        </div>
+                      ))}
+                      <Link href="/turnee" className="acc-cardlink">Înscrie-te la alt turneu →</Link>
+                    </>
                   )}
                 </section>
 
                 {prizes.length > 0 && (
                   <section className="acc-card">
-                    <div className="account-card-head">
-                      <div>
-                        <h2 className="acc-card-title">Premii</h2>
-                      </div>
-                      <Trophy size={18} aria-hidden />
+                    <div className="acc-card-head">
+                      <h2 className="acc-card-title">Premii</h2>
+                      <span className="acc-card-count">{prizes.length}</span>
                     </div>
                     {prizes.map((p) => (
                       <div key={p.id} className="acc-row">
                         <Link href={`/turnee/${p.slug}`} className="acc-link acc-row-main">{p.name}</Link>
-                        {p.prize && <span style={{ color: "var(--blg-purple-300)" }}>{p.prize}</span>}
+                        {p.prize && <span style={{ color: "var(--blg-mvp-gold)" }}>{p.prize}</span>}
                       </div>
                     ))}
                   </section>
                 )}
               </div>
+
+              <div className="acc-col">
+                <section className="acc-card">
+                  <div className="acc-card-head">
+                    <h2 className="acc-card-title">Echipele mele</h2>
+                    {allTeams.length > 0
+                      ? <span className="acc-card-count">{allTeams.length}</span>
+                      : <Users size={18} aria-hidden />}
+                  </div>
+                  {allTeams.length === 0 ? (
+                    <div className="acc-empty-box">
+                      <p className="acc-empty">Nu faci parte din nicio echipă încă.</p>
+                      <Link href="/cont/echipe/new" className="acc-btn-ghost acc-btn-sm">Creează o echipă</Link>
+                    </div>
+                  ) : (
+                    <>
+                      {allTeams.map((t) => (
+                        <div key={t.id} className="acc-row">
+                          <span className="acc-row-main">{t.name}{t.tag ? ` [${t.tag}]` : ""}</span>
+                          <span className="acc-role">{t.role === "captain" ? "căpitan" : "jucător"}</span>
+                        </div>
+                      ))}
+                      <Link href="/cont/echipe" className="acc-cardlink">Gestionează echipele →</Link>
+                    </>
+                  )}
+                </section>
+              </div>
             </div>
-          }
-          profil={
-            <ProfileForm
-              email={user.email}
-              name={player?.name ?? ""}
-              phone={player?.phone ?? null}
-              discord={player?.discord ?? null}
-            />
-          }
-          securitate={<SecurityForm />}
-          notificari={<NotificationsPanel items={notifications} unreadCount={unreadCount} />}
-        />
-      </div>
-    </>
+          </>
+        }
+        profil={
+          <ProfileForm
+            email={user.email}
+            name={player?.name ?? ""}
+            phone={player?.phone ?? null}
+            discord={player?.discord ?? null}
+          />
+        }
+        securitate={<SecurityForm />}
+        notificari={<NotificationsPanel items={notifications} unreadCount={unreadCount} />}
+      />
+    </div>
   );
 }

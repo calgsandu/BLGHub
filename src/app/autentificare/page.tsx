@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
 
-export const metadata = { title: "Autentificare - BLG Hub" };
+export const metadata = { title: "Autentificare - BLG Hub", robots: { index: false } };
 
 export default async function AutentificarePage({
   searchParams,

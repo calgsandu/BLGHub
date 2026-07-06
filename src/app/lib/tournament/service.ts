@@ -182,6 +182,50 @@ export async function assignBracketSlot(
   return { ok: true };
 }
 
+/**
+ * Drag & drop: move an entry into a round-1 slot (or out of the bracket when target is null).
+ * Clears the entry's previous slot; a previous occupant of the target slot goes back to the pool.
+ */
+export async function moveEntryToSlot(
+  tournamentId: number,
+  entryId: number,
+  target: { matchId: number; slot: number } | null,
+): Promise<ServiceResult> {
+  const editable = await ensureBracketEditable(tournamentId);
+  if (!editable.ok) return editable;
+  const slots = await getEditableTreeSlots(tournamentId);
+  if (slots.length === 0) return { ok: false, error: "Generează mai întâi bracket-ul gol." };
+  const registered = await getRegisteredEntryIds(tournamentId);
+  if (!registered.includes(entryId)) return { ok: false, error: "Participant neînscris în turneu." };
+  const editableKeys = new Set(slots.map((s) => `${s.matchId}:${s.slot}`));
+  if (target && !editableKeys.has(`${target.matchId}:${target.slot}`)) {
+    return { ok: false, error: "Slotul nu poate fi modificat." };
+  }
+  const current = await db
+    .select({ matchId: matches.id, slot: matchParticipants.slot, entryId: matchParticipants.entryId })
+    .from(matchParticipants)
+    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
+    .where(eq(matches.tournamentId, tournamentId));
+  const assignments = current
+    .filter((p) => editableKeys.has(`${p.matchId}:${p.slot}`))
+    .map((p) => {
+      const isTarget = target && p.matchId === target.matchId && p.slot === target.slot;
+      if (isTarget) return { matchId: p.matchId, slot: p.slot, entryId };
+      // clear the entry from wherever it was before
+      if (p.entryId === entryId) return { matchId: p.matchId, slot: p.slot, entryId: null };
+      return { matchId: p.matchId, slot: p.slot, entryId: p.entryId };
+    });
+  const validation = validateSlotAssignments(slots, assignments, registered);
+  if (!validation.ok) return validation;
+  const before = new Map(current.map((p) => [`${p.matchId}:${p.slot}`, p.entryId]));
+  for (const a of assignments) {
+    if (before.get(`${a.matchId}:${a.slot}`) !== a.entryId) {
+      await setSlotEntry(a.matchId, a.slot, a.entryId);
+    }
+  }
+  return { ok: true };
+}
+
 export async function randomizeBracketSlots(tournamentId: number): Promise<ServiceResult> {
   const editable = await ensureBracketEditable(tournamentId);
   if (!editable.ok) return editable;

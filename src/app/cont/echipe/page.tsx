@@ -4,7 +4,7 @@ import { getPlayerByUserId, getMyTeams, getTeamMemberships, getPendingInvitation
 import { acceptInvite, declineInvite } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Echipele mele - BLG Hub" };
+export const metadata = { title: "Echipele mele - BLG Hub", robots: { index: false } };
 
 export default async function EchipePage() {
   const user = await getCurrentUser();
@@ -38,10 +38,10 @@ export default async function EchipePage() {
                 <span className="acc-row-main">{inv.teamName}</span>
                 <div className="acc-actions">
                   <form action={acceptInvite.bind(null, inv.teamId)}>
-                    <button type="submit" className="btn-primary acc-btn-sm">Acceptă</button>
+                    <button type="submit" className="acc-btn acc-btn-sm">Acceptă</button>
                   </form>
                   <form action={declineInvite.bind(null, inv.teamId)}>
-                    <button type="submit" className="reg-btn-ghost acc-btn-sm">Refuză</button>
+                    <button type="submit" className="acc-btn-ghost acc-btn-sm">Refuză</button>
                   </form>
                 </div>
               </div>
@@ -79,7 +79,7 @@ export default async function EchipePage() {
         )}
 
         <div>
-          <Link href="/cont/echipe/new" className="btn-primary" style={{ display: "inline-flex", textDecoration: "none" }}>
+          <Link href="/cont/echipe/new" className="acc-btn">
             + Echipă nouă
           </Link>
         </div>

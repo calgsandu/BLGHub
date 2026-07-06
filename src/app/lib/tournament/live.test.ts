@@ -48,6 +48,14 @@ describe("groupPublicBracket", () => {
     const fin = groupPublicBracket(rows)[0].rounds[1].matches[0];
     expect(fin).toEqual({ a: "A", b: "TBD", sa: "—", sb: "—", live: true, done: false });
     const semi = groupPublicBracket(rows)[0].rounds[0].matches[0];
-    expect(semi).toEqual({ a: "A", b: "B", sa: 2, sb: 1, live: false, done: true });
+    expect(semi).toEqual({ a: "A", b: "B", sa: 2, sb: 1, live: false, done: true, aWin: false, bWin: false });
+  });
+  it("hides scores and keeps the winner for winner_only tournaments", () => {
+    const woRows: PublicBracketRow[] = [
+      { tournamentId: 7, game: "ufc", title: "Fight Night", format: "Single elim", round: 1, roundLabel: "Finală", position: 0, status: "done", slot: 1, name: "A", score: 1, isWinner: true, scoreMode: "winner_only" },
+      { tournamentId: 7, game: "ufc", title: "Fight Night", format: "Single elim", round: 1, roundLabel: "Finală", position: 0, status: "done", slot: 2, name: "B", score: 0, isWinner: false, scoreMode: "winner_only" },
+    ];
+    const m = groupPublicBracket(woRows)[0].rounds[0].matches[0];
+    expect(m).toEqual({ a: "A", b: "B", sa: "", sb: "", live: false, done: true, aWin: true, bWin: false });
   });
 });

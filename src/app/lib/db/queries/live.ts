@@ -18,6 +18,7 @@ export type LiveMatchView = {
   roundLabel: string | null;
   bracket: string;
   streamUrl: string | null;
+  scoreMode: "score" | "winner_only";
 };
 
 export async function getLiveMatches(): Promise<LiveMatchView[]> {
@@ -31,6 +32,7 @@ async function fetchLiveMatches(): Promise<LiveMatchView[]> {
       roundLabel: matches.roundLabel,
       bracket: matches.bracket,
       streamUrl: matches.streamUrl,
+      scoreMode: tournaments.scoreMode,
       game: games.slug,
       slot: matchParticipants.slot,
       score: matchParticipants.score,
@@ -55,6 +57,7 @@ async function fetchLiveMatches(): Promise<LiveMatchView[]> {
         matchId: r.matchId, tournamentId: r.tournamentId, game: r.game,
         a: "TBD", b: "TBD", sa: 0, sb: 0,
         roundLabel: r.roundLabel, bracket: r.bracket, streamUrl: r.streamUrl,
+        scoreMode: r.scoreMode,
       };
       byId.set(r.matchId, m);
     }
@@ -63,6 +66,73 @@ async function fetchLiveMatches(): Promise<LiveMatchView[]> {
     if (r.slot === 2) { m.b = name; m.sb = r.score ?? 0; }
   }
   return [...byId.values()];
+}
+
+export type MatchDetailView = {
+  matchId: number;
+  tournamentId: number;
+  tournamentName: string;
+  tournamentSlug: string;
+  game: string;
+  roundLabel: string | null;
+  bracket: string;
+  bestOf: number;
+  status: "pending" | "live" | "done";
+  streamUrl: string | null;
+  startsAt: Date | null;
+  a: string;
+  b: string;
+  sa: number;
+  sb: number;
+  winnerSlot: 1 | 2 | null;
+  scoreMode: "score" | "winner_only";
+};
+
+export async function getMatchDetail(matchId: number): Promise<MatchDetailView | undefined> {
+  const rows = await db
+    .select({
+      matchId: matches.id,
+      tournamentId: matches.tournamentId,
+      tournamentName: tournaments.name,
+      tournamentSlug: tournaments.slug,
+      game: games.slug,
+      roundLabel: matches.roundLabel,
+      bracket: matches.bracket,
+      bestOf: matches.bestOf,
+      status: matches.status,
+      streamUrl: matches.streamUrl,
+      startsAt: matches.startsAt,
+      scoreMode: tournaments.scoreMode,
+      slot: matchParticipants.slot,
+      score: matchParticipants.score,
+      isWinner: matchParticipants.isWinner,
+      playerName: players.name,
+      teamName: teams.name,
+    })
+    .from(matches)
+    .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
+    .innerJoin(games, eq(tournaments.gameId, games.id))
+    .leftJoin(matchParticipants, eq(matchParticipants.matchId, matches.id))
+    .leftJoin(tournamentEntries, eq(matchParticipants.entryId, tournamentEntries.id))
+    .leftJoin(players, eq(tournamentEntries.playerId, players.id))
+    .leftJoin(teams, eq(tournamentEntries.teamId, teams.id))
+    .where(eq(matches.id, matchId));
+  const first = rows[0];
+  if (!first) return undefined;
+  const m: MatchDetailView = {
+    matchId: first.matchId, tournamentId: first.tournamentId,
+    tournamentName: first.tournamentName, tournamentSlug: first.tournamentSlug,
+    game: first.game, roundLabel: first.roundLabel, bracket: first.bracket,
+    bestOf: first.bestOf, status: first.status, streamUrl: first.streamUrl,
+    startsAt: first.startsAt, a: "TBD", b: "TBD", sa: 0, sb: 0, winnerSlot: null,
+    scoreMode: first.scoreMode,
+  };
+  for (const r of rows) {
+    const name = r.playerName ?? r.teamName ?? "TBD";
+    if (r.slot === 1) { m.a = name; m.sa = r.score ?? 0; if (r.isWinner) m.winnerSlot = 1; }
+    if (r.slot === 2) { m.b = name; m.sb = r.score ?? 0; if (r.isWinner) m.winnerSlot = 2; }
+  }
+  return m;
 }
 
 export async function getCommentaryForMatch(matchId: number): Promise<Commentary[]> {
@@ -98,6 +168,8 @@ async function fetchPublicBrackets(): Promise<PublicBracketBundle[]> {
       status: matches.status,
       slot: matchParticipants.slot,
       score: matchParticipants.score,
+      isWinner: matchParticipants.isWinner,
+      scoreMode: tournaments.scoreMode,
       playerName: players.name,
       teamName: teams.name,
     })
@@ -124,6 +196,8 @@ async function fetchPublicBrackets(): Promise<PublicBracketBundle[]> {
     slot: r.slot,
     name: r.playerName ?? r.teamName ?? null,
     score: r.score,
+    isWinner: r.isWinner,
+    scoreMode: r.scoreMode,
   }));
   return groupPublicBracket(mapped);
 }
@@ -134,7 +208,8 @@ export async function getBracketForTournament(tournamentId: number): Promise<Pub
       tournamentId: matches.tournamentId, game: games.slug, title: tournaments.name,
       format: tournamentFormats.name, round: matches.round, roundLabel: matches.roundLabel,
       position: matches.position, status: matches.status, slot: matchParticipants.slot,
-      score: matchParticipants.score, playerName: players.name, teamName: teams.name,
+      score: matchParticipants.score, isWinner: matchParticipants.isWinner,
+      scoreMode: tournaments.scoreMode, playerName: players.name, teamName: teams.name,
     })
     .from(matches)
     .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
@@ -151,6 +226,7 @@ export async function getBracketForTournament(tournamentId: number): Promise<Pub
     tournamentId: r.tournamentId, game: r.game, title: r.title, format: r.format ?? "",
     round: r.round, roundLabel: r.roundLabel, position: r.position, status: r.status,
     slot: r.slot, name: r.playerName ?? r.teamName ?? null, score: r.score,
+    isWinner: r.isWinner, scoreMode: r.scoreMode,
   }));
   return groupPublicBracket(mapped)[0];
 }

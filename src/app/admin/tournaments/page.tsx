@@ -25,9 +25,8 @@ export default async function TournamentsAdmin() {
     <div>
       <div className="adm-page-head">
         <div>
-          <span className="adm-kicker">Operațiuni</span>
           <h1>Turnee</h1>
-          <p>{rows.length} turnee în total. Deschide rapid setup, participanți, bracket sau live.</p>
+          <p>{rows.length} turnee</p>
         </div>
         <Link href="/admin/tournaments/new" className="adm-btn adm-btn-primary">
           <Plus size={16} aria-hidden /> Turneu nou
@@ -42,7 +41,7 @@ export default async function TournamentsAdmin() {
           <TableSearch targetId="tbl-tournaments" placeholder="Caută turneu, joc sau status…" />
           <table id="tbl-tournaments" className="adm-table">
             <thead>
-              <tr><th>Turneu</th><th>Joc</th><th>Status</th><th>Dată</th><th>Workspace</th><th className="col-actions"></th></tr>
+              <tr><th>Turneu</th><th>Joc</th><th>Status</th><th>Dată</th><th>Acces rapid</th><th className="col-actions"></th></tr>
             </thead>
             <tbody>
               {rows.map((t) => (
@@ -61,9 +60,7 @@ export default async function TournamentsAdmin() {
                   <td>
                     <div className="adm-ops">
                       <Link href={`/admin/tournaments/${t.id}/setup`}>Setup</Link>
-                      <Link href={`/admin/tournaments/${t.id}/bracket`}>Sloturi</Link>
-                      <Link href={`/admin/tournaments/${t.id}/live`}>Live</Link>
-                      <Link href={`/admin/tournaments/${t.id}/results`}>Rezultate</Link>
+                      <Link href={`/admin/tournaments/${t.id}/bracket`}>Bracket & Meciuri</Link>
                     </div>
                   </td>
                   <td className="col-actions">

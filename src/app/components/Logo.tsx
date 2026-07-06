@@ -3,20 +3,13 @@ import Link from "next/link";
 type Props = { variant?: "compact" | "stacked"; href?: string | null };
 
 export function Logo({ variant = "compact", href = "/" }: Props) {
-  const inner =
-    variant === "stacked" ? (
-      <span className="logo-stacked">
-        <span className="logo-blg">BLG</span>
-        <span className="logo-hub">HUB</span>
-        <span className="logo-tag">ESPORTS IN MOLDOVA</span>
-      </span>
-    ) : (
-      <span className="logo-compact">
-        <span className="logo-blg">BLG</span>
-        <span className="logo-hub">HUB</span>
-        <span className="logo-tag">ESPORTS IN MOLDOVA</span>
-      </span>
-    );
+  const inner = (
+    <img
+      src="/logo-blghub.png"
+      alt="BLG Hub — Esports in Moldova"
+      className={`logo-img logo-img-${variant}`}
+    />
+  );
 
   if (href === null) return inner;
   return (

@@ -4,11 +4,13 @@ import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments } from "../lib/db/queries/tournaments";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
 import { TournamentEmptyState } from "./TournamentEmptyState";
+import { TournamentFeatured } from "./TournamentFeatured";
 
 export async function Tournaments({ limit }: { limit?: number }) {
   const GAMES = await getGamesMap();
   const all = await getActiveTournaments();
   const list = limit ? all.slice(0, limit) : all;
+  const featuredGame = list.length === 1 ? GAMES[list[0].gameSlug] : undefined;
   return (
     <section id="inscrieri" className="ls-section">
       <div className="ls-head">
@@ -20,6 +22,8 @@ export async function Tournaments({ limit }: { limit?: number }) {
       </div>
       {list.length === 0 ? (
         <TournamentEmptyState />
+      ) : list.length === 1 && featuredGame ? (
+        <TournamentFeatured tn={list[0]} g={featuredGame} badge="★ Turneu activ" />
       ) : (
       <div className="tnt-grid">
         {list.map((tn) => {

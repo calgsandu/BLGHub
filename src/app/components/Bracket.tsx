@@ -26,12 +26,12 @@ export async function Bracket() {
           {sf.map((m, i) => (
             <div key={i} className={`bk-match ${m.live ? "live" : ""} ${m.done ? "done" : ""}`}>
               <div className="bk-row">
-                <span className={`bk-name ${typeof m.sa === "number" && typeof m.sb === "number" && m.sa > m.sb ? "win" : ""}`}>{m.a}</span>
-                <span className="bk-score">{m.sa}</span>
+                <span className={`bk-name ${m.aWin ?? (typeof m.sa === "number" && typeof m.sb === "number" && m.sa > m.sb) ? "win" : ""}`}>{m.a}</span>
+                <span className="bk-score">{m.aWin && m.sa === "" ? "✓" : m.sa}</span>
               </div>
               <div className="bk-row">
-                <span className={`bk-name ${typeof m.sa === "number" && typeof m.sb === "number" && m.sb > m.sa ? "win" : ""}`}>{m.b}</span>
-                <span className="bk-score">{m.sb}</span>
+                <span className={`bk-name ${m.bWin ?? (typeof m.sa === "number" && typeof m.sb === "number" && m.sb > m.sa) ? "win" : ""}`}>{m.b}</span>
+                <span className="bk-score">{m.bWin && m.sb === "" ? "✓" : m.sb}</span>
               </div>
               {m.live && <span className="bk-live"><span className="pulse" />LIVE</span>}
             </div>
