@@ -57,6 +57,24 @@ export async function updatePlayerProfile(
   await db.update(players).set(profile).where(eq(players.id, playerId));
 }
 
+export type PlayerFaceitData = {
+  faceitId: string;
+  faceitNickname: string;
+  faceitElo: number | null;
+  faceitSkillLevel: number | null;
+} | null;
+
+export async function updatePlayerFaceit(playerId: number, data: PlayerFaceitData): Promise<void> {
+  await db
+    .update(players)
+    .set(data ?? { faceitId: null, faceitNickname: null, faceitElo: null, faceitSkillLevel: null })
+    .where(eq(players.id, playerId));
+}
+
+export async function updatePlayerDiscord(playerId: number, discord: string | null): Promise<void> {
+  await db.update(players).set({ discord }).where(eq(players.id, playerId));
+}
+
 export async function updateNotificationsSeenAt(playerId: number): Promise<void> {
   await db.update(players).set({ notificationsSeenAt: new Date() }).where(eq(players.id, playerId));
 }

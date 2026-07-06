@@ -34,3 +34,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Discord OAuth (legare cont)
+
+Butonul «Conectează Discord» din /cont (tab Conturi) folosește `linkSocial` din Neon Auth. Setup necesar (o singură dată):
+
+1. https://discord.com/developers/applications → New Application → OAuth2.
+2. Redirect URI: adaugă callback-ul Neon Auth al proiectului (Neon Console → Auth → provider Discord îl afișează exact).
+3. Copiază Client ID + Client Secret în Neon Console → Auth → Providers → Discord → Enable.
+4. Fără env local suplimentar — providerul e configurat în Neon, aplicația doar apelează `authClient.linkSocial({ provider: "discord" })`.
+
+Fără acest setup, butonul redirecționează spre o eroare Neon Auth (provider disabled).

@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Crown, Pencil, Trophy, Users } from "lucide-react";
 import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
+import { syncDiscordUsername } from "./actions";
+import { ConnectionsCard } from "./ConnectionsCard";
+import { FaceitStatsCard } from "./FaceitStatsCard";
 import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
   getMyPrizeTournaments, getMyTeams, getTeamMemberships, getPendingInvitations,
@@ -25,9 +29,19 @@ function formatShortDate(date: Date): string {
   return date.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" });
 }
 
-export default async function ContPage() {
+export default async function ContPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ linked?: string; tab?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) return null; // layout garantează sesiune
+
+  const { linked, tab } = await searchParams;
+  if (linked === "discord") {
+    await syncDiscordUsername();
+    redirect("/cont?tab=conturi");
+  }
 
   const player = await getPlayerByUserId(user.id);
 
@@ -119,6 +133,7 @@ export default async function ContPage() {
 
       <AccountTabs
         unreadCount={unreadCount}
+        initialTab={tab}
         prezentare={
           <>
             {invitations.length > 0 && (
@@ -209,6 +224,27 @@ export default async function ContPage() {
             phone={player?.phone ?? null}
             discord={player?.discord ?? null}
           />
+        }
+        conturi={
+          <div className="acc-panel-grid">
+            <div className="acc-col">
+              <ConnectionsCard
+                discordUsername={player?.discord ?? null}
+                faceit={
+                  player?.faceitId && player.faceitNickname
+                    ? { nickname: player.faceitNickname, elo: player.faceitElo, level: player.faceitSkillLevel }
+                    : null
+                }
+              />
+            </div>
+            <div className="acc-col">
+              <FaceitStatsCard
+                faceitId={player?.faceitId ?? null}
+                elo={player?.faceitElo ?? null}
+                level={player?.faceitSkillLevel ?? null}
+              />
+            </div>
+          </div>
         }
         securitate={<SecurityForm />}
         notificari={<NotificationsPanel items={notifications} unreadCount={unreadCount} />}

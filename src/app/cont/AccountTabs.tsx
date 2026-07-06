@@ -1,30 +1,35 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Bell, IdCard, LayoutDashboard, LockKeyhole } from "lucide-react";
+import { Bell, IdCard, LayoutDashboard, Link2, LockKeyhole } from "lucide-react";
 
-type TabId = "prezentare" | "profil" | "securitate" | "notificari";
+type TabId = "prezentare" | "profil" | "conturi" | "securitate" | "notificari";
 
 const TABS: { id: TabId; label: string; Icon: typeof LayoutDashboard }[] = [
   { id: "prezentare", label: "Prezentare", Icon: LayoutDashboard },
   { id: "profil", label: "Profil", Icon: IdCard },
+  { id: "conturi", label: "Conturi", Icon: Link2 },
   { id: "securitate", label: "Securitate", Icon: LockKeyhole },
   { id: "notificari", label: "Notificări", Icon: Bell },
 ];
 
 export function AccountTabs({
-  prezentare, profil, securitate, notificari, unreadCount,
+  prezentare, profil, conturi, securitate, notificari, unreadCount, initialTab,
 }: {
   prezentare: ReactNode;
   profil: ReactNode;
+  conturi: ReactNode;
   securitate: ReactNode;
   notificari: ReactNode;
   unreadCount: number;
+  initialTab?: string;
 }) {
-  const [active, setActive] = useState<TabId>("prezentare");
+  const [active, setActive] = useState<TabId>(
+    TABS.some((t) => t.id === initialTab) ? (initialTab as TabId) : "prezentare",
+  );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panels: Record<TabId, ReactNode> = {
-    prezentare, profil, securitate, notificari,
+    prezentare, profil, conturi, securitate, notificari,
   };
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {

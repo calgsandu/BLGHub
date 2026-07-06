@@ -1,5 +1,6 @@
 import "server-only";
 import type { FaceitPlayer } from "./types";
+import { parseCs2Stats, type FaceitCs2Stats } from "./stats";
 
 const BASE = "https://open.faceit.com/data/v4";
 
@@ -32,6 +33,13 @@ export async function getPlayer(playerId: string): Promise<FaceitPlayer | null> 
 
 export async function getPlayerByNickname(nickname: string): Promise<FaceitPlayer | null> {
   return get<FaceitPlayer>(`/players?nickname=${encodeURIComponent(nickname)}`);
+}
+
+export async function getCs2Stats(faceitId: string): Promise<FaceitCs2Stats | null> {
+  const data = await get<{ lifetime?: Record<string, string> }>(
+    `/players/${encodeURIComponent(faceitId)}/stats/cs2`,
+  );
+  return parseCs2Stats(data?.lifetime);
 }
 
 type SubsResponse = {
