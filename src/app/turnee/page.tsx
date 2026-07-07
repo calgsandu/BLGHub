@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { gameArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
-import { getActiveTournaments } from "../lib/db/queries/tournaments";
+import { getActiveTournaments, getPastTournaments, type TournamentView } from "../lib/db/queries/tournaments";
+import { getLiveMatches, type LiveMatchView } from "../lib/db/queries/live";
+import { countOccupiedSlots } from "../lib/db/queries/enrollment";
+import { checkinWindow } from "../lib/tournament/checkin";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
 import { Winners } from "../components/Winners";
 import { TournamentEmptyState } from "../components/TournamentEmptyState";
@@ -11,9 +14,54 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Turnee - BLG Hub" };
 
-export default async function TurneePage() {
-  const GAMES = await getGamesMap();
-  const tournaments = await getActiveTournaments();
+type Phase = "active" | "viitoare" | "incheiate";
+
+function phaseOf(t: TournamentView, liveTournamentIds: Set<number>, now: Date): Phase {
+  if (t.status === "past") return "incheiate";
+  if (liveTournamentIds.has(t.id)) return "active";
+  if (t.status === "full") return "active";
+  if (t.startsAt && t.startsAt <= now) return "active";
+  return "viitoare";
+}
+
+function fmtDate(d: Date | null): string {
+  return d
+    ? d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    : "—";
+}
+
+export default async function TurneePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stare?: string }>;
+}) {
+  const { stare } = await searchParams;
+  const now = new Date();
+  const [GAMES, current, past, liveMatches] = await Promise.all([
+    getGamesMap(), getActiveTournaments(), getPastTournaments(), getLiveMatches(),
+  ]);
+  const liveIds = new Set(liveMatches.map((m) => m.tournamentId));
+
+  const buckets: Record<Phase, TournamentView[]> = { active: [], viitoare: [], incheiate: [...past] };
+  for (const t of current) buckets[phaseOf(t, liveIds, now)].push(t);
+
+  const occupied = new Map<number, number>();
+  for (const t of [...buckets.active, ...buckets.viitoare]) {
+    if (t.maxSlots) occupied.set(t.id, await countOccupiedSlots(t.id));
+  }
+
+  const phase: Phase = stare === "active" || stare === "incheiate"
+    ? stare
+    : stare === "viitoare"
+      ? "viitoare"
+      : buckets.active.length > 0 ? "active" : "viitoare";
+
+  const TABS: { id: Phase; label: string; count: number }[] = [
+    { id: "active", label: "Active", count: buckets.active.length },
+    { id: "viitoare", label: "Viitoare", count: buckets.viitoare.length },
+    { id: "incheiate", label: "Încheiate", count: buckets.incheiate.length },
+  ];
+  const shown = buckets[phase];
 
   return (
     <>
@@ -23,27 +71,50 @@ export default async function TurneePage() {
       </section>
 
       <div className="ls-wrap">
-        {tournaments.length === 0 ? (
+        <div className="tnt-tabs" role="tablist" aria-label="Filtrează turneele">
+          {TABS.map((tab) => (
+            <Link
+              key={tab.id}
+              href={`/turnee?stare=${tab.id}`}
+              role="tab"
+              aria-selected={phase === tab.id}
+              className="tnt-tab"
+              data-active={phase === tab.id}
+            >
+              {tab.id === "active" && buckets.active.some((t) => liveIds.has(t.id)) && (
+                <span className="tnt-live-dot" aria-hidden />
+              )}
+              {tab.label}
+              <span className="tnt-tab-count">{tab.count}</span>
+            </Link>
+          ))}
+        </div>
+
+        {phase === "incheiate" ? (
+          <Winners />
+        ) : shown.length === 0 ? (
           <TournamentEmptyState />
         ) : (
           <section id="inscrieri" className="ls-section">
             <div className="ls-head">
               <div>
-                <h2 className="ls-title">Înscrieri deschise</h2>
-                <p className="ls-sub">Locuri limitate.</p>
+                <h2 className="ls-title">{phase === "active" ? "În desfășurare" : "Înscrieri deschise"}</h2>
+                <p className="ls-sub">{phase === "active" ? "Meciuri live și brackete." : "Locuri limitate."}</p>
               </div>
             </div>
-            {GAMES[tournaments[0].gameSlug] && (
-              <TournamentFeatured tn={tournaments[0]} g={GAMES[tournaments[0].gameSlug]} />
+            {phase === "viitoare" && GAMES[shown[0].gameSlug] && (
+              <TournamentFeatured tn={shown[0]} g={GAMES[shown[0].gameSlug]} />
             )}
             <div className="tnt-grid">
-              {tournaments.slice(1).map((tn) => {
+              {(phase === "viitoare" ? shown.slice(1) : shown).map((tn) => {
                 const g = GAMES[tn.gameSlug];
                 if (!g) return null;
                 const unit = tn.mode === "solo" ? "jucători" : "echipe";
-                const dateStr = tn.startsAt
-                  ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
-                  : "—";
+                const isLive = liveIds.has(tn.id);
+                const tnLive: LiveMatchView[] = liveMatches.filter((m) => m.tournamentId === tn.id).slice(0, 2);
+                const occ = occupied.get(tn.id);
+                const win = checkinWindow({ startsAt: tn.startsAt, checkinOpensAt: null, checkinClosesAt: null });
+                const checkinSoon = win && now < win.opensAt && phase === "viitoare";
                 return (
                   <article
                     key={tn.id}
@@ -53,8 +124,9 @@ export default async function TurneePage() {
                     <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
                     <div className="tnt-top">
                       <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
-                      {tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
-                      {tn.status === "open" && <span className="tnt-pill open">Deschis</span>}
+                      {isLive && <span className="tnt-pill live"><span className="tnt-live-dot" aria-hidden /> LIVE</span>}
+                      {!isLive && tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
+                      {!isLive && tn.status === "open" && <span className="tnt-pill open">Deschis</span>}
                     </div>
                     <div className="tnt-body">
                       <Link href={`/turnee/${tn.slug}`} className="tnt-name td-name-link">{tn.name}</Link>
@@ -62,7 +134,7 @@ export default async function TurneePage() {
                       <div className="tnt-meta">
                         <div>
                           <span className="k">Start</span>
-                          <span className="v">{dateStr}</span>
+                          <span className="v">{fmtDate(tn.startsAt)}</span>
                         </div>
                         <div>
                           <span className="k">Fond de premii</span>
@@ -70,18 +142,47 @@ export default async function TurneePage() {
                         </div>
                       </div>
                       {tn.format && (
-                        <div className="caption" style={{ color: "var(--fg-4)" }}>
-                          Format: {tn.format}
+                        <div className="caption" style={{ color: "var(--fg-4)" }}>Format: {tn.format}</div>
+                      )}
+
+                      {tnLive.length > 0 && (
+                        <div className="tnt-live-matches">
+                          {tnLive.map((m) => (
+                            <div key={m.matchId} className="tnt-live-row">
+                              <span className="tnt-live-teams">{m.a} <b>{m.sa}:{m.sb}</b> {m.b}</span>
+                              {m.roundLabel && <span className="tnt-live-round">{m.roundLabel}</span>}
+                            </div>
+                          ))}
                         </div>
                       )}
-                      {tn.maxSlots && (
+
+                      {tn.maxSlots && occ != null && (
                         <div className="tnt-bar-meta">
-                          <span>Max {tn.maxSlots} {unit}</span>
+                          <span>{occ}/{tn.maxSlots} {unit}</span>
+                          <span className="tnt-bar" aria-hidden>
+                            <span className="tnt-bar-fill" style={{ width: `${Math.min(100, (occ / tn.maxSlots) * 100)}%` }} />
+                          </span>
                         </div>
                       )}
-                      <Link href={tournamentEnrollmentPath(tn.slug)} className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
-                        Înscrie-te
-                      </Link>
+                      {checkinSoon && (
+                        <div className="caption" style={{ color: "var(--fg-4)" }}>
+                          Check-in: {fmtDate(win.opensAt)} → {fmtDate(win.closesAt)}
+                        </div>
+                      )}
+
+                      {isLive ? (
+                        <Link href={`/live/${tn.id}`} className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
+                          Urmărește live →
+                        </Link>
+                      ) : phase === "active" ? (
+                        <Link href={`/turnee/${tn.slug}`} className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
+                          Vezi bracket →
+                        </Link>
+                      ) : (
+                        <Link href={tournamentEnrollmentPath(tn.slug)} className="tnt-cta" style={{ display: "grid", placeItems: "center" }}>
+                          Înscrie-te
+                        </Link>
+                      )}
                     </div>
                   </article>
                 );
@@ -90,7 +191,7 @@ export default async function TurneePage() {
           </section>
         )}
 
-        <Winners />
+        {phase !== "incheiate" && <Winners />}
       </div>
     </>
   );

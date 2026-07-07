@@ -20,6 +20,7 @@ import {
   generateBracketAction,
   generateEmptyBracketAction,
   randomizeBracketSlotsAction,
+  seedByEloAction,
 } from "./actions";
 import { BracketView } from "./BracketView";
 
@@ -82,6 +83,15 @@ export default async function BracketTab({
               </form>
               <form action={generateBracketAction.bind(null, tournamentId)}>
                 <button type="submit" className="adm-btn adm-btn-ghost">Generează automat</button>
+              </form>
+              <form action={seedByEloAction.bind(null, tournamentId)}>
+                <button
+                  type="submit"
+                  className="adm-btn adm-btn-ghost"
+                  title="Seed 1 = cel mai mare elo FACEIT mediu; regenerează bracketul după"
+                >
+                  Seed după elo
+                </button>
               </form>
             </>
           )}

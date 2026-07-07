@@ -12,6 +12,57 @@ import {
   recordLobbyResult,
 } from "../../../../lib/tournament/service";
 import { type ActionState } from "../../../../lib/admin/validation";
+import { seedByElo } from "../../../../lib/tournament/seeding";
+import { db } from "../../../../lib/db/index";
+import { players, teamMembers, tournamentEntries } from "../../../../lib/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
+
+/** Seed automat după elo-ul FACEIT mediu (echipă = media membrilor activi). */
+export async function seedByEloAction(tournamentId: number): Promise<void> {
+  await requireAdmin();
+  const entries = await db
+    .select({ id: tournamentEntries.id, playerId: tournamentEntries.playerId, teamId: tournamentEntries.teamId })
+    .from(tournamentEntries)
+    .where(eq(tournamentEntries.tournamentId, tournamentId));
+
+  const teamIds = entries.map((e) => e.teamId).filter((x): x is number => x != null);
+  const playerIds = entries.map((e) => e.playerId).filter((x): x is number => x != null);
+
+  const teamElos = new Map<number, number[]>();
+  if (teamIds.length > 0) {
+    const rows = await db
+      .select({ teamId: teamMembers.teamId, elo: players.faceitElo })
+      .from(teamMembers)
+      .innerJoin(players, eq(teamMembers.playerId, players.id))
+      .where(and(inArray(teamMembers.teamId, teamIds), eq(teamMembers.status, "active")));
+    for (const r of rows) {
+      if (r.elo == null) continue;
+      teamElos.set(r.teamId, [...(teamElos.get(r.teamId) ?? []), r.elo]);
+    }
+  }
+  const soloElos = new Map<number, number>();
+  if (playerIds.length > 0) {
+    const rows = await db
+      .select({ id: players.id, elo: players.faceitElo })
+      .from(players)
+      .where(inArray(players.id, playerIds));
+    for (const r of rows) if (r.elo != null) soloElos.set(r.id, r.elo);
+  }
+
+  const seeded = seedByElo(entries.map((e) => {
+    const elos = e.teamId != null ? (teamElos.get(e.teamId) ?? []) : [];
+    const avg = e.teamId != null
+      ? (elos.length ? Math.round(elos.reduce((s, x) => s + x, 0) / elos.length) : null)
+      : (e.playerId != null ? (soloElos.get(e.playerId) ?? null) : null);
+    return { entryId: e.id, avgElo: avg };
+  }));
+  for (const s of seeded) {
+    await db.update(tournamentEntries).set({ seed: s.seed }).where(eq(tournamentEntries.id, s.entryId));
+  }
+  const base = `/admin/tournaments/${tournamentId}/bracket`;
+  revalidatePath(base);
+  redirect(base);
+}
 
 export async function recordLobbyAction(
   matchId: number, tournamentId: number, _prev: ActionState, fd: FormData,

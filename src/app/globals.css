@@ -3527,6 +3527,88 @@ a.prt-tile:hover {
 .acc-msg-err { color: var(--blg-loss); font-size: 13px; margin-bottom: 12px; }
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
+/* Tabs turnee (Active/Viitoare/Încheiate). */
+.tnt-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+}
+.tnt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.tnt-tab:hover { color: var(--fg-1); border-color: var(--blg-purple-400); }
+.tnt-tab[data-active="true"] {
+  color: var(--fg-1);
+  border-color: var(--blg-purple-400);
+  background: rgba(139,92,246,0.1);
+  box-shadow: 0 0 12px rgba(139,92,246,0.22);
+}
+.tnt-tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  font-size: 10px;
+  color: var(--fg-4);
+}
+.tnt-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blg-loss);
+  box-shadow: 0 0 8px var(--blg-loss);
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse { 50% { opacity: 0.35; } }
+.tnt-pill.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blg-loss);
+  border-color: rgba(239,68,68,0.45);
+}
+.tnt-live-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--r-sm);
+  background: rgba(239,68,68,0.05);
+}
+.tnt-live-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.tnt-live-teams { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnt-live-teams b { color: var(--fg-1); font-family: var(--font-display); }
+.tnt-live-round {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+}
+
 /* Pagini jucători. */
 .pl-search {
   display: flex;
