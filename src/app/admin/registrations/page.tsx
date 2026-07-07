@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { getRegistrations } from "../../lib/db/queries/registrations";
+import { CloseCheckinButton } from "./CloseCheckinButton";
 
 export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<string, string> = { pending: "În așteptare", approved: "Aprobată", rejected: "Respinsă" };
-const STATUS_CLS: Record<string, string> = { pending: "is-closing", approved: "is-open", rejected: "is-past" };
+const STATE_LABEL: Record<string, string> = {
+  draft: "Draft", complete: "Roster complet", pending: "În review", approved: "Aprobată",
+  rejected: "Respinsă", waitlisted: "Listă așteptare", checked_in: "Check-in ✓", no_show: "No-show",
+};
+const STATE_CLS: Record<string, string> = {
+  draft: "is-past", complete: "is-closing", pending: "is-closing", approved: "is-open",
+  rejected: "is-past", waitlisted: "is-closing", checked_in: "is-open", no_show: "is-past",
+};
 
 export default async function RegistrationsAdmin({
   searchParams,
@@ -38,6 +46,14 @@ export default async function RegistrationsAdmin({
         ))}
       </div>
 
+      {sp.status === "approved" && rows.length > 0 && (
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "12px 0" }}>
+          {[...new Map(rows.map((r) => [r.tournamentId, r.tournamentName])).entries()].map(([tid, name]) => (
+            <CloseCheckinButton key={tid} tournamentId={tid} name={name} />
+          ))}
+        </div>
+      )}
+
       {rows.length === 0 ? (
         <div className="adm-table-wrap"><div className="adm-empty"><p>Nicio înscriere aici.</p></div></div>
       ) : (
@@ -51,7 +67,12 @@ export default async function RegistrationsAdmin({
                   <td className="muted">{r.tournamentName}</td>
                   <td className="muted">{r.mode === "team" ? "Echipă" : "Solo"}</td>
                   <td className="muted">{r.roster.length}</td>
-                  <td><span className={`adm-badge ${STATUS_CLS[r.status]}`}>{STATUS_LABEL[r.status]}</span></td>
+                  <td>
+                    <span className={`adm-badge ${STATE_CLS[r.state] ?? "is-past"}`}>
+                      {STATE_LABEL[r.state] ?? r.state}
+                      {r.state === "waitlisted" && r.waitlistPosition != null && ` #${r.waitlistPosition}`}
+                    </span>
+                  </td>
                   <td className="muted">{r.createdAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
                   <td className="col-actions"><Link href={`/admin/registrations/${r.id}`} className="adm-btn adm-btn-ghost adm-btn-sm">Deschide</Link></td>
                 </tr>

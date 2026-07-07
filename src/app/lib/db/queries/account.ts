@@ -14,10 +14,15 @@ export type MyRegistrationView = {
   tournamentSlug: string;
   mode: "solo" | "team";
   status: "pending" | "approved" | "rejected";
+  state: string;
+  waitlistPosition: number | null;
   teamName: string | null;
   captainName: string;
   createdAt: Date;
   reviewedAt: Date | null;
+  tournamentStartsAt: Date | null;
+  checkinOpensAt: Date | null;
+  checkinClosesAt: Date | null;
 };
 
 export type RecentTournament = Pick<Tournament, "id" | "name" | "slug" | "createdAt">;
@@ -98,10 +103,15 @@ export async function getMyRegistrations(userId: string): Promise<MyRegistration
       tournamentSlug: tournaments.slug,
       mode: registrations.mode,
       status: registrations.status,
+      state: registrations.state,
+      waitlistPosition: registrations.waitlistPosition,
       teamName: registrations.teamName,
       captainName: registrations.captainName,
       createdAt: registrations.createdAt,
       reviewedAt: registrations.reviewedAt,
+      tournamentStartsAt: tournaments.startsAt,
+      checkinOpensAt: tournaments.checkinOpensAt,
+      checkinClosesAt: tournaments.checkinClosesAt,
     })
     .from(registrations)
     .innerJoin(tournaments, eq(registrations.tournamentId, tournaments.id))

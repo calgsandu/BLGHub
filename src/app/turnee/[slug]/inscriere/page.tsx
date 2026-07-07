@@ -9,6 +9,7 @@ import {
   getEnrollmentForMember, getEnrollmentForUser, rosterMinFor,
 } from "../../../lib/db/queries/enrollment";
 import { checkEligibility } from "../../../lib/tournament/eligibility";
+import { isCheckinOpen } from "../../../lib/tournament/checkin";
 import { SITE_URL } from "../../../lib/site";
 import { EnrollmentDashboard, StartEnrollment } from "./EnrollmentClient";
 
@@ -56,6 +57,7 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
               rosterMin={rosterMinFor(tournament)}
               canManage={enrollment.registration.userId === user.id}
               canSubmit={enrollment.registration.state === "complete"}
+              checkinOpen={isCheckinOpen(tournament, new Date())}
               myToken={enrollment.registration.inviteToken}
               inviteUrl={
                 enrollment.registration.inviteToken

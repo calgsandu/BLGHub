@@ -1,7 +1,8 @@
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, max } from "drizzle-orm";
 import { db } from "../index";
 import {
-  players, registrations, registrationSlots, teamMembers, teams, tournaments,
+  players, registrations, registrationSlots, teamMembers, teams,
+  tournamentEntries, tournaments,
 } from "../schema";
 import type { Player, Registration, RegistrationSlot, Tournament } from "../schema";
 import { canTransition, isRosterComplete, type RegState } from "../../tournament/registrationState";
@@ -230,4 +231,109 @@ export async function countOccupiedSlots(tournamentId: number): Promise<number> 
       inArray(registrations.state, ["approved", "checked_in"]),
     ));
   return row?.n ?? 0;
+}
+
+export async function hasFreeSlot(tournamentId: number): Promise<boolean> {
+  const [t] = await db
+    .select({ maxSlots: tournaments.maxSlots })
+    .from(tournaments)
+    .where(eq(tournaments.id, tournamentId));
+  if (!t?.maxSlots) return true; // fără limită
+  return (await countOccupiedSlots(tournamentId)) < t.maxSlots;
+}
+
+/** Entry în turneu pentru o înscriere din fluxul nou (teamId/playerId setate). */
+export async function createEntryForRegistration(
+  reg: Pick<Registration, "id" | "mode" | "tournamentId" | "teamId" | "playerId">,
+): Promise<number | null> {
+  const participant = reg.mode === "team" ? { teamId: reg.teamId } : { playerId: reg.playerId };
+  if (!participant.teamId && !participant.playerId) return null;
+  try {
+    const [entry] = await db
+      .insert(tournamentEntries)
+      .values({ tournamentId: reg.tournamentId, ...participant })
+      .returning({ id: tournamentEntries.id });
+    return entry.id;
+  } catch {
+    return null; // duplicat — deja are entry
+  }
+}
+
+export async function markApproved(registrationId: number, entryId: number): Promise<void> {
+  await db
+    .update(registrations)
+    .set({
+      state: "approved", status: "approved", approvedEntryId: entryId,
+      waitlistPosition: null, reviewedAt: new Date(), rejectReason: null,
+    })
+    .where(eq(registrations.id, registrationId));
+}
+
+/** Pune înscrierea pe lista de așteptare, la coadă. */
+export async function markWaitlisted(registrationId: number, tournamentId: number): Promise<number> {
+  const [row] = await db
+    .select({ maxPos: max(registrations.waitlistPosition) })
+    .from(registrations)
+    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.state, "waitlisted")));
+  const position = (row?.maxPos ?? 0) + 1;
+  await db
+    .update(registrations)
+    .set({ state: "waitlisted", waitlistPosition: position, reviewedAt: new Date() })
+    .where(eq(registrations.id, registrationId));
+  return position;
+}
+
+/** Prima înscriere din waitlist devine approved (dacă mai e loc). */
+export async function promoteFromWaitlist(tournamentId: number): Promise<number | null> {
+  if (!(await hasFreeSlot(tournamentId))) return null;
+  const [next] = await db
+    .select()
+    .from(registrations)
+    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.state, "waitlisted")))
+    .orderBy(asc(registrations.waitlistPosition))
+    .limit(1);
+  if (!next) return null;
+  const entryId = await createEntryForRegistration(next as Registration);
+  if (!entryId) return null;
+  await markApproved(next.id, entryId);
+  return next.id;
+}
+
+export async function checkInRegistration(registrationId: number): Promise<string | null> {
+  const [reg] = await db.select().from(registrations).where(eq(registrations.id, registrationId));
+  if (!reg) return "Înscriere inexistentă.";
+  if (reg.state === "checked_in") return null; // idempotent
+  if (!canTransition(reg.state as RegState, "checked_in")) return "Înscrierea nu e aprobată.";
+  await db
+    .update(registrations)
+    .set({ state: "checked_in", checkedInAt: new Date() })
+    .where(eq(registrations.id, registrationId));
+  return null;
+}
+
+/**
+ * Închide check-in-ul: approved fără check-in → no_show (entry șters),
+ * apoi promovează waitlist-ul pentru fiecare loc eliberat.
+ */
+export async function closeCheckin(tournamentId: number): Promise<{ noShows: number; promoted: number }> {
+  const noShows = await db
+    .select()
+    .from(registrations)
+    .where(and(
+      eq(registrations.tournamentId, tournamentId),
+      eq(registrations.state, "approved"),
+      isNull(registrations.checkedInAt),
+    ));
+  for (const reg of noShows) {
+    if (reg.approvedEntryId) {
+      await db.delete(tournamentEntries).where(eq(tournamentEntries.id, reg.approvedEntryId));
+    }
+    await db
+      .update(registrations)
+      .set({ state: "no_show", approvedEntryId: null })
+      .where(eq(registrations.id, reg.id));
+  }
+  let promoted = 0;
+  while (await promoteFromWaitlist(tournamentId)) promoted++;
+  return { noShows: noShows.length, promoted };
 }

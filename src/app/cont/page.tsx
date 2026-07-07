@@ -5,6 +5,7 @@ import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
 import { syncDiscordUsername } from "./actions";
 import { ConnectionsCard } from "./ConnectionsCard";
 import { FaceitStatsCard } from "./FaceitStatsCard";
+import { isCheckinOpen } from "../lib/tournament/checkin";
 import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
   getMyPrizeTournaments, getMyTeams, getTeamMemberships, getPendingInvitations,
@@ -136,6 +137,17 @@ export default async function ContPage({
         initialTab={tab}
         prezentare={
           <>
+            {myRegs
+              .filter((r) => r.state === "approved" && isCheckinOpen(
+                { startsAt: r.tournamentStartsAt, checkinOpensAt: r.checkinOpensAt, checkinClosesAt: r.checkinClosesAt },
+                new Date(),
+              ))
+              .map((r) => (
+                <div key={`checkin-${r.id}`} className="acc-alert" role="status">
+                  <p>Check-in deschis pentru <strong>{r.tournamentName}</strong> — confirmă prezența.</p>
+                  <Link href={`/turnee/${r.tournamentSlug}/inscriere`} className="acc-btn acc-btn-sm">Check-in →</Link>
+                </div>
+              ))}
             {invitations.length > 0 && (
               <div className="acc-alert" role="status">
                 <p><strong>{inviteNames}</strong> te-{invitations.length === 1 ? "a" : "au"} invitat în echipă.</p>

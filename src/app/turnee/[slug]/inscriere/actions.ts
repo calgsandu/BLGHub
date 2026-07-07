@@ -7,10 +7,11 @@ import { requireUser } from "../../../lib/auth/session";
 import { createOrLinkPlayer } from "../../../lib/auth/player";
 import { getPlayerByUserId, getMyTeams } from "../../../lib/db/queries/account";
 import {
-  confirmSlot, createEnrollment, getEnrollmentByToken, getEnrollmentForUser,
-  leaveSlot, submitEnrollment, withdrawEnrollment,
+  checkInRegistration, confirmSlot, createEnrollment, getEnrollmentByToken,
+  getEnrollmentForUser, leaveSlot, submitEnrollment, withdrawEnrollment,
 } from "../../../lib/db/queries/enrollment";
 import { checkEligibility } from "../../../lib/tournament/eligibility";
+import { isCheckinOpen } from "../../../lib/tournament/checkin";
 
 export type EnrollActionState = { error?: string; ok?: boolean };
 
@@ -103,6 +104,23 @@ export async function leaveMySlot(
   if (!view) return { error: "Înscriere inexistentă." };
   await leaveSlot(view, player.id);
   revalidatePath(enrollPath(view.tournament.slug));
+  return { ok: true };
+}
+
+export async function checkInMyEnrollment(
+  _prev: EnrollActionState,
+  input: { tournamentId: number },
+): Promise<EnrollActionState> {
+  const { user } = await currentPlayer();
+  const view = await getEnrollmentForUser(input.tournamentId, user.id);
+  if (!view) return { error: "Înscriere inexistentă." };
+  if (!isCheckinOpen(view.tournament, new Date())) {
+    return { error: "Fereastra de check-in nu e deschisă." };
+  }
+  const err = await checkInRegistration(view.registration.id);
+  if (err) return { error: err };
+  revalidatePath(enrollPath(view.tournament.slug));
+  revalidatePath("/cont");
   return { ok: true };
 }
 

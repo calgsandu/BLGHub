@@ -3,8 +3,8 @@ import { useActionState, startTransition, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, LogOut, Send, UserRound } from "lucide-react";
 import {
-  leaveMySlot, startEnrollment, submitMyEnrollment, withdrawMyEnrollment,
-  type EnrollActionState,
+  checkInMyEnrollment, leaveMySlot, startEnrollment, submitMyEnrollment,
+  withdrawMyEnrollment, type EnrollActionState,
 } from "./actions";
 
 type SlotView = {
@@ -134,7 +134,7 @@ export function StartEnrollment({
 }
 
 export function EnrollmentDashboard({
-  tournamentId, state, slots, inviteUrl, canManage, canSubmit, myToken, rosterMin,
+  tournamentId, state, slots, inviteUrl, canManage, canSubmit, myToken, rosterMin, checkinOpen,
 }: {
   tournamentId: number;
   state: string;
@@ -144,7 +144,11 @@ export function EnrollmentDashboard({
   canSubmit: boolean;
   myToken: string | null;
   rosterMin: number;
+  checkinOpen: boolean;
 }) {
+  const [checkinState, checkinDispatch, checkingIn] = useActionState<EnrollActionState, { tournamentId: number }>(
+    checkInMyEnrollment, {},
+  );
   const [submitState, submitDispatch, submitting] = useActionState<EnrollActionState, { tournamentId: number }>(
     submitMyEnrollment, {},
   );
@@ -205,7 +209,24 @@ export function EnrollmentDashboard({
         </div>
       )}
 
+      {checkinState.error && <div className="reg-error">{checkinState.error}</div>}
+      {state === "approved" && checkinOpen && canManage && (
+        <div className="enr-alert enr-alert-warn" role="status">
+          Check-in-ul e deschis — confirmă prezența echipei, altfel locul se eliberează.
+        </div>
+      )}
+
       <div className="enr-actions">
+        {state === "approved" && checkinOpen && canManage && (
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={checkingIn}
+            onClick={() => startTransition(() => checkinDispatch({ tournamentId }))}
+          >
+            <Check size={15} aria-hidden /> {checkingIn ? "Se confirmă…" : "Check-in"}
+          </button>
+        )}
         {canManage && canSubmit && (
           <button
             type="button"
