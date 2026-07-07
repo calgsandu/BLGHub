@@ -3527,6 +3527,55 @@ a.prt-tile:hover {
 .acc-msg-err { color: var(--blg-loss); font-size: 13px; margin-bottom: 12px; }
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
+/* Pagini jucători. */
+.pl-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  margin-bottom: 24px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+  color: var(--fg-4);
+}
+.pl-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--fg-1);
+  font-size: 14px;
+}
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.pl-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.pl-card:hover {
+  border-color: var(--blg-purple-400);
+  box-shadow: 0 0 14px rgba(139,92,246,0.22);
+}
+.pl-card-avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; overflow: hidden; }
+.pl-card-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.pl-card-main b { color: var(--fg-1); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-card-sub { font-family: var(--font-mono); font-size: 11px; color: var(--fg-4); }
+.pl-card-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pl-elo { font-family: var(--font-display); font-size: 15px; color: var(--blg-purple-300); }
+
 /* Dashboard înscriere (roster self-service). */
 .enr-dash { display: flex; flex-direction: column; gap: 18px; max-width: 720px; }
 .enr-timeline {

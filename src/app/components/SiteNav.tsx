@@ -10,6 +10,7 @@ import type { AvatarConfig } from "../lib/avatar";
 const NAV = [
   { href: "/turnee", label: "Turnee" },
   { href: "/clasament", label: "Clasament" },
+  { href: "/jucatori", label: "Jucători" },
   { href: "/bracket", label: "Bracket" },
   { href: "/live", label: "Live" },
   { href: "/echipa", label: "Echipă" },
