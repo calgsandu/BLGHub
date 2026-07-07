@@ -3527,6 +3527,196 @@ a.prt-tile:hover {
 .acc-msg-err { color: var(--blg-loss); font-size: 13px; margin-bottom: 12px; }
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
+/* Badge echipă (logo sau tile generat). */
+.team-badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  border: 1px solid var(--border-2);
+}
+.team-badge-gen {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  color: hsl(var(--tb-hue) 80% 78%);
+  background:
+    linear-gradient(140deg, hsl(var(--tb-hue) 55% 22% / 0.9), hsl(var(--tb-hue) 60% 12% / 0.9));
+  border-color: hsl(var(--tb-hue) 60% 45% / 0.5);
+  text-shadow: 0 0 8px hsl(var(--tb-hue) 80% 60% / 0.6);
+}
+
+/* Grid echipe. */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.team-card:hover {
+  border-color: var(--blg-purple-400);
+  box-shadow: 0 0 16px rgba(139,92,246,0.22);
+}
+.team-card-head { display: flex; align-items: center; gap: 12px; }
+.team-card-id { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.team-card-id b { color: var(--fg-1); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-card-meta { display: flex; align-items: center; gap: 8px; }
+.team-tag { font-family: var(--font-mono); font-size: 11px; color: var(--blg-purple-300); }
+.team-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blg-mvp-gold);
+}
+.team-card-avatars { display: flex; align-items: center; }
+.team-card-avatar {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  background: var(--bg-1);
+}
+.team-card-avatars .team-card-avatar { margin-left: -8px; }
+.team-card-avatars .team-card-avatar:first-child { margin-left: 0; }
+.team-card-more {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-4);
+}
+.team-card-stats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-2);
+}
+.team-card-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--fg-3);
+}
+.team-card-new {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  border-style: dashed;
+  color: var(--fg-4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  min-height: 140px;
+}
+.team-card-new:hover { color: var(--blg-purple-300); }
+
+/* Header echipă în dashboard înscriere. */
+.enr-team-head { display: flex; align-items: center; gap: 12px; }
+.enr-team-name { display: flex; align-items: baseline; gap: 8px; }
+.enr-team-name b { font-size: 18px; color: var(--fg-1); }
+.enr-slot-check {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--blg-win-green);
+  border: 1px solid rgba(34,197,94,0.4);
+}
+
+/* Formă recentă V/Î. */
+.wl-strip { display: inline-flex; gap: 4px; }
+.wl-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--blg-loss);
+  border: 1px solid rgba(239,68,68,0.4);
+  background: rgba(239,68,68,0.08);
+}
+.wl-dot[data-win="true"] {
+  color: var(--blg-win-green);
+  border-color: rgba(34,197,94,0.4);
+  background: rgba(34,197,94,0.08);
+}
+
+/* Bare puncte pe turneu. */
+.pts-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.pts-bar-row { display: grid; grid-template-columns: minmax(80px, 130px) 1fr 42px; align-items: center; gap: 10px; }
+.pts-bar-label {
+  font-size: 12px;
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pts-bar-track { height: 8px; border-radius: 999px; background: var(--bg-1); border: 1px solid var(--border-2); overflow: hidden; }
+.pts-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blg-purple-500, #7c3aed), var(--blg-purple-300, #c4b5fd));
+  box-shadow: 0 0 8px rgba(139,92,246,0.5);
+}
+.pts-bar-value { font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); text-align: right; }
+
+/* Inel win rate. */
+.rate-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+.rate-ring-num { fill: var(--fg-1); font-family: var(--font-display); font-size: 18px; }
+.rate-ring-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+  text-align: center;
+}
+.perf-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+/* Tabel rezultate. */
+.res-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.res-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+  border-bottom: 1px solid var(--border-2);
+}
+.res-table td { padding: 10px; border-bottom: 1px solid var(--border-2); color: var(--fg-2); }
+.res-table tr:last-child td { border-bottom: 0; }
+.res-table td[data-place="1"] { color: var(--blg-mvp-gold); }
+.res-muted { color: var(--fg-4); }
+.res-points { font-family: var(--font-display); color: var(--blg-purple-300); }
+
 /* Tabs turnee (Active/Viitoare/Încheiate). */
 .tnt-tabs {
   display: flex;

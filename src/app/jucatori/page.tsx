@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { getPublicPlayers } from "../lib/db/queries/players";
+import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
 import { BlgAvatar } from "../components/BlgAvatar";
 import { toClientAvatarConfig } from "../lib/avatar";
 
@@ -14,6 +14,7 @@ export default async function JucatoriPage({
 }) {
   const { q } = await searchParams;
   const players = await getPublicPlayers(q);
+  const points = await getPointsByPlayer(players.map((p) => p.id));
 
   return (
     <>
@@ -47,7 +48,11 @@ export default async function JucatoriPage({
                   </span>
                   <span className="pl-card-main">
                     <b>{p.gamertag ?? p.name}</b>
-                    {p.faceitNickname && <span className="pl-card-sub">FACEIT {p.faceitNickname}</span>}
+                    <span className="pl-card-sub">
+                      {(points.get(p.id) ?? 0) > 0 && <>{points.get(p.id)} puncte BLG</>}
+                      {(points.get(p.id) ?? 0) > 0 && p.faceitNickname && " · "}
+                      {p.faceitNickname && <>FACEIT {p.faceitNickname}</>}
+                    </span>
                   </span>
                   <span className="pl-card-badges">
                     {p.faceitElo != null && <span className="pl-elo">{p.faceitElo}</span>}

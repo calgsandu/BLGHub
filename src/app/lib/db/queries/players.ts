@@ -1,7 +1,8 @@
-import { and, desc, eq, ilike, isNotNull, or } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, or } from "drizzle-orm";
 import { db, safe } from "../index";
 import {
-  games, playerRankingPoints, players, teamMembers, teams, tournamentEntries, tournaments,
+  games, matches, matchParticipants, playerRankingPoints, players, teamMembers,
+  teams, tournamentEntries, tournaments,
 } from "../schema";
 import type { Player } from "../schema";
 
@@ -94,4 +95,73 @@ export async function getPlayerPoints(playerId: number): Promise<number> {
     .from(playerRankingPoints)
     .where(eq(playerRankingPoints.playerId, playerId));
   return rows.reduce((s, r) => s + r.points, 0);
+}
+
+export type PlayerResultRow = {
+  tournamentId: number;
+  tournamentName: string;
+  tournamentSlug: string;
+  gameShort: string;
+  placement: number;
+  points: number;
+};
+
+/** Rezultate pe turneu din clasamentul BLG (plasament + puncte). */
+export async function getPlayerResults(playerId: number): Promise<PlayerResultRow[]> {
+  return db
+    .select({
+      tournamentId: playerRankingPoints.tournamentId,
+      tournamentName: tournaments.name,
+      tournamentSlug: tournaments.slug,
+      gameShort: games.short,
+      placement: playerRankingPoints.placement,
+      points: playerRankingPoints.points,
+    })
+    .from(playerRankingPoints)
+    .innerJoin(tournaments, eq(playerRankingPoints.tournamentId, tournaments.id))
+    .innerJoin(games, eq(playerRankingPoints.gameId, games.id))
+    .where(eq(playerRankingPoints.playerId, playerId))
+    .orderBy(desc(playerRankingPoints.createdAt));
+}
+
+export type PlayerMatchStats = { played: number; won: number; form: boolean[] };
+
+/** Meciuri încheiate ale jucătorului (solo + prin echipe), formă = ultimele 10. */
+export async function getPlayerMatchStats(playerId: number): Promise<PlayerMatchStats> {
+  const teamRows = await db
+    .select({ teamId: teamMembers.teamId })
+    .from(teamMembers)
+    .where(and(eq(teamMembers.playerId, playerId), eq(teamMembers.status, "active")));
+  const teamIds = teamRows.map((r) => r.teamId);
+
+  const entryFilter = teamIds.length > 0
+    ? or(eq(tournamentEntries.playerId, playerId), inArray(tournamentEntries.teamId, teamIds))
+    : eq(tournamentEntries.playerId, playerId);
+
+  const rows = await db
+    .select({ matchId: matches.id, isWinner: matchParticipants.isWinner, createdAt: matches.createdAt })
+    .from(matchParticipants)
+    .innerJoin(tournamentEntries, eq(matchParticipants.entryId, tournamentEntries.id))
+    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
+    .where(and(entryFilter, eq(matches.status, "done")))
+    .orderBy(desc(matches.createdAt));
+
+  const won = rows.filter((r) => r.isWinner).length;
+  return {
+    played: rows.length,
+    won,
+    form: rows.slice(0, 10).map((r) => r.isWinner).reverse(),
+  };
+}
+
+/** Puncte BLG însumate pentru mai mulți jucători dintr-un foc (grid /jucatori). */
+export async function getPointsByPlayer(playerIds: number[]): Promise<Map<number, number>> {
+  if (playerIds.length === 0) return new Map();
+  const rows = await db
+    .select({ playerId: playerRankingPoints.playerId, points: playerRankingPoints.points })
+    .from(playerRankingPoints)
+    .where(inArray(playerRankingPoints.playerId, playerIds));
+  const out = new Map<number, number>();
+  for (const r of rows) out.set(r.playerId, (out.get(r.playerId) ?? 0) + r.points);
+  return out;
 }

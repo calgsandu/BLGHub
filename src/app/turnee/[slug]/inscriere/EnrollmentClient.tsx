@@ -1,7 +1,9 @@
 "use client";
 import { useActionState, startTransition, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, LogOut, Send, UserRound } from "lucide-react";
+import { Check, Copy, Crown, LogOut, RotateCcw, Send, UserRound } from "lucide-react";
+import { BlgAvatar } from "../../../components/BlgAvatar";
+import { TeamBadge } from "../../../components/TeamBadge";
 import {
   checkInMyEnrollment, leaveMySlot, startEnrollment, submitMyEnrollment,
   withdrawMyEnrollment, type EnrollActionState,
@@ -12,11 +14,15 @@ type SlotView = {
   role: "captain" | "player" | "sub";
   nickname: string | null;
   faceitNickname: string | null;
+  faceitElo: number | null;
   faceitLevel: number | null;
   discord: string | null;
   confirmed: boolean;
   isMe: boolean;
+  avatarConfig: unknown;
 };
+
+const ROLE_ICON = { captain: Crown, player: UserRound, sub: RotateCcw } as const;
 
 const ROLE_LABEL = { captain: "căpitan", player: "jucător", sub: "rezervă" } as const;
 const TIMELINE: Array<{ id: string; label: string }> = [
@@ -135,6 +141,7 @@ export function StartEnrollment({
 
 export function EnrollmentDashboard({
   tournamentId, state, slots, inviteUrl, canManage, canSubmit, myToken, rosterMin, checkinOpen,
+  teamName, teamTag, teamLogoUrl,
 }: {
   tournamentId: number;
   state: string;
@@ -145,6 +152,9 @@ export function EnrollmentDashboard({
   myToken: string | null;
   rosterMin: number;
   checkinOpen: boolean;
+  teamName: string | null;
+  teamTag: string | null;
+  teamLogoUrl: string | null;
 }) {
   const [checkinState, checkinDispatch, checkingIn] = useActionState<EnrollActionState, { tournamentId: number }>(
     checkInMyEnrollment, {},
@@ -163,30 +173,50 @@ export function EnrollmentDashboard({
 
   return (
     <div className="enr-dash">
+      {teamName && (
+        <div className="enr-team-head">
+          <TeamBadge name={teamName} tag={teamTag} logoUrl={teamLogoUrl} size={44} />
+          <span className="enr-team-name">
+            <b>{teamName}</b>
+            {teamTag && <span className="team-tag">[{teamTag}]</span>}
+          </span>
+        </div>
+      )}
       <EnrollTimeline state={state} />
       {(submitState.error || withdrawState.error) && (
         <div className="reg-error">{submitState.error ?? withdrawState.error}</div>
       )}
 
       <div className="enr-slots" role="list" aria-label="Roster">
-        {slots.map((s) => (
-          <div key={s.id} className="enr-slot" role="listitem" data-confirmed={s.confirmed}>
-            <span className="enr-slot-icon" aria-hidden>
-              {s.confirmed ? <Check size={15} /> : <UserRound size={15} />}
-            </span>
-            <span className="enr-slot-main">
-              <b>{s.nickname ?? "Loc liber"}</b>
-              <span className="enr-slot-role">{ROLE_LABEL[s.role]}{s.isMe ? " · tu" : ""}</span>
-            </span>
-            <span className="enr-slot-badges">
-              {s.faceitNickname && (
-                <span className="enr-badge" data-on={s.faceitLevel != null}>FACEIT ✓</span>
+        {slots.map((s) => {
+          const RoleIcon = ROLE_ICON[s.role];
+          return (
+            <div key={s.id} className="enr-slot" role="listitem" data-confirmed={s.confirmed}>
+              {s.avatarConfig || s.confirmed ? (
+                <span className="team-card-avatar" style={{ width: 34, height: 34 }}>
+                  <BlgAvatar config={s.avatarConfig} label="" />
+                </span>
+              ) : (
+                <span className="enr-slot-icon" aria-hidden><UserRound size={15} /></span>
               )}
-              {s.discord && <span className="enr-badge" data-on>Discord ✓</span>}
-              {!s.confirmed && <span className="enr-badge">așteaptă confirmarea</span>}
-            </span>
-          </div>
-        ))}
+              <span className="enr-slot-main">
+                <b>{s.nickname ?? "Loc liber"}</b>
+                <span className="enr-slot-role">
+                  <RoleIcon size={11} aria-hidden style={{ verticalAlign: "-1px" }} /> {ROLE_LABEL[s.role]}
+                  {s.isMe ? " · tu" : ""}
+                </span>
+              </span>
+              <span className="enr-slot-badges">
+                {s.faceitElo != null && <span className="pl-elo">{s.faceitElo}</span>}
+                {s.faceitLevel != null && <span className={`lvl-badge lvl-${s.faceitLevel}`}>LVL {s.faceitLevel}</span>}
+                {s.faceitNickname && <span className="enr-badge" data-on>FACEIT ✓</span>}
+                {s.discord && <span className="enr-badge" data-on>Discord ✓</span>}
+                {s.confirmed && <span className="enr-slot-check" aria-label="Confirmat"><Check size={13} /></span>}
+                {!s.confirmed && <span className="enr-badge">așteaptă confirmarea</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <p className="caption" style={{ color: "var(--fg-4)" }}>
         {confirmedCount}/{rosterMin} titulari confirmați{state === "draft" ? " — rosterul nu e complet" : ""}.

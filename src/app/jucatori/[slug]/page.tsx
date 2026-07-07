@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Trophy } from "lucide-react";
+import { Medal, Swords, Trophy } from "lucide-react";
 import {
-  getPlayerBySlug, getPlayerPoints, getPlayerTeams, getPlayerTournaments,
+  getPlayerBySlug, getPlayerMatchStats, getPlayerPoints, getPlayerResults,
+  getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
 import { BlgAvatar } from "../../components/BlgAvatar";
+import { PointsBars, RateRing, WinLossStrip } from "../../components/StatViz";
 import { toClientAvatarConfig } from "../../lib/avatar";
 import { FaceitStatsCard } from "../../cont/FaceitStatsCard";
 
@@ -16,17 +18,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: `${player?.gamertag ?? player?.name ?? "Jucător"} - BLG Hub` };
 }
 
+function placementLabel(p: number): string {
+  return p === 1 ? "🥇 1" : p === 2 ? "🥈 2" : p === 3 ? "🥉 3" : `#${p}`;
+}
+
 export default async function JucatorPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);
   if (!player) notFound();
 
-  const [playerTeams, playerTournaments, points] = await Promise.all([
+  const [playerTeams, playerTournaments, points, results, matchStats] = await Promise.all([
     getPlayerTeams(player.id),
     getPlayerTournaments(player.id),
     getPlayerPoints(player.id),
+    getPlayerResults(player.id),
+    getPlayerMatchStats(player.id),
   ]);
   const wins = playerTournaments.filter((t) => t.won).length;
+  const winRate = matchStats.played > 0 ? (matchStats.won / matchStats.played) * 100 : null;
 
   return (
     <>
@@ -50,6 +59,11 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                   <span key={t.id} className="enr-badge">{t.tag ?? t.name}</span>
                 ))}
               </div>
+              {matchStats.form.length > 0 && (
+                <div style={{ marginTop: 10 }}>
+                  <WinLossStrip form={matchStats.form} />
+                </div>
+              )}
             </div>
             <div className="acc-id-stats" aria-label="Statistici BLG">
               <div className="acc-id-stat"><b>{points}</b><span>Puncte BLG</span></div>
@@ -60,6 +74,34 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
 
           <div className="acc-panel-grid" style={{ marginTop: 24 }}>
             <div className="acc-col">
+              <section className="acc-card">
+                <div className="acc-card-head">
+                  <h2 className="acc-card-title">Rezultate</h2>
+                  {results.length > 0
+                    ? <span className="acc-card-count">{results.length}</span>
+                    : <Medal size={18} aria-hidden />}
+                </div>
+                {results.length === 0 ? (
+                  <p className="acc-empty">Niciun rezultat punctat încă.</p>
+                ) : (
+                  <table className="res-table">
+                    <thead>
+                      <tr><th>Turneu</th><th>Joc</th><th>Loc</th><th>Puncte</th></tr>
+                    </thead>
+                    <tbody>
+                      {results.map((r) => (
+                        <tr key={`${r.tournamentId}`}>
+                          <td><Link href={`/turnee/${r.tournamentSlug}`} className="acc-link">{r.tournamentName}</Link></td>
+                          <td className="res-muted">{r.gameShort}</td>
+                          <td data-place={r.placement <= 3 ? r.placement : undefined}>{placementLabel(r.placement)}</td>
+                          <td className="res-points">{r.points}p</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+
               <section className="acc-card">
                 <div className="acc-card-head">
                   <h2 className="acc-card-title">Turnee jucate</h2>
@@ -82,7 +124,28 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                 )}
               </section>
             </div>
+
             <div className="acc-col">
+              {(matchStats.played > 0 || results.length > 0) && (
+                <section className="acc-card">
+                  <div className="acc-card-head">
+                    <h2 className="acc-card-title">Performanță BLG</h2>
+                    <Swords size={18} aria-hidden />
+                  </div>
+                  <div className="perf-row">
+                    {winRate != null && <RateRing pct={winRate} label="Win rate meciuri" />}
+                    <div className="acc-stats-grid" style={{ flex: 1 }}>
+                      <div className="acc-stat-box"><b>{matchStats.played}</b><span>Meciuri</span></div>
+                      <div className="acc-stat-box"><b>{matchStats.won}</b><span>Câștigate</span></div>
+                    </div>
+                  </div>
+                  {results.length > 0 && (
+                    <PointsBars
+                      bars={results.slice(0, 6).map((r) => ({ label: r.tournamentName, value: r.points }))}
+                    />
+                  )}
+                </section>
+              )}
               <FaceitStatsCard
                 faceitId={player.faceitId}
                 elo={player.faceitElo}

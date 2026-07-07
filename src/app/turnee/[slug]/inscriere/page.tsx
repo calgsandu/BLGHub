@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
-import { tournaments } from "../../../lib/db/schema";
+import { players, tournaments } from "../../../lib/db/schema";
+import type { AvatarConfig } from "../../../lib/avatar";
 import { getCurrentUser } from "../../../lib/auth/session";
 import { createOrLinkPlayer } from "../../../lib/auth/player";
 import { getPlayerByUserId, getMyTeams } from "../../../lib/db/queries/account";
@@ -43,6 +44,20 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
 
   const myTeams = tournament.mode === "team" ? await getMyTeams(player.id) : [];
 
+  // Avatarele sloturilor, un singur query.
+  const slotPlayerIds = enrollment
+    ? enrollment.slots.map((s) => s.playerId).filter((x): x is number => x != null)
+    : [];
+  const avatars = new Map<number, AvatarConfig | null>(
+    slotPlayerIds.length > 0
+      ? (await db
+          .select({ id: players.id, avatarConfig: players.avatarConfig })
+          .from(players)
+          .where(inArray(players.id, slotPlayerIds))
+        ).map((r) => [r.id, r.avatarConfig])
+      : [],
+  );
+
   return (
     <>
       <section className="page-hero" style={{ paddingBottom: 20 }}>
@@ -64,15 +79,20 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
                   ? `${SITE_URL}/turnee/${slug}/inscriere/join/${enrollment.registration.inviteToken}`
                   : null
               }
+              teamName={enrollment.registration.teamName}
+              teamTag={enrollment.registration.teamTag}
+              teamLogoUrl={enrollment.registration.teamLogoUrl}
               slots={enrollment.slots.map((s) => ({
                 id: s.id,
                 role: s.role as "captain" | "player" | "sub",
                 nickname: s.nickname,
                 faceitNickname: s.faceitNickname,
+                faceitElo: s.faceitElo,
                 faceitLevel: s.faceitLevel,
                 discord: s.discord,
                 confirmed: !!s.confirmedAt,
                 isMe: s.userId === user.id,
+                avatarConfig: s.playerId != null ? (avatars.get(s.playerId) ?? null) : null,
               }))}
             />
           ) : (
