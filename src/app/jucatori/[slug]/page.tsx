@@ -6,6 +6,7 @@ import {
   getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
 import { BlgAvatar } from "../../components/BlgAvatar";
+import { CountUp } from "../../components/CountUp";
 import { PointsBars, RateRing, WinLossStrip } from "../../components/StatViz";
 import { toClientAvatarConfig } from "../../lib/avatar";
 import { FaceitStatsCard } from "../../cont/FaceitStatsCard";
@@ -66,9 +67,9 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
               )}
             </div>
             <div className="acc-id-stats" aria-label="Statistici BLG">
-              <div className="acc-id-stat"><b>{points}</b><span>Puncte BLG</span></div>
-              <div className="acc-id-stat"><b>{playerTournaments.length}</b><span>Turnee</span></div>
-              <div className="acc-id-stat"><b>{wins}</b><span>Victorii</span></div>
+              <div className="acc-id-stat"><b><CountUp value={points} /></b><span>Puncte BLG</span></div>
+              <div className="acc-id-stat"><b><CountUp value={playerTournaments.length} /></b><span>Turnee</span></div>
+              <div className="acc-id-stat"><b><CountUp value={wins} /></b><span>Victorii</span></div>
             </div>
           </section>
 
@@ -135,8 +136,8 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                   <div className="perf-row">
                     {winRate != null && <RateRing pct={winRate} label="Win rate meciuri" />}
                     <div className="acc-stats-grid" style={{ flex: 1 }}>
-                      <div className="acc-stat-box"><b>{matchStats.played}</b><span>Meciuri</span></div>
-                      <div className="acc-stat-box"><b>{matchStats.won}</b><span>Câștigate</span></div>
+                      <div className="acc-stat-box"><b><CountUp value={matchStats.played} /></b><span>Meciuri</span></div>
+                      <div className="acc-stat-box"><b><CountUp value={matchStats.won} /></b><span>Câștigate</span></div>
                     </div>
                   </div>
                   {results.length > 0 && (

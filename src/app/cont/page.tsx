@@ -5,6 +5,7 @@ import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
 import { syncDiscordUsername } from "./actions";
 import { ConnectionsCard } from "./ConnectionsCard";
 import { FaceitStatsCard } from "./FaceitStatsCard";
+import { CountUp } from "../components/CountUp";
 import { isCheckinOpen } from "../lib/tournament/checkin";
 import {
   getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
@@ -117,9 +118,9 @@ export default async function ContPage({
           </div>
         </div>
         <div className="acc-id-stats" aria-label="Statistici jucător">
-          <div className="acc-id-stat"><b>{totalPoints}</b><span>Puncte BLG</span></div>
-          <div className="acc-id-stat"><b>{approvedCount}</b><span>Turnee</span></div>
-          <div className="acc-id-stat"><b>{prizes.length}</b><span>Victorii</span></div>
+          <div className="acc-id-stat"><b><CountUp value={totalPoints} /></b><span>Puncte BLG</span></div>
+          <div className="acc-id-stat"><b><CountUp value={approvedCount} /></b><span>Turnee</span></div>
+          <div className="acc-id-stat"><b><CountUp value={prizes.length} /></b><span>Victorii</span></div>
         </div>
         <div className="acc-id-actions">
           {isAdminEmail(user.email) && (

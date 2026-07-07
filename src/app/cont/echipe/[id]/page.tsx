@@ -8,6 +8,7 @@ import { getPlayerByUserId } from "../../../lib/db/queries/account";
 import { getTeamMembersDetailed, getTeamTournaments } from "../../../lib/db/queries/teams";
 import { TeamBadge } from "../../../components/TeamBadge";
 import { BlgAvatar } from "../../../components/BlgAvatar";
+import { CountUp } from "../../../components/CountUp";
 import { InviteForm } from "./InviteForm";
 import { removeMember } from "../actions";
 
@@ -55,9 +56,9 @@ export default async function EchipaPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
           <div className="acc-id-stats" aria-label="Statistici echipă">
-            <div className="acc-id-stat"><b>{teamTournaments.length}</b><span>Turnee</span></div>
-            <div className="acc-id-stat"><b>{wins}</b><span>Victorii</span></div>
-            <div className="acc-id-stat"><b>{avgElo ?? "—"}</b><span>Elo mediu</span></div>
+            <div className="acc-id-stat"><b><CountUp value={teamTournaments.length} /></b><span>Turnee</span></div>
+            <div className="acc-id-stat"><b><CountUp value={wins} /></b><span>Victorii</span></div>
+            <div className="acc-id-stat"><b>{avgElo != null ? <CountUp value={avgElo} /> : "—"}</b><span>Elo mediu</span></div>
           </div>
         </section>
 

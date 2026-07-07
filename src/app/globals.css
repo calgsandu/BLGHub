@@ -3527,6 +3527,125 @@ a.prt-tile:hover {
 .acc-msg-err { color: var(--blg-loss); font-size: 13px; margin-bottom: 12px; }
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
+/* ============================================================
+   Amplificare arcade — HUD + motion pe suprafețele noi.
+   ============================================================ */
+
+/* HUD corners pe cardurile noi, același limbaj ca tnt/live/winner. */
+.team-card, .pl-card, .acc-id-band { position: relative; }
+.team-card::after,
+.pl-card::after,
+.acc-id-band::after {
+  --hud-c: var(--blg-purple-400);
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    linear-gradient(var(--hud-c) 0 0) left 0 top 0 / 16px 2px,
+    linear-gradient(var(--hud-c) 0 0) left 0 top 0 / 2px 16px,
+    linear-gradient(var(--hud-c) 0 0) right 0 top 0 / 16px 2px,
+    linear-gradient(var(--hud-c) 0 0) right 0 top 0 / 2px 16px,
+    linear-gradient(var(--hud-c) 0 0) left 0 bottom 0 / 16px 2px,
+    linear-gradient(var(--hud-c) 0 0) left 0 bottom 0 / 2px 16px,
+    linear-gradient(var(--hud-c) 0 0) right 0 bottom 0 / 16px 2px,
+    linear-gradient(var(--hud-c) 0 0) right 0 bottom 0 / 2px 16px;
+  background-repeat: no-repeat;
+  opacity: 0.35;
+  transition: opacity 240ms var(--ease-out);
+}
+.acc-id-band::after { opacity: 0.55; }
+.team-card:hover::after,
+.pl-card:hover::after { opacity: 1; }
+
+.team-card:hover, .pl-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -24px rgba(139,92,246,0.6), var(--glow-purple);
+}
+.team-card, .pl-card {
+  transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+
+/* Intrare în cascadă pe griduri. */
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.tnt-grid > *, .pl-grid > *, .team-grid > * {
+  animation: card-rise 420ms var(--ease-out) both;
+}
+.tnt-grid > *:nth-child(2), .pl-grid > *:nth-child(2), .team-grid > *:nth-child(2) { animation-delay: 50ms; }
+.tnt-grid > *:nth-child(3), .pl-grid > *:nth-child(3), .team-grid > *:nth-child(3) { animation-delay: 100ms; }
+.tnt-grid > *:nth-child(4), .pl-grid > *:nth-child(4), .team-grid > *:nth-child(4) { animation-delay: 150ms; }
+.tnt-grid > *:nth-child(5), .pl-grid > *:nth-child(5), .team-grid > *:nth-child(5) { animation-delay: 200ms; }
+.tnt-grid > *:nth-child(n+6), .pl-grid > *:nth-child(n+6), .team-grid > *:nth-child(n+6) { animation-delay: 250ms; }
+
+/* Poster zoom la hover — cardul are colțuri tăiate, poster stă sub ele. */
+.tnt-poster { transition: transform 600ms var(--ease-out); will-change: transform; }
+.tnt-card { overflow: hidden; }
+.tnt-card:hover .tnt-poster { transform: scale(1.045); }
+
+/* Sloturi roster: confirmare cu puls, intrare în listă. */
+@keyframes slot-confirm {
+  0% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+  45% { box-shadow: 0 0 22px rgba(34,197,94,0.4); }
+  100% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+}
+.enr-slots .enr-slot { animation: card-rise 380ms var(--ease-out) both; }
+.enr-slots .enr-slot[data-confirmed="true"] {
+  animation: card-rise 380ms var(--ease-out) both, slot-confirm 1.1s var(--ease-out) 1;
+}
+.enr-slots .enr-slot:nth-child(2) { animation-delay: 40ms; }
+.enr-slots .enr-slot:nth-child(3) { animation-delay: 80ms; }
+.enr-slots .enr-slot:nth-child(4) { animation-delay: 120ms; }
+.enr-slots .enr-slot:nth-child(n+5) { animation-delay: 160ms; }
+
+/* Pasul curent din timeline pulsează ca un semnal viu. */
+@keyframes step-pulse {
+  50% { box-shadow: 0 0 20px rgba(139,92,246,0.45); }
+}
+.enr-step[data-current="true"] { animation: step-pulse 2.2s ease-in-out infinite; }
+
+/* Barele de puncte cresc de la zero. */
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.pts-bar-fill { transform-origin: left; animation: bar-grow 700ms var(--ease-out) both; }
+.pts-bar-row:nth-child(2) .pts-bar-fill { animation-delay: 80ms; }
+.pts-bar-row:nth-child(3) .pts-bar-fill { animation-delay: 160ms; }
+.pts-bar-row:nth-child(n+4) .pts-bar-fill { animation-delay: 240ms; }
+
+/* Forma V/Î apare bilă cu bilă. */
+@keyframes dot-pop { from { opacity: 0; transform: scale(0.5); } }
+.wl-dot { animation: dot-pop 260ms var(--ease-out) both; }
+.wl-dot:nth-child(2) { animation-delay: 40ms; }
+.wl-dot:nth-child(3) { animation-delay: 80ms; }
+.wl-dot:nth-child(4) { animation-delay: 120ms; }
+.wl-dot:nth-child(5) { animation-delay: 160ms; }
+.wl-dot:nth-child(n+6) { animation-delay: 200ms; }
+
+/* Butonul primar respiră la hover, se lasă la apăsare. */
+.btn-primary, .acc-btn {
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+.btn-primary:hover, .acc-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow-purple);
+}
+.btn-primary:active, .acc-btn:active { transform: translateY(1px); box-shadow: none; }
+
+/* Elo pe carduri: cifra e eroul. */
+.pl-elo { text-shadow: 0 0 10px var(--blg-purple-glow); }
+.acc-id-stat b, .acc-stat-box b { text-shadow: 0 0 14px var(--blg-purple-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tnt-grid > *, .pl-grid > *, .team-grid > *,
+  .enr-slots .enr-slot, .pts-bar-fill, .wl-dot { animation: none; }
+  .enr-slot[data-confirmed="true"] { animation: none; }
+  .enr-step[data-current="true"] { animation: none; }
+  .tnt-card:hover .tnt-poster { transform: none; }
+  .team-card:hover, .pl-card:hover, .btn-primary:hover, .acc-btn:hover { transform: none; }
+}
+
 /* Badge echipă (logo sau tile generat). */
 .team-badge {
   display: grid;
