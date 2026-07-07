@@ -30,11 +30,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
-        <h1>{player.gamertag ?? player.name}</h1>
-      </section>
-
-      <div className="ls-wrap">
+      <div className="ls-wrap" style={{ paddingTop: 48 }}>
         <div className="acc">
           <section className="acc-id-band" aria-label="Profil jucător">
             <div className="acc-id-avatar">
@@ -43,7 +39,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
               </div>
             </div>
             <div className="acc-id-info">
-              <h2 style={{ margin: 0 }}>{player.gamertag ?? player.name}</h2>
+              <h1 style={{ margin: 0 }}>{player.gamertag ?? player.name}</h1>
               <div className="acc-id-meta">
                 {player.faceitNickname && <span>FACEIT {player.faceitNickname}</span>}
                 {player.country && <span>{player.country.toUpperCase()}</span>}
