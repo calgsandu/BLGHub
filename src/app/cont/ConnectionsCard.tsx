@@ -1,6 +1,6 @@
 "use client";
+import Link from "next/link";
 import { Unlink } from "lucide-react";
-import { authClient } from "../lib/auth/client";
 import { unlinkDiscord } from "./actions";
 import { FaceitCard } from "./FaceitCard";
 
@@ -10,10 +10,6 @@ type Props = {
 };
 
 export function ConnectionsCard({ discordUsername, faceit }: Props) {
-  function connectDiscord() {
-    authClient.linkSocial({ provider: "discord", callbackURL: "/cont?linked=discord" });
-  }
-
   return (
     <section className="acc-card">
       <div className="acc-card-head">
@@ -40,9 +36,9 @@ export function ConnectionsCard({ discordUsername, faceit }: Props) {
               </button>
             </form>
           ) : (
-            <button type="button" className="acc-btn acc-btn-sm" onClick={connectDiscord}>
+            <Link href="/api/discord/start" prefetch={false} className="acc-btn acc-btn-sm">
               Conectează Discord →
-            </button>
+            </Link>
           )}
         </div>
       </div>

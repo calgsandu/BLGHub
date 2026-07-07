@@ -3528,6 +3528,364 @@ a.prt-tile:hover {
 .acc-form-note { color: var(--fg-4); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
 
 /* ============================================================
+   /cont — PLAYER TERMINAL. Redesign total, namespace ct-.
+   ============================================================ */
+.ct {
+  width: min(calc(100% - 40px), 1080px);
+  margin: 0 auto;
+  padding: 40px 0 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Bara de comandă. */
+.ct-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-2);
+}
+.ct-prompt {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--fg-4);
+}
+.ct-prompt b { color: var(--blg-purple-300); text-shadow: var(--glow-text); }
+.ct-topbar-actions { display: flex; gap: 8px; }
+.ct-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.ct-btn-ghost:hover { color: var(--fg-1); border-color: var(--blg-purple-400); }
+.ct-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--blg-purple-500);
+  border-radius: var(--r-sm);
+  background: rgba(139,92,246,0.14);
+  color: var(--blg-purple-300);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: background 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.ct-btn:hover { background: rgba(139,92,246,0.26); box-shadow: var(--glow-purple); transform: translateY(-1px); }
+
+/* Alerte. */
+.ct-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border: 1px solid rgba(232,162,74,0.45);
+  background: rgba(232,162,74,0.07);
+  color: #E8A24A;
+}
+.ct-alert[data-tone="info"] {
+  border-color: rgba(139,92,246,0.45);
+  background: rgba(139,92,246,0.08);
+  color: var(--blg-purple-300);
+}
+.ct-alert:hover { filter: brightness(1.15); }
+.ct-alert-pulse {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  animation: livePulse 1.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* Cardul de identitate — licență de jucător. */
+.ct-idcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 22px;
+  align-items: center;
+  padding: 24px;
+  border: 1px solid var(--border-purple, rgba(139,92,246,0.4));
+  background:
+    linear-gradient(120deg, rgba(139,92,246,0.10), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px),
+    var(--bg-2);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: 0 0 40px -18px var(--blg-purple-glow);
+}
+.ct-idcard-scan { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ct-idcard-avatar {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  overflow: hidden;
+  border: 1px solid var(--blg-purple-500);
+  box-shadow: inset 0 0 22px rgba(139,92,246,0.25), var(--glow-purple);
+}
+.ct-scanline {
+  position: absolute;
+  left: 0; right: 0;
+  height: 22px;
+  background: linear-gradient(180deg, transparent, rgba(139,92,246,0.28), transparent);
+  animation: ct-scan 3.4s linear infinite;
+  pointer-events: none;
+}
+@keyframes ct-scan { from { top: -22px; } to { top: 108px; } }
+.ct-avatar-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--fg-4);
+  text-decoration: none;
+  transition: color 160ms var(--ease-out);
+}
+.ct-avatar-edit:hover { color: var(--blg-purple-300); }
+.ct-idcard-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ct-idcard-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--fg-4);
+}
+.ct-idcard-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.05;
+  color: var(--fg-1);
+  text-shadow: 0 0 18px rgba(139,92,246,0.35);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-idcard-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ct-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  color: var(--fg-3);
+}
+.ct-chip[data-on] { color: var(--blg-win-green); border-color: rgba(69,224,160,0.4); }
+.ct-idcard-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ct-barcode {
+  width: 74px;
+  height: 30px;
+  background: repeating-linear-gradient(90deg,
+    var(--fg-3) 0 2px, transparent 2px 4px,
+    var(--fg-3) 4px 5px, transparent 5px 9px,
+    var(--fg-3) 9px 12px, transparent 12px 14px);
+  opacity: 0.6;
+}
+.ct-idcard-serial {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--blg-purple-300);
+}
+.ct-idcard-since {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--fg-4);
+}
+
+/* Rândul de statistici. */
+.ct-statrow {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ct-stat {
+  flex: 1;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-2);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.ct-stat b {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--fg-1);
+  text-shadow: 0 0 16px var(--blg-purple-glow);
+}
+.ct-stat span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--fg-4);
+}
+.ct-stat-ring { display: grid; place-items: center; padding: 6px 12px; }
+
+/* Deck-ul de module. */
+.ct-deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.ct-module {
+  border: 1px solid var(--border-2);
+  background: var(--bg-2);
+  padding: 18px;
+  min-width: 0;
+}
+.ct-module-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--blg-purple-300);
+}
+.ct-module-head::before { content: ">"; color: var(--fg-4); }
+.ct-count {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  color: var(--fg-4);
+}
+.ct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 10px;
+  margin: 0 -10px;
+  text-decoration: none;
+  border-top: 1px solid var(--border-2);
+  transition: background 140ms var(--ease-out);
+}
+.ct-row:hover { background: rgba(139,92,246,0.06); }
+.ct-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ct-row-main b { color: var(--fg-1); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-row-sub { font-family: var(--font-mono); font-size: 11px; color: var(--fg-4); }
+.ct-state {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  padding: 4px 9px;
+  border: 1px solid var(--border-2);
+  color: var(--fg-4);
+}
+.ct-state[data-tone="ok"] { color: var(--blg-win-green); border-color: rgba(69,224,160,0.4); }
+.ct-state[data-tone="warn"] { color: #E8A24A; border-color: rgba(232,162,74,0.4); }
+.ct-state[data-tone="err"] { color: var(--blg-loss); border-color: rgba(239,68,68,0.4); }
+.ct-state[data-tone="gold"] { color: var(--blg-mvp-gold); border-color: rgba(230,184,78,0.4); }
+.ct-more {
+  display: block;
+  padding-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--blg-purple-300);
+  text-decoration: none;
+}
+.ct-more:hover { color: var(--blg-purple-400); }
+.ct-empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 8px 0; }
+.ct-empty p { margin: 0; color: var(--fg-3); font-size: 14px; }
+
+/* Modulele vechi (acc-card) dezbrăcate de chrome în interiorul terminalului. */
+.ct .acc-card { border: 0; background: none; padding: 0; border-radius: 0; }
+.ct .acc-card-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blg-purple-300);
+}
+.ct .acc-card-head { margin-bottom: 12px; }
+
+/* Sertare profil/securitate. */
+.ct-drawers { display: flex; flex-direction: column; gap: 10px; }
+.ct-drawer { border: 1px solid var(--border-2); background: var(--bg-2); }
+.ct-drawer summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--fg-3);
+  transition: color 160ms var(--ease-out);
+}
+.ct-drawer summary::-webkit-details-marker { display: none; }
+.ct-drawer summary:hover { color: var(--fg-1); }
+.ct-drawer-chev { margin-left: auto; transition: transform 200ms var(--ease-out); }
+.ct-drawer[open] .ct-drawer-chev { transform: rotate(180deg); }
+.ct-drawer[open] summary { color: var(--blg-purple-300); border-bottom: 1px solid var(--border-2); }
+.ct-drawer-body { padding: 18px; }
+.ct-drawer-body .acc-card { border: 0; background: none; padding: 0; }
+
+@media (max-width: 720px) {
+  .ct { width: calc(100% - 32px); padding-top: 24px; }
+  .ct-idcard { grid-template-columns: auto 1fr; gap: 16px; padding: 18px; }
+  .ct-idcard-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ct-idcard-avatar { width: 84px; height: 84px; }
+  @keyframes ct-scan { from { top: -22px; } to { top: 84px; } }
+  .ct-stat { min-width: 46%; }
+  .ct-stat b { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-scanline, .ct-alert-pulse { animation: none; }
+  .ct-btn:hover { transform: none; }
+}
+
+/* ============================================================
    Amplificare arcade — HUD + motion pe suprafețele noi.
    ============================================================ */
 

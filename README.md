@@ -37,11 +37,24 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Discord OAuth (legare cont)
 
-Butonul «Conectează Discord» din /cont (tab Conturi) folosește `linkSocial` din Neon Auth. Setup necesar (o singură dată):
+Neon Auth beta NU expune Discord ca social provider, deci legarea Discord folosește
+un flux OAuth2 propriu (independent de Neon Auth). Userul e deja autentificat prin
+Neon Auth; fluxul Discord doar atașează username-ul verificat la `players.discord`.
 
-1. https://discord.com/developers/applications → New Application → OAuth2.
-2. Redirect URI: adaugă callback-ul Neon Auth al proiectului (Neon Console → Auth → provider Discord îl afișează exact).
-3. Copiază Client ID + Client Secret în Neon Console → Auth → Providers → Discord → Enable.
-4. Fără env local suplimentar — providerul e configurat în Neon, aplicația doar apelează `authClient.linkSocial({ provider: "discord" })`.
+Rute: `GET /api/discord/start` (redirect spre Discord) → `GET /api/discord/callback`
+(exchange code, citește `/users/@me`, salvează username-ul). CSRF prin cookie de `state`.
 
-Fără acest setup, butonul redirecționează spre o eroare Neon Auth (provider disabled).
+Setup (o singură dată):
+
+1. https://discord.com/developers/applications → New Application → tab **OAuth2**.
+2. Copiază **Client ID** + **Client Secret**.
+3. La **Redirects** adaugă exact: `<ORIGIN>/api/discord/callback`
+   (local: `http://localhost:3000/api/discord/callback`; prod: domeniul tău).
+   Scope folosit: `identify`.
+4. Pune în `.env.local`:
+   ```
+   DISCORD_CLIENT_ID=...
+   DISCORD_CLIENT_SECRET=...
+   ```
+
+Fără aceste env, `/api/discord/start` redirectează la `/cont?discord=neconfigurat`.

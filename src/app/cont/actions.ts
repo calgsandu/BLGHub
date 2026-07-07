@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../lib/auth/session";
-import { auth } from "../lib/auth/server";
 import { normalizeAvatarConfig } from "../lib/avatar";
 import { getPlayerByNickname } from "../lib/faceit/client";
 import {
@@ -149,57 +148,10 @@ export async function unlinkFaceit(): Promise<void> {
   revalidatePath("/cont");
 }
 
-type LinkedAccount = { providerId?: string; provider?: string; accountId?: string };
-
-/**
- * După redirectul linkSocial(discord), citește contul legat și sincronizează
- * username-ul Discord pe player. Better Auth: listAccounts → accountInfo.
- */
-export async function syncDiscordUsername(): Promise<ProfileActionState> {
-  try {
-    const user = await requireUser();
-    const player = await getPlayerByUserId(user.id);
-    if (!player) return { error: "Profil negăsit." };
-
-    const a = auth as unknown as {
-      listAccounts?: () => Promise<{ data?: LinkedAccount[] }>;
-      accountInfo?: (args: { query: { accountId: string } }) => Promise<{
-        data?: { user?: { name?: string; email?: string }; data?: Record<string, unknown> };
-      }>;
-    };
-    if (!a.listAccounts) return { error: "Sincronizarea Discord nu e disponibilă." };
-
-    const accounts = (await a.listAccounts())?.data ?? [];
-    const discord = accounts.find((acc) => (acc.providerId ?? acc.provider) === "discord");
-    if (!discord?.accountId) return { error: "Niciun cont Discord legat." };
-
-    let username: string | null = null;
-    if (a.accountInfo) {
-      const info = await a.accountInfo({ query: { accountId: discord.accountId } });
-      const raw = info?.data?.data as { username?: string } | undefined;
-      username = raw?.username ?? info?.data?.user?.name ?? null;
-    }
-    await updatePlayerDiscord(player.id, username ?? "discord conectat");
-    revalidatePath("/cont");
-    return { ok: true };
-  } catch (error) {
-    console.error("syncDiscordUsername failed", error);
-    return { error: "Discord legat, dar username-ul nu a putut fi citit." };
-  }
-}
-
 export async function unlinkDiscord(): Promise<void> {
   const user = await requireUser();
   const player = await getPlayerByUserId(user.id);
   if (!player) return;
-  const a = auth as unknown as {
-    unlinkAccount?: (args: { body: { providerId: string } }) => Promise<unknown>;
-  };
-  try {
-    await a.unlinkAccount?.({ body: { providerId: "discord" } });
-  } catch (error) {
-    console.error("unlinkDiscord (auth) failed", error);
-  }
   await updatePlayerDiscord(player.id, null);
   revalidatePath("/cont");
 }
