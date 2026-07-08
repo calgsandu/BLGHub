@@ -83,3 +83,14 @@ Setup (o singură dată):
    ```
 
 Fără aceste env, `/api/faceit/start` redirectează la `/cont?faceit=neconfigurat`.
+
+**⚠️ FACEIT cere redirect HTTPS** (respinge `http://localhost`). Redirectul înregistrat
+e `https://localhost:3000/api/faceit/callback`, deci local rulează cu HTTPS:
+
+```
+pnpm dev:https      # next dev --experimental-https --port 3000
+```
+
+Prima dată acceptă avertismentul de certificat self-signed în browser. La deploy pe
+un domeniu real, adaugă callback-ul `https://<domeniu>/api/faceit/callback` în același
+ecran OAuth2 Client din FACEIT App Studio și setează `NEXT_PUBLIC_SITE_URL`.
