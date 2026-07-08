@@ -43,22 +43,29 @@ function formatShortDate(date: Date): string {
   return date.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" });
 }
 
-const DISCORD_MSG: Record<string, { text: string; tone: string }> = {
-  conectat: { text: "Discord conectat cu succes.", tone: "ok" },
-  esec: { text: "Conectarea Discord a eșuat. Încearcă din nou.", tone: "err" },
-  neconfigurat: { text: "Discord OAuth nu e configurat pe server (lipsesc DISCORD_CLIENT_ID/SECRET).", tone: "err" },
-};
+function connMsg(provider: string, status: string): { text: string; tone: string } | undefined {
+  const map: Record<string, { text: string; tone: string }> = {
+    conectat: { text: `${provider} conectat cu succes.`, tone: "ok" },
+    esec: { text: `Conectarea ${provider} a eșuat. Încearcă din nou.`, tone: "err" },
+    duplicat: { text: `Acest cont ${provider} e deja legat de alt profil.`, tone: "err" },
+    neconfigurat: { text: `${provider} OAuth nu e configurat pe server.`, tone: "err" },
+  };
+  return map[status];
+}
 
 export default async function ContPage({
   searchParams,
 }: {
-  searchParams: Promise<{ discord?: string }>;
+  searchParams: Promise<{ discord?: string; faceit?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) return null; // layout garantează sesiune
 
-  const { discord: discordStatus } = await searchParams;
-  const discordMsg = discordStatus ? DISCORD_MSG[discordStatus] : undefined;
+  const { discord: discordStatus, faceit: faceitStatus } = await searchParams;
+  const connMsgs = [
+    discordStatus ? connMsg("Discord", discordStatus) : undefined,
+    faceitStatus ? connMsg("FACEIT", faceitStatus) : undefined,
+  ].filter((m): m is { text: string; tone: string } => !!m);
 
   const player = await getPlayerByUserId(user.id);
 
@@ -136,12 +143,12 @@ export default async function ContPage({
         </span>
       </header>
 
-      {discordMsg && (
-        <div className="ct-alert" data-tone={discordMsg.tone === "ok" ? "info" : "warn"}>
+      {connMsgs.map((m, i) => (
+        <div key={i} className="ct-alert" data-tone={m.tone === "ok" ? "info" : "warn"}>
           <span className="ct-alert-pulse" aria-hidden />
-          {discordMsg.text}
+          {m.text}
         </div>
-      )}
+      ))}
 
       {/* Alerte critice deasupra oricărui modul */}
       {checkinRegs.map((r) => (

@@ -58,3 +58,28 @@ Setup (o singură dată):
    ```
 
 Fără aceste env, `/api/discord/start` redirectează la `/cont?discord=neconfigurat`.
+
+## FACEIT Connect (autentificare directă)
+
+Legarea FACEIT folosește OAuth2 + OpenID (Authorization Code Flow **cu PKCE**),
+înlocuind vechea verificare prin nickname. userinfo întoarce `guid` (= player_id),
+apoi elo/level se trag din Data API. Astfel se dovedește că userul deține contul.
+
+Rute: `GET /api/faceit/start` → `GET /api/faceit/callback`. Endpoints FACEIT:
+authorize `https://accounts.faceit.com`, token `https://api.faceit.com/auth/v1/oauth/token`,
+userinfo `https://api.faceit.com/auth/v1/resources/userinfo`.
+
+Setup (o singură dată):
+
+1. FACEIT Developer Portal → **App Studio** → app-ul tău → adaugă **OAuth2 Client**
+   + **Consent Screen**.
+2. Copiază **Client ID** (GUID) + **Client Secret**.
+3. Redirect URI: `<ORIGIN>/api/faceit/callback` (local: `http://localhost:3000/api/faceit/callback`).
+   Scopes: `openid profile email`.
+4. Pune în `.env.local`:
+   ```
+   FACEIT_OAUTH_CLIENT_ID=...
+   FACEIT_OAUTH_CLIENT_SECRET=...
+   ```
+
+Fără aceste env, `/api/faceit/start` redirectează la `/cont?faceit=neconfigurat`.

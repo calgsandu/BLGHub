@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../lib/auth/session";
 import { normalizeAvatarConfig } from "../lib/avatar";
-import { getPlayerByNickname } from "../lib/faceit/client";
+import { getPlayer } from "../lib/faceit/client";
 import {
   getPlayerByUserId, updatePlayerAvatarConfig, updatePlayerProfile, updateNotificationsSeenAt,
   updatePlayerFaceit, updatePlayerDiscord,
@@ -64,78 +64,19 @@ export async function updateProfile(
   }
 }
 
-export type FaceitPreview = {
-  faceitId: string;
-  nickname: string;
-  avatar: string | null;
-  country: string | null;
-  elo: number | null;
-  level: number | null;
-};
-export type FaceitLookupState = { found?: FaceitPreview; error?: string };
-
-async function fetchFaceitPreview(nickname: string): Promise<FaceitPreview | null> {
-  const p = await getPlayerByNickname(nickname.trim());
-  if (!p) return null;
-  const cs2 = p.games?.["cs2"];
-  return {
-    faceitId: p.player_id,
-    nickname: p.nickname,
-    avatar: p.avatar ?? null,
-    country: p.country ?? null,
-    elo: cs2?.faceit_elo ?? null,
-    level: cs2?.skill_level ?? null,
-  };
-}
-
-export async function lookupFaceit(
-  _prev: FaceitLookupState,
-  formData: FormData,
-): Promise<FaceitLookupState> {
-  await requireUser();
-  const nickname = String(formData.get("nickname") ?? "").trim();
-  if (!nickname) return { error: "Introdu nickname-ul FACEIT." };
-  const found = await fetchFaceitPreview(nickname);
-  if (!found) return { error: "Nu am găsit acest nickname pe FACEIT." };
-  return { found };
-}
-
-export async function linkFaceit(
-  _prev: ProfileActionState,
-  formData: FormData,
-): Promise<ProfileActionState> {
-  try {
-    const user = await requireUser();
-    const player = await getPlayerByUserId(user.id);
-    if (!player) return { error: "Profil negăsit." };
-    const nickname = String(formData.get("nickname") ?? "").trim();
-    const found = await fetchFaceitPreview(nickname);
-    if (!found) return { error: "Nu am găsit acest nickname pe FACEIT." };
-    await updatePlayerFaceit(player.id, {
-      faceitId: found.faceitId,
-      faceitNickname: found.nickname,
-      faceitElo: found.elo,
-      faceitSkillLevel: found.level,
-    });
-    revalidatePath("/cont");
-    return { ok: true };
-  } catch (error) {
-    console.error("linkFaceit failed", error);
-    return { error: "Contul FACEIT nu a putut fi legat. Încearcă din nou." };
-  }
-}
-
+// Re-sync elo/level din Data API pentru contul FACEIT deja legat (prin OAuth).
 export async function refreshFaceit(): Promise<void> {
   const user = await requireUser();
   const player = await getPlayerByUserId(user.id);
-  if (!player?.faceitNickname) return;
-  const found = await fetchFaceitPreview(player.faceitNickname);
-  if (!found) return;
+  if (!player?.faceitId) return;
+  const p = await getPlayer(player.faceitId);
+  if (!p) return;
+  const cs2 = p.games?.["cs2"];
   await updatePlayerFaceit(player.id, {
-    faceitId: found.faceitId,
-    faceitNickname: found.nickname,
-    faceitElo: found.elo,
-    faceitSkillLevel: found.level,
+    faceitId: player.faceitId,
+    faceitNickname: p.nickname || player.faceitNickname || "",
+    faceitElo: cs2?.faceit_elo ?? null,
+    faceitSkillLevel: cs2?.skill_level ?? null,
   });
   revalidatePath("/cont");
 }
