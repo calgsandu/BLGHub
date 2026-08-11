@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Dices, RotateCcw } from "lucide-react";
+import { Check, Dices, RotateCcw } from "lucide-react";
 import {
   AVATAR_OPTIONS,
   DEFAULT_AVATAR,
@@ -41,28 +41,39 @@ export function AvatarEditor({ initialConfig }: { initialConfig: unknown }) {
   }
 
   return (
-    <div className="av-layout">
-      <aside className="av-stage-col" aria-label="Previzualizare avatar">
-        <div className="av-stage">
+    <div className="aw-avatar-studio">
+      <aside className="aw-avatar-stage" aria-label="Previzualizare avatar">
+        <span className="aw-avatar-stage-index">PLAYER MODEL / LIVE</span>
+        <div className="aw-avatar-canvas">
           <BlgAvatar config={avatar} label="Previzualizare avatar" />
+          <span className="aw-avatar-scan" aria-hidden />
         </div>
-        <div className="av-stage-actions">
-          <button type="button" className="acc-btn-ghost acc-btn-sm" onClick={() => setAvatar(randomAvatar())}>
+        <div className="aw-avatar-stage-copy">
+          <span>Semnal vizual</span>
+          <h2>Avatar BLG</h2>
+          <p>Folosit în profil, echipe și clasamente.</p>
+        </div>
+        <div className="aw-avatar-stage-actions">
+          <button type="button" className="aw-text-action" onClick={() => setAvatar(randomAvatar())}>
             <Dices size={14} aria-hidden />
             Aleatoriu
           </button>
-          <button type="button" className="acc-btn-ghost acc-btn-sm" onClick={() => setAvatar(DEFAULT_AVATAR)}>
+          <button type="button" className="aw-text-action" onClick={() => setAvatar(DEFAULT_AVATAR)}>
             <RotateCcw size={14} aria-hidden />
             Resetează
           </button>
         </div>
       </aside>
 
-      <form action={formAction} className="av-form">
-        {FIELDS.map((field) => (
-          <fieldset key={field} className="av-group">
-            <legend>{FIELD_LABELS[field]}</legend>
-            <div className="av-options">
+      <form action={formAction} className="aw-avatar-controls">
+        <header className="aw-avatar-controls-head">
+          <span>Config / 07</span>
+          <h2>Construiește-ți identitatea</h2>
+        </header>
+        {FIELDS.map((field, fieldIndex) => (
+          <fieldset key={field} className="aw-avatar-group">
+            <legend><span>{String(fieldIndex + 1).padStart(2, "0")}</span>{FIELD_LABELS[field]}</legend>
+            <div className="av-options aw-avatar-options">
               {AVATAR_OPTIONS[field].map((option) =>
                 COLOR_FIELDS.has(field) ? (
                   <label
@@ -99,9 +110,11 @@ export function AvatarEditor({ initialConfig }: { initialConfig: unknown }) {
           </fieldset>
         ))}
 
-        <div className="av-save">
-          <button type="submit" className="acc-btn" disabled={pending}>
-            {pending ? "Se salvează..." : "Salvează avatarul"}
+        <div className="aw-avatar-save">
+          <span>Modificările nu sunt publice până nu le salvezi.</span>
+          <button type="submit" className="aw-primary-action" disabled={pending}>
+            {!pending && <Check size={15} aria-hidden />}
+            {pending ? "Se salvează…" : "Salvează avatarul"}
           </button>
           {state.error && <span className="acc-msg-err" role="alert">{state.error}</span>}
           {state.ok && <span className="acc-msg-ok" role="status">Avatar salvat.</span>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransition, isRosterComplete, nextAfterApproval, type RegState } from "./registrationState";
+import { canTransition, isRosterComplete, nextAfterApproval, pickSlotRole, type RegState } from "./registrationState";
 
 describe("canTransition", () => {
   const valid: Array<[RegState, RegState]> = [
@@ -39,6 +39,23 @@ describe("nextAfterApproval", () => {
   });
   it("trimite în waitlist când e plin", () => {
     expect(nextAfterApproval(false)).toBe("waitlisted");
+  });
+});
+
+describe("pickSlotRole", () => {
+  it("titular cât timp e loc", () => {
+    expect(pickSlotRole(0, 0, 5, 2)).toBe("player");
+    expect(pickSlotRole(4, 0, 5, 2)).toBe("player");
+  });
+  it("rezervă când titularii sunt plini", () => {
+    expect(pickSlotRole(5, 0, 5, 2)).toBe("sub");
+    expect(pickSlotRole(5, 1, 5, 2)).toBe("sub");
+  });
+  it("null când totul e plin", () => {
+    expect(pickSlotRole(5, 2, 5, 2)).toBeNull();
+  });
+  it("solo: un singur slot, fără rezerve", () => {
+    expect(pickSlotRole(1, 0, 1, 0)).toBeNull();
   });
 });
 

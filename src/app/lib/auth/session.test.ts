@@ -52,8 +52,17 @@ describe("requireAdmin", () => {
     getSession.mockResolvedValue({ data: { user: { id: "u1", email: "nope@blg.gg" } } });
     await expect(requireAdmin()).rejects.toThrow("REDIRECT:/");
   });
-  it("returns the user when an admin", async () => {
+  it("returns the user when an admin with a verified address", async () => {
+    const user = { id: "u1", email: "boss@blg.gg", emailVerified: true };
+    getSession.mockResolvedValue({ data: { user } });
+    expect(await requireAdmin()).toEqual(user);
+  });
+  it("refuses an allowlisted address that has not been verified", async () => {
+    // Otherwise anyone can sign up as an allowlisted address that has no account
+    // yet and walk straight into /admin.
     getSession.mockResolvedValue({ data: { user: { id: "u1", email: "boss@blg.gg" } } });
-    expect(await requireAdmin()).toEqual({ id: "u1", email: "boss@blg.gg" });
+    await expect(requireAdmin()).rejects.toThrow(
+      "REDIRECT:/autentificare/verifica?email=boss%40blg.gg",
+    );
   });
 });

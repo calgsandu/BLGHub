@@ -2,6 +2,7 @@
 import { useActionState, startTransition, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Crown, LogOut, RotateCcw, Send, UserRound } from "lucide-react";
+import { FaceitMark } from "../../../components/BrandMarks";
 import { BlgAvatar } from "../../../components/BlgAvatar";
 import { TeamBadge } from "../../../components/TeamBadge";
 import {
@@ -81,8 +82,9 @@ export function StartEnrollment({
     return (
       <div className="form-card" style={{ maxWidth: 560 }}>
         <div className="reg-error">{ineligible}</div>
-        <Link href="/cont?tab=conturi" className="btn-primary" style={{ display: "inline-flex" }}>
-          Leagă contul FACEIT →
+        <Link href="/cont?tab=conturi" className="btn-primary btn-faceit" style={{ display: "inline-flex" }}>
+          <FaceitMark />
+          Leagă contul FACEIT
         </Link>
       </div>
     );
@@ -193,7 +195,7 @@ export function EnrollmentDashboard({
           return (
             <div key={s.id} className="enr-slot" role="listitem" data-confirmed={s.confirmed}>
               {s.avatarConfig || s.confirmed ? (
-                <span className="team-card-avatar" style={{ width: 34, height: 34 }}>
+                <span className="team-card-avatar">
                   <BlgAvatar config={s.avatarConfig} label="" />
                 </span>
               ) : (

@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
+import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Partner } from "../../lib/db/schema";
 
@@ -21,7 +22,10 @@ export function PartnerForm({
     <form action={formAction} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={partner?.name} />
-      <Field label="URL logo" name="logoUrl" defaultValue={partner?.logoUrl ?? ""} placeholder="https://…/logo.svg" />
+      <div className="adm-field">
+        <label>Logo</label>
+        <ImageUpload name="logoUrl" folder="partners" defaultValue={partner?.logoUrl} />
+      </div>
       <Field label="Link site" name="url" defaultValue={partner?.url ?? ""} placeholder="https://…" />
       <div className="adm-field">
         <label htmlFor="tier">Categorie</label>

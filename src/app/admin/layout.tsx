@@ -24,6 +24,8 @@ async function buildCommandIndex(): Promise<CommandItem[]> {
     { type: "nav", label: "Parteneri", href: "/admin/partners" },
     { type: "nav", label: "Turnee", href: "/admin/tournaments" },
     { type: "nav", label: "Înscrieri", href: "/admin/registrations" },
+    { type: "nav", label: "Echipa BLG", href: "/admin/roster", keywords: "roster echipa blg hub" },
+    { type: "nav", label: "Blog", href: "/admin/blog", keywords: "articole recap știri postări" },
   ];
 
   const actions: CommandItem[] = [
@@ -33,6 +35,8 @@ async function buildCommandIndex(): Promise<CommandItem[]> {
     { type: "action", label: "Joc nou", href: "/admin/games/new", keywords: "adaugă creează nou" },
     { type: "action", label: "Format nou", href: "/admin/formats/new", keywords: "adaugă creează nou" },
     { type: "action", label: "Partener nou", href: "/admin/partners/new", keywords: "adaugă creează nou" },
+    { type: "action", label: "Membru roster nou", href: "/admin/roster/new", keywords: "adaugă creează nou echipa blg" },
+    { type: "action", label: "Articol nou", href: "/admin/blog/new", keywords: "adaugă creează nou blog recap" },
   ];
 
   return [

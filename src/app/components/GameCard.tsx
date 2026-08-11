@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import type { GameView as Game } from "../lib/db/transforms";
 import { gameArt } from "../lib/steam";
@@ -12,7 +13,7 @@ type Props = {
 };
 
 export function GameCard({ game, tx, ty, rot, z }: Props) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLAnchorElement | null>(null);
   const [tilt, setTilt] = useState<{ x: number; y: number } | null>(null);
 
   const onMove = (e: React.MouseEvent) => {
@@ -29,6 +30,18 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
   };
   const onLeave = () => setTilt(null);
 
+  const onClick = (e: React.MouseEvent) => {
+    const el = ref.current;
+    // On mobile coverflow, tapping a non-centered card centers it instead of navigating.
+    if (el && window.matchMedia("(max-width: 760px)").matches) {
+      const cf = Number(getComputedStyle(el).getPropertyValue("--cf") || "1");
+      if (cf < 0.75) {
+        e.preventDefault();
+        el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
+    }
+  };
+
   const base = `translateX(calc(-50% + ${tx}px)) translateY(${ty}px) rotate(${rot}deg) translateZ(0)`;
   const tiltPart = tilt
     ? ` translateY(-18px) rotateX(${-tilt.y * 8}deg) rotateY(${tilt.x * 10}deg) translateZ(20px)`
@@ -41,12 +54,15 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
   } as unknown as CSSProperties;
 
   return (
-    <div
+    <Link
       ref={ref}
+      href={`/jocuri/${game.slug}`}
       className="game-card"
       style={style}
+      aria-label={`Turnee ${game.name}`}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
+      onClick={onClick}
     >
       <div
         className="poster"
@@ -67,6 +83,6 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
         <span className="name">{game.short}</span>
         <span className="platform">PC</span>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { FaceitMark } from "../../../../../components/BrandMarks";
 import { getCurrentUser } from "../../../../../lib/auth/session";
 import { createOrLinkPlayer } from "../../../../../lib/auth/player";
 import { getPlayerByUserId } from "../../../../../lib/db/queries/account";
@@ -53,8 +54,9 @@ export default async function JoinPage({
             ) : ineligible ? (
               <>
                 <div className="reg-error">{ineligible}</div>
-                <Link href="/cont?tab=conturi" className="btn-primary" style={{ display: "inline-flex" }}>
-                  Leagă contul FACEIT →
+                <Link href="/cont?tab=conturi" className="btn-primary btn-faceit" style={{ display: "inline-flex" }}>
+                  <FaceitMark />
+                  Leagă contul FACEIT
                 </Link>
               </>
             ) : (

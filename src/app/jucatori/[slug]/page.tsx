@@ -152,6 +152,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                 elo={player.faceitElo}
                 level={player.faceitSkillLevel}
                 showLinkCta={false}
+                showRefreshAction={false}
               />
             </div>
           </div>

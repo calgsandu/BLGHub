@@ -1,18 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 /** Numărătoare arcade 0→value la intrarea în viewport. Reduced-motion: valoarea direct. */
 export function CountUp({ value, duration = 900 }: { value: number; duration?: number }) {
   const [shown, setShown] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const started = useRef(false);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (value === 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(value);
-      return;
-    }
+    if (value === 0 || reduced) return;
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => {
@@ -30,7 +28,9 @@ export function CountUp({ value, duration = 900 }: { value: number; duration?: n
     }, { threshold: 0.4 });
     io.observe(el);
     return () => io.disconnect();
-  }, [value, duration]);
+  }, [value, duration, reduced]);
 
-  return <span ref={ref}>{shown}</span>;
+  // Reduced motion skips the animation entirely, so the final value is rendered
+  // straight away instead of being pushed through state from inside the effect.
+  return <span ref={ref}>{reduced ? value : shown}</span>;
 }

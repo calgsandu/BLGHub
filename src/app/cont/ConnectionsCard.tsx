@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { Unlink } from "lucide-react";
+import { DiscordMark } from "../components/BrandMarks";
 import { unlinkDiscord } from "./actions";
 import { FaceitCard } from "./FaceitCard";
 
@@ -21,7 +21,10 @@ export function ConnectionsCard({ discordUsername, faceit }: Props) {
 
       <div className="acc-conn-row" data-unlinked={!discordUsername || undefined}>
         <div className="acc-conn-info">
-          <span className="acc-conn-provider">Discord</span>
+          <span className="acc-conn-provider acc-conn-provider-discord">
+            <DiscordMark />
+            Discord
+          </span>
           {discordUsername ? (
             <span className="acc-conn-value">{discordUsername}</span>
           ) : (
@@ -36,9 +39,10 @@ export function ConnectionsCard({ discordUsername, faceit }: Props) {
               </button>
             </form>
           ) : (
-            <Link href="/api/discord/start" prefetch={false} className="acc-btn acc-btn-sm">
-              Conectează Discord →
-            </Link>
+            <a href="/api/discord/start" className="acc-btn acc-btn-sm acc-btn-discord">
+              <DiscordMark />
+              Conectează Discord
+            </a>
           )}
         </div>
       </div>

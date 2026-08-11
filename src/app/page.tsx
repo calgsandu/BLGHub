@@ -10,10 +10,12 @@ import { TeamReveal } from "./components/TeamReveal";
 import { PlayerRanking } from "./components/PlayerRanking";
 import { Partners } from "./components/Partners";
 import { DiscordCTA } from "./components/DiscordCTA";
+import { getRosterPlayers } from "./lib/db/queries/roster";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const roster = await getRosterPlayers();
   return (
     <>
       <Hero />
@@ -29,7 +31,7 @@ export default function Home() {
             </div>
             <Link href="/echipa" className="ls-ghost-btn">Vezi toată echipa →</Link>
           </div>
-          <TeamReveal />
+          <TeamReveal players={roster} />
         </section>
         <DiscordCTA />
         <PlayerRanking limit={10} />

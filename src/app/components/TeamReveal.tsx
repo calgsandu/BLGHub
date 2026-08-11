@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type CSSProperties } from "react";
-import { TEAM, type Player } from "../lib/team";
+import type { Player } from "../lib/team";
 import { useCoverflow } from "../lib/useCoverflow";
 
 function PlayerCard({ p }: { p: Player }) {
@@ -69,8 +69,8 @@ function PlayerCard({ p }: { p: Player }) {
   );
 }
 
-export function TeamReveal({ limit }: { limit?: number }) {
-  const list = limit ? TEAM.slice(0, limit) : TEAM;
+export function TeamReveal({ players, limit }: { players: Player[]; limit?: number }) {
+  const list = limit ? players.slice(0, limit) : players;
   const trackRef = useRef<HTMLDivElement | null>(null);
   useCoverflow(trackRef);
   return (

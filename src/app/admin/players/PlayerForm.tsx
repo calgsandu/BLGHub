@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
+import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Player } from "../../lib/db/schema";
 
@@ -16,7 +17,10 @@ export function PlayerForm({
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={player?.name} />
       <Field label="Gamertag" name="gamertag" defaultValue={player?.gamertag ?? ""} />
-      <Field label="URL avatar" name="avatarUrl" defaultValue={player?.avatarUrl ?? ""} />
+      <div className="adm-field">
+        <label>Avatar</label>
+        <ImageUpload name="avatarUrl" folder="players" defaultValue={player?.avatarUrl} />
+      </div>
       <Field label="Țară" name="country" defaultValue={player?.country ?? ""} />
       <Field
         label="Nickname FACEIT"

@@ -7,7 +7,7 @@ import { discordDisplayName, exchangeCode, fetchDiscordUser } from "../../../lib
 export async function GET(req: NextRequest) {
   const user = await requireUser();
   const origin = req.nextUrl.origin;
-  const done = (status: string) => NextResponse.redirect(`${origin}/cont?discord=${status}#conectari`);
+  const done = (status: string) => NextResponse.redirect(`${origin}/cont/setari?discord=${status}#conexiuni`);
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");

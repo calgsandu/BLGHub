@@ -1,17 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { cookies } from "next/headers";
 import { requireUser } from "../../../lib/auth/session";
-import { authorizeUrl, faceitOAuthConfigured, makePkce } from "../../../lib/faceitOAuth";
+import { authorizeUrl, faceitOAuthConfigured, makePkce, oauthOrigin } from "../../../lib/faceitOAuth";
 
 export async function GET(req: NextRequest) {
   await requireUser(); // trebuie să fii logat ca să legi FACEIT
-  const origin = req.nextUrl.origin;
+  const origin = oauthOrigin(req.nextUrl.origin);
   if (!faceitOAuthConfigured()) {
-    return NextResponse.redirect(`${origin}/cont?faceit=neconfigurat`);
+    return NextResponse.redirect(`${origin}/cont/setari?faceit=neconfigurat#conexiuni`);
   }
   const state = crypto.randomUUID();
   const { verifier, challenge } = makePkce();
-  const jar = await cookies();
   const opts = {
     httpOnly: true,
     sameSite: "lax" as const,
@@ -19,7 +17,8 @@ export async function GET(req: NextRequest) {
     maxAge: 600,
     path: "/",
   };
-  jar.set("faceit_oauth_state", state, opts);
-  jar.set("faceit_oauth_verifier", verifier, opts);
-  return NextResponse.redirect(authorizeUrl(origin, state, challenge));
+  const response = NextResponse.redirect(authorizeUrl(origin, state, challenge));
+  response.cookies.set("faceit_oauth_state", state, opts);
+  response.cookies.set("faceit_oauth_verifier", verifier, opts);
+  return response;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
+import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import { galleryToText } from "../../lib/admin/gallery";
 import type { Game, TournamentFormat, Player, Team, Tournament } from "../../lib/db/schema";
@@ -87,17 +88,29 @@ export function TournamentForm({
         <Field label="Data începerii" name="startsAt" type="datetime-local" defaultValue={startsAtDefault} />
       </div>
 
+      <label className="adm-check">
+        <input type="checkbox" name="countsForRanking" defaultChecked={tournament?.countsForRanking ?? true} />
+        {" "}Contează la clasament (debifat = turneu de arhivă, rămâne public dar nu dă puncte)
+      </label>
+
       <Field label="Premiu" name="prize" defaultValue={tournament?.prize} placeholder="50 000 MDL" />
 
       <Field label="Locuri maxime" name="maxSlots" type="number" defaultValue={tournament?.maxSlots ?? ""} />
 
+      <div className="adm-grid-2">
+        <Field label="Titulari minim (implicit 5)" name="rosterMin" type="number" defaultValue={tournament?.rosterMin ?? ""} placeholder="5" />
+        <Field label="Titulari maxim (implicit 5)" name="rosterMax" type="number" defaultValue={tournament?.rosterMax ?? ""} placeholder="5" />
+      </div>
+      <Field label="Rezerve maxim (implicit 2)" name="subsMax" type="number" defaultValue={tournament?.subsMax ?? ""} placeholder="2" />
+
       <details className="adm-details">
         <summary>Detalii extra — imagine, locație, FACEIT</summary>
         <div className="adm-details-body">
-          <div className="adm-grid-2">
-            <Field label="Imagine principală (URL)" name="imageUrl" defaultValue={tournament?.imageUrl ?? ""} placeholder="/ig/foto.jpg sau https://..." />
-            <Field label="Locație" name="location" defaultValue={tournament?.location ?? ""} placeholder="Chișinău" />
+          <div className="adm-field">
+            <label>Imagine principală</label>
+            <ImageUpload name="imageUrl" folder="tournaments" defaultValue={tournament?.imageUrl} />
           </div>
+          <Field label="Locație" name="location" defaultValue={tournament?.location ?? ""} placeholder="Chișinău" />
           <div className="adm-grid-2">
             <Field
               label="FACEIT Championship ID"

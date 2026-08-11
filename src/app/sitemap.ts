@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db, safe } from "./lib/db";
-import { tournaments } from "./lib/db/schema";
-import { POSTS } from "./lib/data";
+import { tournaments, games } from "./lib/db/schema";
+import { getPosts } from "./lib/db/queries/posts";
 import { SITE_URL } from "./lib/site";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +32,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = POSTS.map((p) => ({
+  const posts = await getPosts();
+  const blogRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
     url: `${SITE_URL}/blog/${p.slug}`,
     changeFrequency: "monthly",
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...tournamentRoutes, ...blogRoutes];
+  const gameRows = await safe(db.select({ slug: games.slug }).from(games), []);
+  const gameRoutes: MetadataRoute.Sitemap = gameRows.map((g) => ({
+    url: `${SITE_URL}/jocuri/${g.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...tournamentRoutes, ...blogRoutes, ...gameRoutes];
 }

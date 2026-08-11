@@ -6,7 +6,7 @@
 
 **Architecture:** Business actions enqueue typed messages in a Neon-backed outbox, then make a best-effort immediate delivery while a protected cron retries failures. React Email owns application templates, Neon Auth owns security tokens while using Resend as its email provider, and Resend Contacts/Segments/Topics own confirmed marketing delivery.
 
-**Tech Stack:** Next.js 16.2.6 App Router, React 19.2.4, TypeScript 5, Drizzle ORM 0.45, Neon serverless Postgres, Neon Auth 0.4.1-beta, Resend 6.17.2, React Email Components 1.0.12, React Email Render 2.1.0, Vitest 4.1.9.
+**Tech Stack:** Next.js 16.2.6 App Router, React 19.2.4, TypeScript 5, Drizzle ORM 0.45, Neon serverless Postgres, Neon Auth 0.4.1-beta, Resend 6.17.2, React Email 6.9.0, Vitest 4.1.9.
 
 ## Global Constraints
 
@@ -134,8 +134,7 @@ Expected: FAIL because `./token`, `./retry`, and the email schema exports do not
 Run:
 
 ```bash
-pnpm add resend@^6.17.2 @react-email/components@^1.0.12 @react-email/render@^2.1.0
-pnpm add -D react-email@^6.9.0
+pnpm add resend@^6.17.2 react-email@^6.9.0
 ```
 
 Add to `package.json`:
@@ -331,7 +330,7 @@ git commit -m "feat(email): add Resend foundation and persistence"
 - [ ] **Step 1: Write failing render tests**
 
 ```tsx
-import { render } from "@react-email/render";
+import { render } from "react-email";
 import { describe, expect, it } from "vitest";
 import { buildEmailMessage } from "./catalogue";
 
@@ -364,7 +363,7 @@ Expected: FAIL because the catalogue and templates do not exist.
 Implement the shell exactly once and compose every focused template through it:
 
 ```tsx
-import { Body, Button, Container, Head, Heading, Html, Hr, Img, Link, Preview, Section, Text } from "@react-email/components";
+import { Body, Button, Container, Head, Heading, Html, Hr, Img, Link, Preview, Section, Text } from "react-email";
 import type { ReactNode } from "react";
 
 export function EmailLayout({ preview, siteUrl, heading, children, cta }: {

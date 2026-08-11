@@ -1,9 +1,10 @@
 import {
   pgTable, pgEnum, serial, integer, text, boolean,
-  timestamp, jsonb, primaryKey, unique, check,
+  timestamp, jsonb, primaryKey, unique, check, index,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { AvatarConfig } from "../avatar";
+import type { EmailKind, EmailPayloadMap } from "../email/types";
 
 export const formatKind = pgEnum("format_kind", [
   "single_elim", "double_elim", "round_robin", "groups_ko", "swiss", "br_points",
@@ -58,14 +59,19 @@ export const teams = pgTable("teams", {
   logoUrl: text("logo_url"),
   captainPlayerId: integer("captain_player_id").references(() => players.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("teams_captain_idx").on(t.captainPlayerId)]);
 
 export const teamMembers = pgTable("team_members", {
   teamId: integer("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
   playerId: integer("player_id").notNull().references(() => players.id, { onDelete: "cascade" }),
   role: text("role", { enum: ["captain", "player", "sub"] }).notNull().default("player"),
   status: text("status", { enum: ["invited", "active"] }).notNull().default("active"),
-}, (t) => [primaryKey({ columns: [t.teamId, t.playerId] })]);
+}, (t) => [
+  primaryKey({ columns: [t.teamId, t.playerId] }),
+  // The PK leads with team_id, so "which teams is this player in?" (getMyTeams,
+  // every /cont render) has no usable index without this one.
+  index("team_members_player_idx").on(t.playerId),
+]);
 
 export const tournamentFormats = pgTable("tournament_formats", {
   id: serial("id").primaryKey(),
@@ -93,6 +99,9 @@ export const tournaments = pgTable("tournaments", {
   status: tournamentStatus("status").notNull().default("open"),
   mode: tournamentMode("mode").notNull(),
   scoreMode: scoreMode("score_mode").notNull().default("score"),
+  // Turneele de dinaintea lansării platformei rămân în arhivă cu jucători și
+  // rezultate, dar nu alimentează clasamentul: acesta pornește de la zero.
+  countsForRanking: boolean("counts_for_ranking").notNull().default(true),
   formatId: integer("format_id").references(() => tournamentFormats.id),
   winnerPlayerId: integer("winner_player_id").references(() => players.id),
   winnerTeamId: integer("winner_team_id").references(() => teams.id),
@@ -115,7 +124,10 @@ export const tournaments = pgTable("tournaments", {
   recap: text("recap"),
   bracketData: jsonb("bracket_data").$type<BracketData>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("tournaments_game_idx").on(t.gameId),
+  index("tournaments_format_idx").on(t.formatId),
+]);
 
 export const tournamentEntries = pgTable("tournament_entries", {
   id: serial("id").primaryKey(),
@@ -127,6 +139,9 @@ export const tournamentEntries = pgTable("tournament_entries", {
   check("entry_one_participant", sql`(${t.playerId} is null) <> (${t.teamId} is null)`),
   unique("entry_unique_player").on(t.tournamentId, t.playerId),
   unique("entry_unique_team").on(t.tournamentId, t.teamId),
+  // Both uniques lead with tournament_id; these cover the reverse lookups.
+  index("entries_player_idx").on(t.playerId),
+  index("entries_team_idx").on(t.teamId),
 ]);
 
 export const registrationStatus = pgEnum("registration_status", ["pending", "approved", "rejected"]);
@@ -164,7 +179,13 @@ export const registrations = pgTable("registrations", {
   rejectReason: text("reject_reason"),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("registrations_tournament_idx").on(t.tournamentId),
+  index("registrations_player_idx").on(t.playerId),
+  index("registrations_team_idx").on(t.teamId),
+  // getEnrollmentForUser(tournamentId, userId) on every enrollment page render.
+  index("registrations_tournament_user_idx").on(t.tournamentId, t.userId),
+]);
 
 export const registrationSlots = pgTable("registration_slots", {
   id: serial("id").primaryKey(),
@@ -179,7 +200,10 @@ export const registrationSlots = pgTable("registration_slots", {
   discord: text("discord"),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("slots_registration_idx").on(t.registrationId),
+  index("slots_player_idx").on(t.playerId),
+]);
 
 export const matches = pgTable("matches", {
   id: serial("id").primaryKey(),
@@ -199,7 +223,10 @@ export const matches = pgTable("matches", {
   startsAt: timestamp("starts_at", { withTimezone: true }),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("matches_tournament_idx").on(t.tournamentId),
+  index("matches_winner_entry_idx").on(t.winnerEntryId),
+]);
 
 export const matchParticipants = pgTable("match_participants", {
   id: serial("id").primaryKey(),
@@ -210,7 +237,11 @@ export const matchParticipants = pgTable("match_participants", {
   placement: integer("placement"),
   points: integer("points"),
   isWinner: boolean("is_winner").notNull().default(false),
-}, (t) => [unique("mp_unique_slot").on(t.matchId, t.slot)]);
+}, (t) => [
+  // match_id is already covered as the leading column of mp_unique_slot.
+  unique("mp_unique_slot").on(t.matchId, t.slot),
+  index("mp_entry_idx").on(t.entryId),
+]);
 
 export const partners = pgTable("partners", {
   id: serial("id").primaryKey(),
@@ -222,6 +253,36 @@ export const partners = pgTable("partners", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Roster-ul oficial BLG Hub (pagina /echipa), administrat din /admin/roster.
+export const rosterMembers = pgTable("roster_members", {
+  id: serial("id").primaryKey(),
+  handle: text("handle").notNull().unique(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  game: text("game").notNull().default("CS2"),
+  initials: text("initials").notNull(),
+  accent: text("accent").notNull().default("#6B5797"),
+  status: text("status"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Articole blog / recap-uri, administrate din /admin/blog.
+export const posts = pgTable("posts", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  tag: text("tag").notNull().default("RECAP"),
+  gameSlug: text("game_slug"),
+  excerpt: text("excerpt").notNull(),
+  // paragrafe separate prin linie goală
+  body: text("body").notNull(),
+  imageUrl: text("image_url"),
+  readMinutes: integer("read_minutes"),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const playerRankingPoints = pgTable("player_ranking_points", {
   id: serial("id").primaryKey(),
   playerId: integer("player_id").notNull().references(() => players.id, { onDelete: "cascade" }),
@@ -230,7 +291,11 @@ export const playerRankingPoints = pgTable("player_ranking_points", {
   points: integer("points").notNull(),
   placement: integer("placement").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("ranking_player_idx").on(t.playerId),
+  index("ranking_tournament_idx").on(t.tournamentId),
+  index("ranking_game_idx").on(t.gameId),
+]);
 
 export const commentaryKind = pgEnum("commentary_kind", ["info", "score", "highlight"]);
 
@@ -241,7 +306,7 @@ export const commentary = pgTable("commentary", {
   kind: commentaryKind("kind").notNull().default("info"),
   author: text("author"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("commentary_match_idx").on(t.matchId)]);
 export type Commentary = typeof commentary.$inferSelect;
 
 export type Match = typeof matches.$inferSelect;
@@ -255,6 +320,9 @@ export type TournamentFormat = typeof tournamentFormats.$inferSelect;
 export type Tournament = typeof tournaments.$inferSelect;
 export type TournamentEntry = typeof tournamentEntries.$inferSelect;
 
+export type RosterMember = typeof rosterMembers.$inferSelect;
+export type Post = typeof posts.$inferSelect;
+
 export type Partner = typeof partners.$inferSelect;
 export type NewPartner = typeof partners.$inferInsert;
 export type PlayerRankingPoint = typeof playerRankingPoints.$inferSelect;
@@ -265,3 +333,108 @@ export type Registration = Omit<typeof registrations.$inferSelect, "roster"> & {
 export type NewRegistration = typeof registrations.$inferInsert;
 export type RegistrationSlot = typeof registrationSlots.$inferSelect;
 export type NewRegistrationSlot = typeof registrationSlots.$inferInsert;
+
+export const newsletterSubscriptions = pgTable("newsletter_subscriptions", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  status: text("status", { enum: ["pending", "active", "unsubscribed", "suppressed"] })
+    .notNull()
+    .default("pending"),
+  confirmationTokenHash: text("confirmation_token_hash"),
+  confirmationExpiresAt: timestamp("confirmation_expires_at", { withTimezone: true }),
+  consentedAt: timestamp("consented_at", { withTimezone: true }),
+  unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  source: text("source").notNull().default("homepage"),
+  resendContactId: text("resend_contact_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const emailPreferences = pgTable("email_preferences", {
+  playerId: integer("player_id")
+    .primaryKey()
+    .references(() => players.id, { onDelete: "cascade" }),
+  teamInvites: boolean("team_invites").notNull().default(true),
+  tournamentUpdates: boolean("tournament_updates").notNull().default(true),
+  checkinReminders: boolean("checkin_reminders").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const emailOutbox = pgTable("email_outbox", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").$type<EmailKind>().notNull(),
+  recipient: text("recipient").notNull(),
+  payload: jsonb("payload").$type<EmailPayloadMap[EmailKind]>().notNull(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  status: text("status", { enum: ["pending", "processing", "sent", "failed", "cancelled"] })
+    .notNull()
+    .default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  lastError: text("last_error"),
+  resendEmailId: text("resend_email_id").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  // Drives the cron claim: filter on status, order by next_attempt_at.
+  index("outbox_claim_idx").on(t.status, t.nextAttemptAt),
+]);
+
+export const contactMessages = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  topic: text("topic").notNull(),
+  message: text("message").notNull(),
+  status: text("status", { enum: ["received", "notified", "failed"] })
+    .notNull()
+    .default("received"),
+  notificationOutboxId: integer("notification_outbox_id").references(() => emailOutbox.id, {
+    onDelete: "set null",
+  }),
+  acknowledgmentOutboxId: integer("acknowledgment_outbox_id").references(() => emailOutbox.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const publicActionRateLimits = pgTable(
+  "public_action_rate_limits",
+  {
+    id: serial("id").primaryKey(),
+    scope: text("scope", {
+      enum: [
+        "newsletter", "contact", "auth-reset", "auth-verification",
+        "auth-signin", "auth-signup", "team-invite",
+      ],
+    }).notNull(),
+    fingerprintHash: text("fingerprint_hash").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(1),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("rate_limit_scope_fingerprint_window").on(
+      table.scope,
+      table.fingerprintHash,
+      table.windowStart,
+    ),
+  ],
+);
+
+export const emailWebhookEvents = pgTable("email_webhook_events", {
+  id: serial("id").primaryKey(),
+  svixId: text("svix_id").notNull().unique(),
+  type: text("type").notNull(),
+  resendEmailId: text("resend_email_id"),
+  resendContactId: text("resend_contact_id"),
+  providerCreatedAt: timestamp("provider_created_at", { withTimezone: true }).notNull(),
+  processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type NewsletterSubscription = typeof newsletterSubscriptions.$inferSelect;
+export type EmailPreference = typeof emailPreferences.$inferSelect;
+export type EmailOutboxItem = typeof emailOutbox.$inferSelect;
+export type ContactMessage = typeof contactMessages.$inferSelect;

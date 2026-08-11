@@ -224,7 +224,7 @@ async function main() {
 
   for (const p of PAST) {
     // winner reference: prefer a real seeded team, else create a solo player if named
-    let winnerTeamId: number | null = p.winnerTeam ? teamIdByName.get(p.winnerTeam) ?? null : null;
+    const winnerTeamId: number | null = p.winnerTeam ? teamIdByName.get(p.winnerTeam) ?? null : null;
     let winnerPlayerId: number | null = null;
     if (!winnerTeamId && p.winnerPlayer) {
       const [pl] = await db.insert(players).values({ name: p.winnerPlayer }).returning();

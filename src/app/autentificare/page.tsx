@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
+import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata = { title: "Autentificare - BLG Hub", robots: { index: false } };
 
 export default async function AutentificarePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; faceit?: string }>;
 }) {
-  const { tab = "login" } = await searchParams;
+  const { tab = "login", faceit } = await searchParams;
   const isSignup = tab === "signup";
+  const isForgot = tab === "forgot";
 
   return (
     <>
@@ -18,7 +20,9 @@ export default async function AutentificarePage({
         <h1>
           {isSignup
             ? <>Cont <span className="accent">nou</span></>
-            : <>Bine ai <span className="accent">revenit</span></>}
+            : isForgot
+              ? <>Recuperează <span className="accent">accesul</span></>
+              : <>Bine ai <span className="accent">revenit</span></>}
         </h1>
       </section>
 
@@ -28,7 +32,7 @@ export default async function AutentificarePage({
             <Link
               href="/autentificare?tab=login"
               className="nav-pill"
-              data-active={!isSignup}
+              data-active={!isSignup && !isForgot}
             >
               Intră în cont
             </Link>
@@ -41,7 +45,14 @@ export default async function AutentificarePage({
             </Link>
           </div>
 
-          {isSignup ? <SignupForm /> : <LoginForm />}
+          {isSignup ? <SignupForm /> : isForgot ? <ForgotPasswordForm /> : <LoginForm />}
+
+          {faceit === "sesiune" && (
+            <p className="auth-google-err">
+              Sesiunea BLG nu a fost găsită după revenirea din FACEIT. Intră din nou în cont,
+              apoi conectează FACEIT din pagina Contul meu.
+            </p>
+          )}
 
           {isSignup && (
             <p style={{ textAlign: "center", marginTop: 24, color: "var(--fg-3)" }}>

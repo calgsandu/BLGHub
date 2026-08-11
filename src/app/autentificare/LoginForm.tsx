@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInAction, type AuthFormState } from "../lib/auth/actions";
 import { GoogleAuth } from "./GoogleAuth";
@@ -32,7 +33,7 @@ export function LoginForm() {
       <GoogleAuth />
 
       <div style={{ display: "flex", justifyContent: "center", marginTop: 20, fontSize: 13, color: "var(--fg-3)" }}>
-        <a href="#" style={{ color: "var(--fg-3)" }}>Am uitat parola</a>
+        <Link href="/autentificare?tab=forgot" style={{ color: "var(--fg-3)" }}>Am uitat parola</Link>
       </div>
     </form>
   );

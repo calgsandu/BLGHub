@@ -1,8 +1,12 @@
 import { TeamReveal } from "../components/TeamReveal";
+import { getRosterPlayers } from "../lib/db/queries/roster";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Echipă - BLG Hub" };
 
-export default function EchipaPage() {
+export default async function EchipaPage() {
+  const roster = await getRosterPlayers();
   return (
     <>
       <section className="page-hero">
@@ -12,7 +16,7 @@ export default function EchipaPage() {
 
       <div className="ls-wrap">
         <section className="ls-section">
-          <TeamReveal />
+          <TeamReveal players={roster} />
         </section>
       </div>
     </>

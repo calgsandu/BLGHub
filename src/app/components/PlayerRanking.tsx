@@ -13,16 +13,18 @@ function scaleBars(values: number[]): (v: number) => number {
 }
 
 export async function PlayerRanking({
-  limit, gameSlug = "cs2", showHeader = true,
+  limit, gameSlug = "cs2", gameName = "CS2", showHeader = true,
 }: {
   limit?: number;
   gameSlug?: string;
+  gameName?: string;
   showHeader?: boolean;
 }) {
   const blg = await getPlayerRanking(gameSlug);
   // Until tournaments produce BLG points, show a live ladder of Moldovan
-  // players ranked by current FACEIT CS2 ELO.
-  const useFaceit = blg.length === 0;
+  // players ranked by current FACEIT CS2 ELO. FACEIT covers only CS2, so the
+  // fallback never applies to other games — those get an empty state instead.
+  const useFaceit = blg.length === 0 && gameSlug === "cs2";
   const faceit = useFaceit ? await getMoldovaRanking(limit ? Math.max(limit, 10) : 10) : [];
 
   const total = useFaceit ? faceit.length : blg.length;
@@ -33,14 +35,30 @@ export async function PlayerRanking({
         <p className="ls-sub">
           {useFaceit
             ? "Live, după ELO FACEIT (CS2)."
-            : "Puncte din turnee, după mărimea lor. CS2."}
+            : `Puncte din turnee, după mărimea lor. ${gameName}.`}
         </p>
       </div>
       {limit && total > limit && (
-        <Link href="/clasament" className="ls-ghost-btn">Vezi tot clasamentul →</Link>
+        <Link href={`/clasament?joc=${gameSlug}`} className="ls-ghost-btn">Vezi tot clasamentul →</Link>
       )}
     </div>
   ) : null;
+
+  if (!useFaceit && blg.length === 0) {
+    return (
+      <section className="ls-section">
+        {Header}
+        <div className="lb-empty">
+          <span className="lb-empty-mark" aria-hidden>⌁</span>
+          <div className="lb-empty-text">
+            <strong>Clasamentul {gameName} e gol.</strong>
+            <span>Primul turneu oficial deschide clasamentul.</span>
+          </div>
+          <Link href="/turnee" className="ls-ghost-btn">Intră în clasament →</Link>
+        </div>
+      </section>
+    );
+  }
 
   if (useFaceit) {
     const rows = limit ? faceit.slice(0, limit) : faceit;
@@ -65,7 +83,7 @@ export async function PlayerRanking({
       rank: r.rank,
       name: r.nickname,
       avatar: r.avatar,
-      sub: <><MdFlag size={9} /> Moldova</>,
+      sub: <><MdFlag size={12} /> Moldova</>,
       primary: r.elo.toLocaleString("en-US"),
       barPct: bar(r.elo),
       badge: <LevelBadge level={r.skillLevel} />,

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 type Cta = { href: string; label: string; external?: boolean };
 type Props = {
@@ -43,11 +44,7 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
   // latest loop closure, reachable from handlers without re-subscribing
   const stepRef = useRef<() => void>(() => {});
   const [started, setStarted] = useState(false);
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;

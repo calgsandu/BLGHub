@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
+import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Team } from "../../lib/db/schema";
 
@@ -16,7 +17,10 @@ export function TeamForm({
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={team?.name} />
       <Field label="Tag" name="tag" defaultValue={team?.tag ?? ""} />
-      <Field label="URL logo" name="logoUrl" defaultValue={team?.logoUrl ?? ""} />
+      <div className="adm-field">
+        <label>Logo</label>
+        <ImageUpload name="logoUrl" folder="teams" defaultValue={team?.logoUrl} />
+      </div>
       <div className="adm-form-actions"><SubmitButton>{team ? "Salvează" : "Adaugă echipă"}</SubmitButton></div>
     </form>
   );

@@ -25,3 +25,15 @@ export function nextAfterApproval(slotsAvailable: boolean): "approved" | "waitli
 export function isRosterComplete(confirmed: number, min: number): boolean {
   return confirmed >= min;
 }
+
+/** Rolul unui slot nou: titular dacă mai e loc, altfel rezervă, altfel null (roster plin). */
+export function pickSlotRole(
+  titulari: number,
+  subs: number,
+  maxTitulari: number,
+  maxSubs: number,
+): "player" | "sub" | null {
+  if (titulari < maxTitulari) return "player";
+  if (subs < maxSubs) return "sub";
+  return null;
+}

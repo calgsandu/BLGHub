@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
-import { RefreshCw, Unlink } from "lucide-react";
-import { refreshFaceit, unlinkFaceit } from "./actions";
+import { Unlink } from "lucide-react";
+import { FaceitMark } from "../components/BrandMarks";
+import { unlinkFaceit } from "./actions";
 
 type LinkedFaceit = {
   nickname: string;
@@ -14,7 +14,10 @@ export function FaceitCard({ linked }: { linked: LinkedFaceit | null }) {
     return (
       <div className="acc-conn-row">
         <div className="acc-conn-info">
-          <span className="acc-conn-provider">FACEIT</span>
+          <span className="acc-conn-provider acc-conn-provider-faceit">
+            <FaceitMark />
+            FACEIT
+          </span>
           <span className="acc-conn-value">
             {linked.nickname}
             {linked.elo != null && <span className="acc-sub"> · {linked.elo} ELO</span>}
@@ -24,11 +27,6 @@ export function FaceitCard({ linked }: { linked: LinkedFaceit | null }) {
           </span>
         </div>
         <div className="acc-conn-actions">
-          <form action={refreshFaceit}>
-            <button type="submit" className="acc-btn-ghost acc-btn-sm" title="Actualizează elo/level">
-              <RefreshCw size={14} aria-hidden /> Actualizează
-            </button>
-          </form>
           <form action={unlinkFaceit}>
             <button type="submit" className="acc-btn-ghost acc-btn-sm" title="Dezleagă contul FACEIT">
               <Unlink size={14} aria-hidden /> Dezleagă
@@ -42,13 +40,17 @@ export function FaceitCard({ linked }: { linked: LinkedFaceit | null }) {
   return (
     <div className="acc-conn-row" data-unlinked>
       <div className="acc-conn-info">
-        <span className="acc-conn-provider">FACEIT</span>
+        <span className="acc-conn-provider acc-conn-provider-faceit">
+          <FaceitMark />
+          FACEIT
+        </span>
         <span className="acc-sub">Neconectat</span>
       </div>
       <div className="acc-conn-actions">
-        <Link href="/api/faceit/start" prefetch={false} className="acc-btn acc-btn-sm">
-          Login cu FACEIT →
-        </Link>
+        <a href="/api/faceit/start" className="acc-btn acc-btn-sm acc-btn-faceit">
+          <FaceitMark />
+          Conectează FACEIT
+        </a>
       </div>
     </div>
   );

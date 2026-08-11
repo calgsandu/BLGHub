@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
 import { auth } from "./server";
 
-export type AuthUser = { id: string; email: string; name?: string | null };
+export type AuthUser = {
+  id: string;
+  email: string;
+  name?: string | null;
+  emailVerified?: boolean;
+};
 
 /** Current Neon Auth user (server-side), or null when unauthenticated. */
 export async function getCurrentUser(): Promise<AuthUser | null> {
@@ -26,10 +31,21 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   return list.includes(email.trim().toLowerCase());
 }
 
-/** Require an admin user: redirect to login if anonymous, to home if not an admin. */
+/**
+ * Require an admin user: redirect to login if anonymous, to home if not an admin,
+ * to the verification screen if the address itself is not yet proven.
+ *
+ * Admin comes from the ADMIN_EMAILS allowlist keyed on the session's email, and
+ * sign-up is open and never enforces verification. Without the emailVerified gate,
+ * any allowlisted address that has no account yet can be claimed by whoever signs
+ * up with it first — a full admin takeover with no credentials required.
+ */
 export async function requireAdmin(): Promise<AuthUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/autentificare");
   if (!isAdminEmail(user.email)) redirect("/");
+  if (!user.emailVerified) {
+    redirect(`/autentificare/verifica?email=${encodeURIComponent(user.email)}`);
+  }
   return user;
 }

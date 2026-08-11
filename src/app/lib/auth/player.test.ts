@@ -23,7 +23,7 @@ beforeEach(() => {
 
 describe("createOrLinkPlayer path selection", () => {
   it("returns existing player id when userId already linked", async () => {
-    (db as any).select = mockSelect;
+    (db as unknown as Record<string, unknown>).select = mockSelect;
     mockSelect.mockReturnValue({
       from: () => ({ where: () => Promise.resolve([{ id: 42 }]) }),
     });

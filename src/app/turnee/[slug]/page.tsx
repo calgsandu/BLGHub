@@ -71,14 +71,15 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const run = championRun(tn.bracketData ?? null, tn.winner);
   const recapParas = (tn.recap ?? "").split("\n").map((p) => p.trim()).filter(Boolean);
 
-  const ribbon: { k: string; v: string }[] = [
-    { k: "Data", v: dateStr ?? "—" },
-    { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots}` : "—" },
-    { k: "Format", v: tn.format ?? "—" },
-    { k: "Fond premii", v: tn.prize ?? "—" },
-    { k: "Taxă", v: tn.entryFee ?? "—" },
-    { k: "Locație", v: tn.location ?? "—" },
-  ];
+  // Only real data makes it into the ribbon — empty "—" cells read as unfinished.
+  const ribbon: { k: string; v: string; gold?: boolean }[] = [
+    { k: "Data", v: dateStr ? (timeStr ? `${dateStr} · ${timeStr}` : dateStr) : "" },
+    { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots}` : "" },
+    { k: "Format", v: tn.format ?? "" },
+    { k: "Fond premii", v: tn.prize ?? "", gold: true },
+    { k: "Taxă", v: tn.entryFee ?? "" },
+    { k: "Locație", v: tn.location ?? "" },
+  ].filter((m) => m.v);
 
   return (
     <article className="tdx" style={{ ["--card-tint" as string]: g?.tint ?? "#6B5797" } as React.CSSProperties}>
@@ -97,10 +98,11 @@ export default async function TournamentDetailPage({ params }: { params: Promise
           <Link href="/turnee" className="tdx-back">← Toate turneele</Link>
           <h1 className="tdx-title">{tn.name}</h1>
           <div className="tdx-hero-tags">
+            <span className="tdx-pill game">{g?.short ?? tn.gameSlug} · {tn.mode === "solo" ? "SOLO" : "ECHIPE"}</span>
             {tn.status === "past" ? (
               <span className="tdx-pill done">Încheiat</span>
             ) : (
-              <span className="tdx-pill open">Înscrieri deschise</span>
+              <span className="tdx-pill open"><span className="dot" aria-hidden />Înscrieri deschise</span>
             )}
             {champ && (
               <span className="tdx-champ-ribbon">
@@ -117,7 +119,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
       <div className="tdx-ribbon">
         <div className="tdx-ribbon-inner">
           {ribbon.map((m) => (
-            <div className="tdx-ribbon-cell" key={m.k}>
+            <div className={`tdx-ribbon-cell${m.gold ? " gold" : ""}`} key={m.k}>
               <span className="k">{m.k}</span>
               <span className="v">{m.v}</span>
             </div>
@@ -214,9 +216,17 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
       {isOpen && (
         <div className="tdx-cta-wrap">
-          <Link href={`/turnee/${tn.slug}/inscriere`} className="btn-primary tdx-cta">
-            Înscrie-te<span className="arrow">→</span>
-          </Link>
+          <div className="tdx-join">
+            <div className="tdx-join-info">
+              <span className="k">Înscrieri deschise</span>
+              <span className="v">
+                {dateStr ? `Start ${dateStr}${timeStr ? ` · ${timeStr}` : ""}` : "Locuri limitate"}
+              </span>
+            </div>
+            <Link href={`/turnee/${tn.slug}/inscriere`} className="btn-primary tdx-cta">
+              Înscrie-te<span className="arrow">→</span>
+            </Link>
+          </div>
         </div>
       )}
     </article>

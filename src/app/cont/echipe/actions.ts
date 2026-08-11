@@ -6,6 +6,8 @@ import { db } from "../../lib/db/index";
 import { teams, teamMembers, players } from "../../lib/db/schema";
 import { requireUser } from "../../lib/auth/session";
 import { getPlayerByUserId } from "../../lib/db/queries/account";
+import { queueTeamInvitation } from "../../lib/email/events";
+import { checkPublicRateLimit } from "../../lib/email/rate-limit";
 
 export type TeamActionState = { error?: string; ok?: boolean };
 
@@ -39,16 +41,54 @@ export async function createTeam(
   redirect(`/cont/echipe/${team.id}`);
 }
 
+export async function updateTeamLogo(
+  teamId: number,
+  _prev: TeamActionState,
+  formData: FormData,
+): Promise<TeamActionState> {
+  const user = await requireUser();
+  const captain = await getPlayerByUserId(user.id);
+  if (!captain) return { error: "Profil negăsit." };
+
+  const [team] = await db.select({ captainPlayerId: teams.captainPlayerId, name: teams.name }).from(teams).where(eq(teams.id, teamId));
+  if (!team) return { error: "Echipă inexistentă." };
+  if (team.captainPlayerId !== captain.id) return { error: "Doar căpitanul poate schimba logo-ul." };
+
+  const logoUrl = String(formData.get("logoUrl") ?? "").trim();
+  await db.update(teams).set({ logoUrl: logoUrl || null }).where(eq(teams.id, teamId));
+
+  revalidatePath("/cont/echipe");
+  revalidatePath(`/cont/echipe/${teamId}`);
+  return { ok: true };
+}
+
 export async function inviteMember(teamId: number, email: string): Promise<TeamActionState> {
   const user = await requireUser();
   const captain = await getPlayerByUserId(user.id);
   if (!captain) return { error: "Profil negăsit." };
 
-  const [team] = await db.select({ captainPlayerId: teams.captainPlayerId }).from(teams).where(eq(teams.id, teamId));
+  const [team] = await db
+    .select({ captainPlayerId: teams.captainPlayerId, name: teams.name })
+    .from(teams)
+    .where(eq(teams.id, teamId));
   if (!team) return { error: "Echipă inexistentă." };
   if (team.captainPlayerId !== captain.id) return { error: "Doar căpitanul poate invita membri." };
 
-  const [target] = await db.select({ id: players.id }).from(players).where(eq(players.email, email.trim().toLowerCase()));
+  // Răspunsul spune dacă un email are sau nu cont, deci formularul e un oracol de
+  // enumerare. Căpitanii au nevoie de mesajul explicit, așa că îl păstrăm și
+  // limităm în schimb debitul: 10 verificări/oră nu se pot folosi la scrapat.
+  const allowed = await checkPublicRateLimit({
+    scope: "team-invite",
+    identifiers: [`player:${captain.id}`],
+    limit: 10,
+    windowMs: 60 * 60_000,
+  });
+  if (!allowed) return { error: "Prea multe invitații. Încearcă din nou peste o oră." };
+
+  const [target] = await db
+    .select({ id: players.id, name: players.name, email: players.email })
+    .from(players)
+    .where(eq(players.email, email.trim().toLowerCase()));
   if (!target) return { error: "Nu există cont cu acest email. Userul trebuie să-și creeze cont mai întâi." };
 
   const [existing] = await db
@@ -63,6 +103,16 @@ export async function inviteMember(teamId: number, email: string): Promise<TeamA
     role: "player",
     status: "invited",
   });
+
+  if (target.email) {
+    await queueTeamInvitation({
+      teamId,
+      teamName: team.name,
+      recipientPlayerId: target.id,
+      recipient: target.email,
+      recipientName: target.name,
+    }).catch(() => undefined);
+  }
 
   revalidatePath(`/cont/echipe/${teamId}`);
   return { ok: true };

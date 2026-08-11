@@ -11,6 +11,7 @@ import type { ActionState } from "../../lib/admin/validation";
 import {
   closeCheckin, hasFreeSlot, markApproved, markWaitlisted, promoteFromWaitlist,
 } from "../../lib/db/queries/enrollment";
+import { queueRegistrationEvent } from "../../lib/email/events";
 
 // neon-http driver has no interactive transactions — inserts are sequential.
 export async function approveRegistration(id: number): Promise<ActionState> {
@@ -22,6 +23,7 @@ export async function approveRegistration(id: number): Promise<ActionState> {
   // Turneu plin → lista de așteptare, nu entry.
   if (!(await hasFreeSlot(reg.tournamentId))) {
     await markWaitlisted(reg.id, reg.tournamentId);
+    await queueRegistrationEvent("registration-waitlisted", id).catch(() => undefined);
     revalidatePath("/admin/registrations");
     revalidatePath(`/admin/registrations/${id}`);
     return { ok: true };
@@ -84,6 +86,7 @@ export async function approveRegistration(id: number): Promise<ActionState> {
     }
 
     await markApproved(id, entryId);
+    await queueRegistrationEvent("registration-approved", id).catch(() => undefined);
   } catch (e) {
     return {
       error: /unique|duplicate/i.test(String(e))
@@ -105,9 +108,13 @@ export async function rejectRegistration(id: number, reason: string): Promise<Ac
     .update(registrations)
     .set({ status: "rejected", state: "rejected", rejectReason: reason.trim() || null, reviewedAt: new Date() })
     .where(eq(registrations.id, id));
+  await queueRegistrationEvent("registration-rejected", id).catch(() => undefined);
   // Reject pe o înscriere aprobată eliberează un loc → promovează waitlist-ul.
   if (reg.state === "approved" || reg.state === "waitlisted") {
-    await promoteFromWaitlist(reg.tournamentId);
+    const promotedId = await promoteFromWaitlist(reg.tournamentId);
+    if (promotedId) {
+      await queueRegistrationEvent("registration-promoted", promotedId).catch(() => undefined);
+    }
   }
   revalidatePath("/admin/registrations");
   revalidatePath(`/admin/registrations/${id}`);
@@ -117,7 +124,10 @@ export async function rejectRegistration(id: number, reason: string): Promise<Ac
 /** Buton admin: închide check-in-ul — no-show pentru neconfirmați + promovare waitlist. */
 export async function closeCheckinAction(tournamentId: number): Promise<ActionState> {
   await requireAdmin();
-  await closeCheckin(tournamentId);
+  const result = await closeCheckin(tournamentId);
+  for (const promotedId of result.promotedIds) {
+    await queueRegistrationEvent("registration-promoted", promotedId).catch(() => undefined);
+  }
   revalidatePath("/admin/registrations");
   revalidatePath("/admin/tournaments");
   return { ok: true };

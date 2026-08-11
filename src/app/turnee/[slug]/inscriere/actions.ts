@@ -7,11 +7,16 @@ import { requireUser } from "../../../lib/auth/session";
 import { createOrLinkPlayer } from "../../../lib/auth/player";
 import { getPlayerByUserId, getMyTeams } from "../../../lib/db/queries/account";
 import {
-  checkInRegistration, confirmSlot, createEnrollment, getEnrollmentByToken,
-  getEnrollmentForUser, leaveSlot, submitEnrollment, withdrawEnrollment,
+  checkInRegistration, confirmSlot, createEnrollment, duplicateParticipantError,
+  getEnrollmentByToken, getEnrollmentForUser, leaveSlot, submitEnrollment, withdrawEnrollment,
 } from "../../../lib/db/queries/enrollment";
 import { checkEligibility } from "../../../lib/tournament/eligibility";
 import { isCheckinOpen } from "../../../lib/tournament/checkin";
+import {
+  loadRegistrationEmailContext,
+  queueRegistrationEvent,
+  queueRegistrationEventFromContext,
+} from "../../../lib/email/events";
 
 export type EnrollActionState = { error?: string; ok?: boolean };
 
@@ -52,10 +57,17 @@ export async function startEnrollment(
     }
   }
 
+  const duplicate = await duplicateParticipantError(t, player.id, input.teamId);
+  if (duplicate) return { error: duplicate };
+
   const regId = await createEnrollment({
     tournament: t, player, userId: user.id, userEmail: user.email, teamId: input.teamId,
   });
-  if (t.mode === "solo") await submitEnrollment(regId);
+  if (t.mode === "solo") {
+    const error = await submitEnrollment(regId);
+    if (error) return { error };
+    await queueRegistrationEvent("registration-submitted", regId).catch(() => undefined);
+  }
 
   revalidatePath(enrollPath(t.slug));
   return { ok: true };
@@ -90,6 +102,7 @@ export async function submitMyEnrollment(
   if (!view) return { error: "Înscriere inexistentă." };
   const err = await submitEnrollment(view.registration.id);
   if (err) return { error: err };
+  await queueRegistrationEvent("registration-submitted", view.registration.id).catch(() => undefined);
   revalidatePath(enrollPath(view.tournament.slug));
   return { ok: true };
 }
@@ -119,6 +132,7 @@ export async function checkInMyEnrollment(
   }
   const err = await checkInRegistration(view.registration.id);
   if (err) return { error: err };
+  await queueRegistrationEvent("checkin-confirmed", view.registration.id).catch(() => undefined);
   revalidatePath(enrollPath(view.tournament.slug));
   revalidatePath("/cont");
   return { ok: true };
@@ -134,7 +148,11 @@ export async function withdrawMyEnrollment(
   if (["approved", "checked_in"].includes(view.registration.state)) {
     return { error: "Înscrierea e aprobată — contactează un admin pentru retragere." };
   }
+  const emailContext = await loadRegistrationEmailContext(view.registration.id);
   await withdrawEnrollment(view.registration.id);
+  if (emailContext) {
+    await queueRegistrationEventFromContext("registration-withdrawn", emailContext).catch(() => undefined);
+  }
   revalidatePath(enrollPath(view.tournament.slug));
   return { ok: true };
 }

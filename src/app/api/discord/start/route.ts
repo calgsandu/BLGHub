@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
   await requireUser(); // trebuie să fii logat ca să legi Discord
   const origin = req.nextUrl.origin;
   if (!discordConfigured()) {
-    return NextResponse.redirect(`${origin}/cont?discord=neconfigurat`);
+    return NextResponse.redirect(`${origin}/cont/setari?discord=neconfigurat#conexiuni`);
   }
   const state = crypto.randomUUID();
   (await cookies()).set("discord_oauth_state", state, {

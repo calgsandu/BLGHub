@@ -1,26 +1,33 @@
 import Link from "next/link";
 import {
-  ChevronDown, Crown, IdCard, LockKeyhole, Pencil, Swords, Trophy, Users,
+  ArrowUpRight,
+  BellRing,
+  Pencil,
+  Radio,
+  Swords,
+  Trophy,
+  Users,
 } from "lucide-react";
-import { getCurrentUser, isAdminEmail } from "../lib/auth/session";
+import { getCurrentUser } from "../lib/auth/session";
 import {
-  getPlayerByUserId, getMyRegistrations, getMyTotalPoints,
-  getMyPrizeTournaments, getMyTeams, getTeamMemberships, getPendingInvitations,
+  getPlayerByUserId,
+  getMyRegistrations,
+  getMyTotalPoints,
+  getMyPrizeTournaments,
+  getMyTeams,
+  getTeamMemberships,
+  getPendingInvitations,
   getRecentTournaments,
 } from "../lib/db/queries/account";
 import { getTeamCardStats } from "../lib/db/queries/teams";
 import { getPlayerMatchStats } from "../lib/db/queries/players";
-import { LogoutButton } from "../components/LogoutButton";
 import { BlgAvatar } from "../components/BlgAvatar";
 import { CountUp } from "../components/CountUp";
 import { RateRing, WinLossStrip } from "../components/StatViz";
 import { TeamBadge } from "../components/TeamBadge";
 import { toClientAvatarConfig } from "../lib/avatar";
 import { isCheckinOpen } from "../lib/tournament/checkin";
-import { ConnectionsCard } from "./ConnectionsCard";
 import { FaceitStatsCard } from "./FaceitStatsCard";
-import { ProfileForm } from "./ProfileForm";
-import { SecurityForm } from "./SecurityForm";
 import { NotificationsPanel, type NotificationItem } from "./NotificationsPanel";
 
 export const dynamic = "force-dynamic";
@@ -43,14 +50,19 @@ function formatShortDate(date: Date): string {
   return date.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" });
 }
 
-function connMsg(provider: string, status: string): { text: string; tone: string } | undefined {
-  const map: Record<string, { text: string; tone: string }> = {
+function connectionMessage(provider: string, status: string): { text: string; tone: string } | undefined {
+  const messages: Record<string, { text: string; tone: string }> = {
     conectat: { text: `${provider} conectat cu succes.`, tone: "ok" },
     esec: { text: `Conectarea ${provider} a eșuat. Încearcă din nou.`, tone: "err" },
+    callback: { text: `${provider} nu a trimis codul OAuth înapoi.`, tone: "err" },
+    state: { text: `${provider} OAuth a pierdut sesiunea temporară. Reîncearcă din același browser.`, tone: "err" },
+    token: { text: `${provider} a refuzat schimbul de token. Verifică secretul și redirect URI.`, tone: "err" },
+    userinfo: { text: `${provider} nu a returnat profilul utilizatorului. Verifică scope-urile OAuth.`, tone: "err" },
+    profil: { text: "Profilul BLG nu există pentru acest cont. Reautentifică-te și încearcă din nou.", tone: "err" },
     duplicat: { text: `Acest cont ${provider} e deja legat de alt profil.`, tone: "err" },
     neconfigurat: { text: `${provider} OAuth nu e configurat pe server.`, tone: "err" },
   };
-  return map[status];
+  return messages[status];
 }
 
 export default async function ContPage({
@@ -59,17 +71,16 @@ export default async function ContPage({
   searchParams: Promise<{ discord?: string; faceit?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (!user) return null; // layout garantează sesiune
+  if (!user) return null;
 
   const { discord: discordStatus, faceit: faceitStatus } = await searchParams;
-  const connMsgs = [
-    discordStatus ? connMsg("Discord", discordStatus) : undefined,
-    faceitStatus ? connMsg("FACEIT", faceitStatus) : undefined,
-  ].filter((m): m is { text: string; tone: string } => !!m);
+  const connectionMessages = [
+    discordStatus ? connectionMessage("Discord", discordStatus) : undefined,
+    faceitStatus ? connectionMessage("FACEIT", faceitStatus) : undefined,
+  ].filter((message): message is { text: string; tone: string } => Boolean(message));
 
   const player = await getPlayerByUserId(user.id);
-
-  const [myRegs, myTeams, memberships, invitations, totalPoints, prizes, recentTournaments, matchStats] = player
+  const [registrations, captainTeams, memberships, invitations, totalPoints, prizes, recentTournaments, matchStats] = player
     ? await Promise.all([
         getMyRegistrations(user.id),
         getMyTeams(player.id),
@@ -82,260 +93,262 @@ export default async function ContPage({
       ])
     : [[], [], [], [], 0, [], [], { played: 0, won: 0, form: [] as boolean[] }];
 
-  const allTeams = [...myTeams.map((t) => ({ ...t, captain: true })), ...memberships.map((t) => ({ ...t, captain: false }))];
-  const teamStats = await getTeamCardStats(allTeams.map((t) => t.id));
-  const approvedCount = myRegs.filter((r) => r.status === "approved").length;
+  const teams = [
+    ...captainTeams.map((team) => ({ ...team, captain: true })),
+    ...memberships.map((team) => ({ ...team, captain: false })),
+  ];
+  const teamStats = await getTeamCardStats(teams.map((team) => team.id));
+  const approvedCount = registrations.filter((registration) => registration.status === "approved").length;
   const avatarConfig = toClientAvatarConfig(player?.avatarConfig);
-  const notifSeenAt = player?.notificationsSeenAt ?? null;
+  const notificationsSeenAt = player?.notificationsSeenAt ?? null;
   const winRate = matchStats.played > 0 ? (matchStats.won / matchStats.played) * 100 : null;
   const now = new Date();
 
-  const checkinRegs = myRegs.filter((r) => r.state === "approved" && isCheckinOpen(
-    { startsAt: r.tournamentStartsAt, checkinOpensAt: r.checkinOpensAt, checkinClosesAt: r.checkinClosesAt },
-    now,
-  ));
+  const checkins = registrations.filter((registration) =>
+    registration.state === "approved" && isCheckinOpen(
+      {
+        startsAt: registration.tournamentStartsAt,
+        checkinOpensAt: registration.checkinOpensAt,
+        checkinClosesAt: registration.checkinClosesAt,
+      },
+      now,
+    ),
+  );
 
   const notifications: NotificationItem[] = [
-    ...invitations.map((inv): NotificationItem => ({
-      id: `invite-${inv.teamId}`,
+    ...invitations.map((invitation): NotificationItem => ({
+      id: `invite-${invitation.teamId}`,
       title: "Invitație în echipă",
-      detail: `${inv.teamName} te-a invitat să te alături.`,
+      detail: `${invitation.teamName} te-a invitat să te alături.`,
       href: "/cont/echipe",
       at: "",
       unread: true,
     })),
-    ...myRegs
-      .filter((r) => r.status !== "pending" && r.reviewedAt)
-      .map((r): NotificationItem => ({
-        id: `registration-${r.id}`,
-        title: r.status === "approved" ? "Înscriere aprobată" : "Înscriere respinsă",
-        detail: r.tournamentName,
-        href: `/turnee/${r.tournamentSlug}`,
-        at: formatShortDate(r.reviewedAt!),
-        unread: !notifSeenAt || r.reviewedAt! > notifSeenAt,
+    ...registrations
+      .filter((registration) => registration.status !== "pending" && registration.reviewedAt)
+      .map((registration): NotificationItem => ({
+        id: `registration-${registration.id}`,
+        title: registration.status === "approved" ? "Înscriere aprobată" : "Înscriere respinsă",
+        detail: registration.tournamentName,
+        href: `/turnee/${registration.tournamentSlug}`,
+        at: formatShortDate(registration.reviewedAt!),
+        unread: !notificationsSeenAt || registration.reviewedAt! > notificationsSeenAt,
       })),
-    ...recentTournaments.map((t): NotificationItem => ({
-      id: `tournament-${t.id}`,
+    ...recentTournaments.map((tournament): NotificationItem => ({
+      id: `tournament-${tournament.id}`,
       title: "Turneu nou",
-      detail: t.name,
-      href: `/turnee/${t.slug}`,
-      at: formatShortDate(t.createdAt),
-      unread: !notifSeenAt || t.createdAt > notifSeenAt,
+      detail: tournament.name,
+      href: `/turnee/${tournament.slug}`,
+      at: formatShortDate(tournament.createdAt),
+      unread: !notificationsSeenAt || tournament.createdAt > notificationsSeenAt,
     })),
   ];
-  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const unreadCount = notifications.filter((notification) => notification.unread).length;
   const displayName = player?.gamertag || player?.name || user.name || user.email;
   const memberSince = player?.createdAt
     ? player.createdAt.toLocaleDateString("ro-RO", { month: "short", year: "numeric" })
     : null;
-  const cardId = player ? `BLG-${String(player.id).padStart(4, "0")}` : "BLG-0000";
+  const playerId = player ? `BLG-${String(player.id).padStart(4, "0")}` : "BLG-0000";
+  const playerRegion = player?.country?.toUpperCase() || "BLG HUB";
 
   return (
-    <div className="ct">
-      {/* Bara de comandă */}
-      <header className="ct-topbar">
-        <span className="ct-prompt" aria-hidden>PLAYER://<b>{displayName}</b></span>
-        <span className="ct-topbar-actions">
-          {isAdminEmail(user.email) && (
-            <Link href="/admin" className="ct-btn-ghost"><Crown size={13} aria-hidden /> Admin</Link>
-          )}
-          <LogoutButton className="ct-btn-ghost" />
-        </span>
-      </header>
-
-      {connMsgs.map((m, i) => (
-        <div key={i} className="ct-alert" data-tone={m.tone === "ok" ? "info" : "warn"}>
-          <span className="ct-alert-pulse" aria-hidden />
-          {m.text}
-        </div>
-      ))}
-
-      {/* Alerte critice deasupra oricărui modul */}
-      {checkinRegs.map((r) => (
-        <Link key={`ci-${r.id}`} href={`/turnee/${r.tournamentSlug}/inscriere`} className="ct-alert" data-tone="warn">
-          <span className="ct-alert-pulse" aria-hidden />
-          CHECK-IN DESCHIS: {r.tournamentName} — confirmă prezența
-        </Link>
-      ))}
-      {invitations.map((inv) => (
-        <Link key={`inv-${inv.teamId}`} href="/cont/echipe" className="ct-alert" data-tone="info">
-          <span className="ct-alert-pulse" aria-hidden />
-          {inv.teamName} te-a invitat în echipă — răspunde
-        </Link>
-      ))}
-
-      {/* Cardul de identitate */}
-      <section className="ct-idcard" aria-label="Card jucător">
-        <div className="ct-idcard-scan">
-          <div className="ct-idcard-avatar">
-            <BlgAvatar config={avatarConfig} label="Avatarul tău" />
-            <span className="ct-scanline" aria-hidden />
+    <div className="aw-page aw-overview">
+      {(connectionMessages.length > 0 || checkins.length > 0 || invitations.length > 0) && (
+        <section className="aw-action-rail" aria-label="Acțiuni importante">
+          <div className="aw-action-rail-label">
+            <Radio size={14} aria-hidden /> Live queue
           </div>
-          <Link href="/cont/avatar" className="ct-avatar-edit" aria-label="Editează avatarul">
-            <Pencil size={13} aria-hidden /> AVATAR
+          <div className="aw-action-rail-items">
+            {connectionMessages.map((message, index) => (
+              <div key={`${message.text}-${index}`} className="aw-action-item" data-tone={message.tone}>
+                <span className="aw-action-pulse" aria-hidden />
+                <span>{message.text}</span>
+              </div>
+            ))}
+            {checkins.map((registration) => (
+              <Link
+                key={registration.id}
+                href={`/turnee/${registration.tournamentSlug}/inscriere`}
+                className="aw-action-item"
+                data-tone="warn"
+              >
+                <span className="aw-action-pulse" aria-hidden />
+                <span><b>Check-in deschis</b> · {registration.tournamentName}</span>
+                <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            ))}
+            {invitations.map((invitation) => (
+              <Link key={invitation.teamId} href="/cont/echipe" className="aw-action-item" data-tone="info">
+                <span className="aw-action-pulse" aria-hidden />
+                <span><b>Invitație</b> · {invitation.teamName}</span>
+                <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="aw-player-hero" aria-labelledby="player-name">
+        <div className="aw-player-portrait">
+          <BlgAvatar config={avatarConfig} label="Avatarul tău" />
+          <span className="aw-player-scan" aria-hidden />
+          <Link href="/cont/avatar" className="aw-avatar-action" aria-label="Editează avatarul">
+            <Pencil size={14} aria-hidden /> Editează
           </Link>
         </div>
 
-        <div className="ct-idcard-main">
-          <span className="ct-idcard-label">JUCĂTOR ÎNREGISTRAT</span>
-          <h1 className="ct-idcard-name">{displayName}</h1>
-          <div className="ct-idcard-chips">
+        <div className="aw-player-copy">
+          <span className="aw-player-kicker">Jucător înregistrat / {playerRegion}</span>
+          <h1 id="player-name">{displayName}</h1>
+          <div className="aw-player-status">
             {player?.faceitSkillLevel != null && (
               <span className={`lvl-badge lvl-${player.faceitSkillLevel}`}>LVL {player.faceitSkillLevel}</span>
             )}
-            {player?.faceitElo != null && <span className="ct-chip">{player.faceitElo} ELO</span>}
-            {player?.country && <span className="ct-chip">{player.country.toUpperCase()}</span>}
-            {player?.discord && <span className="ct-chip" data-on>DISCORD ✓</span>}
+            {player?.faceitElo != null && <span>{player.faceitElo} ELO</span>}
+            {player?.country && <span>{player.country.toUpperCase()}</span>}
+            <span data-online={Boolean(player?.discord)}>
+              Discord {player?.discord ? "online" : "neconectat"}
+            </span>
           </div>
-          {matchStats.form.length > 0 && <WinLossStrip form={matchStats.form} />}
+          <div className="aw-player-form">
+            <span>Formă recentă</span>
+            {matchStats.form.length > 0 ? <WinLossStrip form={matchStats.form} /> : <b>Fără meciuri</b>}
+          </div>
         </div>
 
-        <div className="ct-idcard-side">
-          <span className="ct-barcode" aria-hidden />
-          <span className="ct-idcard-serial">{cardId}</span>
-          {memberSince && <span className="ct-idcard-since">MEMBRU DIN {memberSince.toUpperCase()}</span>}
+        <aside className="aw-player-pass" aria-label="Identificare jucător">
+          <span className="aw-pass-code">{playerId}</span>
+          <span className="aw-pass-bars" aria-hidden />
+          <span>{memberSince ? `Membru din ${memberSince}` : "Profil activ"}</span>
+          <Link href="/cont/setari">Date profil <ArrowUpRight size={13} aria-hidden /></Link>
+        </aside>
+      </section>
+
+      <section className="aw-scoreboard" aria-label="Statistici competitive">
+        <div className="aw-score-lead">
+          <span>Scor BLG</span>
+          <b><CountUp value={totalPoints} /></b>
+          <small>puncte acumulate</small>
+        </div>
+        <div className="aw-score-metrics">
+          <div><b><CountUp value={approvedCount} /></b><span>Turnee</span></div>
+          <div><b><CountUp value={prizes.length} /></b><span>Trofee</span></div>
+          <div><b><CountUp value={matchStats.played} /></b><span>Meciuri</span></div>
+        </div>
+        <div className="aw-score-rate">
+          {winRate != null ? <RateRing pct={winRate} label="WIN RATE" size={86} /> : <span>Win rate<br /><b>—</b></span>}
         </div>
       </section>
 
-      {/* Statistici de campanie */}
-      <section className="ct-statrow" aria-label="Statistici">
-        <div className="ct-stat"><b><CountUp value={totalPoints} /></b><span>PUNCTE BLG</span></div>
-        <div className="ct-stat"><b><CountUp value={approvedCount} /></b><span>TURNEE</span></div>
-        <div className="ct-stat"><b><CountUp value={prizes.length} /></b><span>TROFEE</span></div>
-        <div className="ct-stat"><b><CountUp value={matchStats.played} /></b><span>MECIURI</span></div>
-        {winRate != null && (
-          <div className="ct-stat-ring"><RateRing pct={winRate} label="WIN RATE" size={72} /></div>
-        )}
-      </section>
-
-      <div className="ct-deck">
-        {/* Turneele mele */}
-        <section className="ct-module" aria-labelledby="m-turnee">
-          <h2 className="ct-module-head" id="m-turnee">
-            <Trophy size={14} aria-hidden /> TURNEELE MELE
-            {myRegs.length > 0 && <span className="ct-count">{myRegs.length}</span>}
-          </h2>
-          {myRegs.length === 0 ? (
-            <div className="ct-empty">
-              <p>Nicio înscriere încă. Prima ta competiție te așteaptă.</p>
-              <Link href="/turnee" className="ct-btn">INTRĂ ÎN ARENĂ →</Link>
-            </div>
-          ) : (
-            <>
-              {myRegs.map((r) => {
-                const chip = STATE_CHIP[r.state] ?? STATE_CHIP.pending;
-                return (
-                  <Link key={r.id} href={`/turnee/${r.tournamentSlug}/inscriere`} className="ct-row">
-                    <span className="ct-row-main">
-                      <b>{r.tournamentName}</b>
-                      {r.mode === "team" && r.teamName && <span className="ct-row-sub">{r.teamName}</span>}
-                    </span>
-                    <span className="ct-state" data-tone={chip.tone}>
-                      {chip.label}
-                      {r.state === "waitlisted" && r.waitlistPosition != null && ` #${r.waitlistPosition}`}
-                    </span>
-                  </Link>
-                );
-              })}
-              <Link href="/turnee" className="ct-more">+ înscrie-te la alt turneu</Link>
-            </>
-          )}
-        </section>
-
-        {/* Echipele mele */}
-        <section className="ct-module" aria-labelledby="m-echipe">
-          <h2 className="ct-module-head" id="m-echipe">
-            <Users size={14} aria-hidden /> ECHIPELE MELE
-            {allTeams.length > 0 && <span className="ct-count">{allTeams.length}</span>}
-          </h2>
-          {allTeams.length === 0 ? (
-            <div className="ct-empty">
-              <p>Nicio echipă. Adună-ți oamenii.</p>
-              <Link href="/cont/echipe/new" className="ct-btn">CREEAZĂ ECHIPA →</Link>
-            </div>
-          ) : (
-            <>
-              {allTeams.map((t) => {
-                const s = teamStats.get(t.id);
-                return (
-                  <Link key={t.id} href={`/cont/echipe/${t.id}`} className="ct-row">
-                    <span className="ct-row-main" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                      <TeamBadge name={t.name} tag={t.tag} logoUrl={t.logoUrl} size={30} />
-                      <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        <b>{t.name}</b>
-                        <span className="ct-row-sub">
-                          {t.captain ? "căpitan" : "jucător"} · {s?.members ?? 0} membri
-                          {s?.avgElo != null && ` · ${s.avgElo} elo`}
-                        </span>
+      <div className="aw-command-grid">
+        <div className="aw-command-main">
+          <section className="aw-panel aw-panel-tournaments" aria-labelledby="overview-tournaments">
+            <header className="aw-panel-head">
+              <div><span>01 / Campaigns</span><h2 id="overview-tournaments">Turneele mele</h2></div>
+              <span className="aw-panel-count">{registrations.length.toString().padStart(2, "0")}</span>
+            </header>
+            {registrations.length === 0 ? (
+              <div className="aw-empty-state">
+                <Trophy size={26} aria-hidden />
+                <p>Nu ai intrat încă într-o competiție.</p>
+                <Link href="/turnee" className="aw-primary-action">Intră în arenă <ArrowUpRight size={15} aria-hidden /></Link>
+              </div>
+            ) : (
+              <div className="aw-row-list">
+                {registrations.map((registration) => {
+                  const state = STATE_CHIP[registration.state] ?? STATE_CHIP.pending;
+                  return (
+                    <Link
+                      key={registration.id}
+                      href={`/turnee/${registration.tournamentSlug}/inscriere`}
+                      className="aw-list-row"
+                    >
+                      <span className="aw-list-index">{String(registration.id).padStart(2, "0")}</span>
+                      <span className="aw-list-main">
+                        <b>{registration.tournamentName}</b>
+                        <small>{registration.mode === "team" && registration.teamName ? registration.teamName : "Solo registration"}</small>
                       </span>
-                    </span>
-                    {s != null && s.wins > 0 && <span className="ct-state" data-tone="ok">{s.wins} 🏆</span>}
-                  </Link>
-                );
-              })}
-              <Link href="/cont/echipe" className="ct-more">+ gestionează echipele</Link>
-            </>
-          )}
-        </section>
-
-        {/* Trofee */}
-        {prizes.length > 0 && (
-          <section className="ct-module" aria-labelledby="m-trofee">
-            <h2 className="ct-module-head" id="m-trofee"><Swords size={14} aria-hidden /> TROFEE</h2>
-            {prizes.map((p) => (
-              <Link key={p.id} href={`/turnee/${p.slug}`} className="ct-row">
-                <span className="ct-row-main"><b>{p.name}</b></span>
-                {p.prize && <span className="ct-state" data-tone="gold">{p.prize}</span>}
-              </Link>
-            ))}
+                      <span className="aw-state" data-tone={state.tone}>
+                        {state.label}{registration.state === "waitlisted" && registration.waitlistPosition != null ? ` #${registration.waitlistPosition}` : ""}
+                      </span>
+                      <ArrowUpRight size={15} aria-hidden />
+                    </Link>
+                  );
+                })}
+                <Link href="/turnee" className="aw-panel-link">Vezi toate turneele <ArrowUpRight size={14} aria-hidden /></Link>
+              </div>
+            )}
           </section>
-        )}
 
-        {/* Feed */}
-        <section className="ct-module" aria-labelledby="m-feed">
-          <NotificationsPanel items={notifications} unreadCount={unreadCount} />
-        </section>
+          <section className="aw-panel aw-panel-teams" aria-labelledby="overview-teams">
+            <header className="aw-panel-head">
+              <div><span>02 / Squads</span><h2 id="overview-teams">Echipe active</h2></div>
+              <Users size={20} aria-hidden />
+            </header>
+            {teams.length === 0 ? (
+              <div className="aw-empty-state aw-empty-inline">
+                <p>Nicio echipă în roster.</p>
+                <Link href="/cont/echipe/new" className="aw-primary-action">Creează echipa <ArrowUpRight size={15} aria-hidden /></Link>
+              </div>
+            ) : (
+              <div className="aw-team-strip">
+                {teams.slice(0, 3).map((team) => {
+                  const stats = teamStats.get(team.id);
+                  return (
+                    <Link key={team.id} href={`/cont/echipe/${team.id}`} className="aw-team-tile">
+                      <TeamBadge name={team.name} tag={team.tag} logoUrl={team.logoUrl} size={42} />
+                      <span><b>{team.name}</b><small>{team.captain ? "Căpitan" : "Jucător"} · {stats?.members ?? 0} membri</small></span>
+                      <em>{stats?.avgElo ?? "—"}<small>ELO</small></em>
+                    </Link>
+                  );
+                })}
+                <Link href="/cont/echipe" className="aw-panel-link">Deschide hangarul de echipe <ArrowUpRight size={14} aria-hidden /></Link>
+              </div>
+            )}
+          </section>
 
-        {/* Conturi conectate + stats CS2 */}
-        <section className="ct-module" id="conectari" aria-labelledby="m-conturi">
-          <ConnectionsCard
-            discordUsername={player?.discord ?? null}
-            faceit={
-              player?.faceitId && player.faceitNickname
-                ? { nickname: player.faceitNickname, elo: player.faceitElo, level: player.faceitSkillLevel }
-                : null
-            }
-          />
-        </section>
+          {prizes.length > 0 && (
+            <section className="aw-panel aw-trophy-strip" aria-label="Trofee">
+              <div className="aw-trophy-label"><Swords size={17} aria-hidden /> Trofee</div>
+              {prizes.map((prize) => (
+                <Link key={prize.id} href={`/turnee/${prize.slug}`}>
+                  <span>{prize.name}</span><b>{prize.prize || "Câștigător"}</b>
+                </Link>
+              ))}
+            </section>
+          )}
+        </div>
 
-        <section className="ct-module" aria-label="Statistici CS2">
-          <FaceitStatsCard
-            faceitId={player?.faceitId ?? null}
-            elo={player?.faceitElo ?? null}
-            level={player?.faceitSkillLevel ?? null}
-          />
-        </section>
-      </div>
+        <aside className="aw-command-side">
+          <section className="aw-panel aw-activity-panel" aria-labelledby="overview-activity">
+            <header className="aw-panel-head">
+              <div><span>03 / Signal</span><h2 id="overview-activity">Activitate</h2></div>
+              {unreadCount > 0 ? <b className="aw-unread-count">{unreadCount}</b> : <BellRing size={18} aria-hidden />}
+            </header>
+            <NotificationsPanel items={notifications} unreadCount={unreadCount} />
+          </section>
 
-      {/* Sertare: profil + securitate */}
-      <div className="ct-drawers">
-        <details className="ct-drawer">
-          <summary><IdCard size={14} aria-hidden /> EDITEAZĂ PROFILUL <ChevronDown size={14} className="ct-drawer-chev" aria-hidden /></summary>
-          <div className="ct-drawer-body">
-            <ProfileForm
-              email={user.email}
-              name={player?.name ?? ""}
-              phone={player?.phone ?? null}
-              discord={player?.discord ?? null}
-            />
-          </div>
-        </details>
-        <details className="ct-drawer">
-          <summary><LockKeyhole size={14} aria-hidden /> SECURITATE <ChevronDown size={14} className="ct-drawer-chev" aria-hidden /></summary>
-          <div className="ct-drawer-body">
-            <SecurityForm />
-          </div>
-        </details>
+          <section className="aw-panel aw-faceit-panel" aria-label="Statistici CS2">
+            {player?.faceitId ? (
+              <FaceitStatsCard
+                faceitId={player.faceitId}
+                elo={player.faceitElo ?? null}
+                level={player.faceitSkillLevel ?? null}
+                showLinkCta={false}
+              />
+            ) : (
+              <div className="aw-faceit-empty">
+                <span>04 / FACEIT signal</span>
+                <h2>Statistici CS2</h2>
+                <p>Conectează FACEIT pentru ELO, win rate și K/D.</p>
+                <Link href="/cont/setari#conexiuni" className="aw-panel-link">
+                  Conectează contul <ArrowUpRight size={14} aria-hidden />
+                </Link>
+              </div>
+            )}
+          </section>
+        </aside>
       </div>
     </div>
   );

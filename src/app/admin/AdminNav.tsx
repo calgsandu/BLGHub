@@ -7,8 +7,10 @@ import {
   Gamepad2,
   Handshake,
   LayoutDashboard,
+  Newspaper,
   Rows3,
   Shield,
+  Star,
   Trophy,
   Users,
 } from "lucide-react";
@@ -22,6 +24,8 @@ const I = {
   tournaments: Trophy,
   registrations: ClipboardList,
   partners: Handshake,
+  roster: Star,
+  blog: Newspaper,
 };
 
 const GROUPS: { label: string; items: { href: string; label: string; icon: keyof typeof I; hint?: string }[] }[] = [
@@ -41,6 +45,13 @@ const GROUPS: { label: string; items: { href: string; label: string; icon: keyof
       { href: "/admin/players", label: "Jucători", icon: "players" },
       { href: "/admin/teams", label: "Echipe", icon: "teams" },
       { href: "/admin/partners", label: "Parteneri", icon: "partners" },
+    ],
+  },
+  {
+    label: "Conținut",
+    items: [
+      { href: "/admin/roster", label: "Echipa BLG", icon: "roster" },
+      { href: "/admin/blog", label: "Blog", icon: "blog" },
     ],
   },
 ];

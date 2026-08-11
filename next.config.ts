@@ -1,5 +1,53 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+/**
+ * Header-based CSP rather than the nonce variant from the Next docs: nonces force
+ * every page into dynamic rendering, and this site prerenders its static pages on
+ * purpose. `'unsafe-inline'` on script-src is the cost — Next emits inline
+ * bootstrap scripts and we have no nonce to tag them with.
+ *
+ * ponytail: what still holds without nonces is worth the two lines — no script may
+ * load from a foreign origin, `base-uri`/`form-action` block base-tag and form
+ * hijacking, `frame-ancestors` backs up X-Frame-Options, `object-src 'none'` kills
+ * plugin embeds. Move to nonces (or experimental SRI) if inline scripts ever
+ * matter more than static rendering.
+ *
+ * img-src stays wide: logos and avatars are operator-entered URLs (Cloudinary,
+ * Steam CDN, FACEIT CDN, plus manual entries in the admin ImageUpload field).
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https:",
+  "font-src 'self' data:",
+  // ImageUpload posts the file straight to Cloudinary from the browser.
+  "connect-src 'self' https://api.cloudinary.com",
+  // Match streams embed as youtube-nocookie players.
+  "frame-src https://www.youtube-nocookie.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Skipped in dev: `next dev --experimental-https` would otherwise pin
+  // localhost to HTTPS in the browser for two years.
+  ...(isDev
+    ? []
+    : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
@@ -9,17 +57,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
+    return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };
 

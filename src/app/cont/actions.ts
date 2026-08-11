@@ -8,9 +8,11 @@ import {
   getPlayerByUserId, updatePlayerAvatarConfig, updatePlayerProfile, updateNotificationsSeenAt,
   updatePlayerFaceit, updatePlayerDiscord,
 } from "../lib/db/queries/account";
+import { saveEmailPreferences } from "../lib/email/preferences";
 
 export type AvatarActionState = { error?: string; ok?: boolean };
 export type ProfileActionState = { error?: string; ok?: boolean };
+export type EmailPreferencesActionState = { error?: string; ok?: boolean };
 
 export async function saveAvatarConfig(
   _prev: AvatarActionState,
@@ -57,6 +59,7 @@ export async function updateProfile(
 
     await updatePlayerProfile(player.id, { name, phone: phone || null, discord: discord || null });
     revalidatePath("/cont");
+    revalidatePath("/cont/setari");
     return { ok: true };
   } catch (error) {
     console.error("updateProfile failed", error);
@@ -87,6 +90,7 @@ export async function unlinkFaceit(): Promise<void> {
   if (!player) return;
   await updatePlayerFaceit(player.id, null);
   revalidatePath("/cont");
+  revalidatePath("/cont/setari");
 }
 
 export async function unlinkDiscord(): Promise<void> {
@@ -95,6 +99,7 @@ export async function unlinkDiscord(): Promise<void> {
   if (!player) return;
   await updatePlayerDiscord(player.id, null);
   revalidatePath("/cont");
+  revalidatePath("/cont/setari");
 }
 
 export async function markNotificationsSeen(): Promise<void> {
@@ -103,4 +108,25 @@ export async function markNotificationsSeen(): Promise<void> {
   if (!player) return;
   await updateNotificationsSeenAt(player.id);
   revalidatePath("/cont");
+}
+
+export async function updateEmailPreferences(
+  _prev: EmailPreferencesActionState,
+  formData: FormData,
+): Promise<EmailPreferencesActionState> {
+  try {
+    const user = await requireUser();
+    const player = await getPlayerByUserId(user.id);
+    if (!player) return { error: "Profil negăsit." };
+
+    await saveEmailPreferences(player.id, {
+      teamInvites: formData.get("teamInvites") === "on",
+      tournamentUpdates: formData.get("tournamentUpdates") === "on",
+      checkinReminders: formData.get("checkinReminders") === "on",
+    });
+    revalidatePath("/cont/setari");
+    return { ok: true };
+  } catch {
+    return { error: "Preferințele nu au putut fi salvate." };
+  }
 }

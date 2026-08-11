@@ -20,6 +20,13 @@ export async function recalcTournamentRanking(tournamentId: number): Promise<Rec
   const [t] = await db.select().from(tournaments).where(eq(tournaments.id, tournamentId));
   if (!t) return { ok: false, error: "Turneu inexistent." };
 
+  // Turneu legacy: nu acordă puncte. Ștergem și eventualele rânduri rămase din
+  // perioada de dinaintea flag-ului, ca flag-ul să fie sursa de adevăr.
+  if (!t.countsForRanking) {
+    await db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, tournamentId));
+    return { ok: true, awarded: 0 };
+  }
+
   const kind = t.formatId
     ? (await db.select().from(tournamentFormats).where(eq(tournamentFormats.id, t.formatId)))[0]?.kind ?? "single_elim"
     : "single_elim";

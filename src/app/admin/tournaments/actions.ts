@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
-import { tournaments } from "../../lib/db/schema";
+import { tournaments, playerRankingPoints } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
 import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
 import { parseGallery } from "../../lib/admin/gallery";
@@ -11,6 +11,14 @@ import { parseGallery } from "../../lib/admin/gallery";
 const STATUS = ["open","closing","full","past"] as const;
 const MODES = ["team","solo"] as const;
 const SCORE_MODES = ["score","winner_only"] as const;
+
+/** Gol → null (se aplică valorile implicite); invalid → false. */
+function parseRosterLimit(fd: FormData, name: string): number | null | false {
+  const raw = parseRequired(fd, name);
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : false;
+}
 
 function readTournament(fd: FormData): { error?: string; value?: Record<string, unknown> } {
   const name = parseRequired(fd, "name");
@@ -29,8 +37,21 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
   const maxRaw = parseRequired(fd, "maxSlots");
   const wpRaw = parseRequired(fd, "winnerPlayerId");
   const wtRaw = parseRequired(fd, "winnerTeamId");
+
+  const rosterMin = parseRosterLimit(fd, "rosterMin");
+  const rosterMax = parseRosterLimit(fd, "rosterMax");
+  const subsMax = parseRosterLimit(fd, "subsMax");
+  if (rosterMin === false || rosterMax === false || subsMax === false) {
+    return { error: "Limitele de roster trebuie să fie numere întregi pozitive." };
+  }
+  if (rosterMin !== null && rosterMax !== null && rosterMin > rosterMax) {
+    return { error: "Titulari minim nu poate depăși titulari maxim." };
+  }
+
   return { value: {
+    rosterMin, rosterMax, subsMax,
     name, slug, gameId, mode, status, scoreMode,
+    countsForRanking: fd.get("countsForRanking") != null,
     description: parseRequired(fd, "description") || null,
     formatId: formatRaw ? Number(formatRaw) : null,
     startsAt: startsRaw ? new Date(startsRaw) : null,
@@ -63,6 +84,11 @@ export async function updateTournament(id: number, _prev: ActionState, fd: FormD
   if (error) return { error };
   try { await db.update(tournaments).set(value as never).where(eq(tournaments.id, id)); }
   catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
+  // Scos din clasament → punctele deja acordate dispar imediat, nu la următorul recalc.
+  if (!value!.countsForRanking) {
+    await db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, id));
+    revalidatePath("/clasament");
+  }
   revalidatePath("/admin/tournaments");
   redirect("/admin/tournaments");
 }

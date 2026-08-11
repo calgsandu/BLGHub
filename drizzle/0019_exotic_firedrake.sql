@@ -1,0 +1,20 @@
+CREATE INDEX "commentary_match_idx" ON "commentary" USING btree ("match_id");--> statement-breakpoint
+CREATE INDEX "outbox_claim_idx" ON "email_outbox" USING btree ("status","next_attempt_at");--> statement-breakpoint
+CREATE INDEX "mp_entry_idx" ON "match_participants" USING btree ("entry_id");--> statement-breakpoint
+CREATE INDEX "matches_tournament_idx" ON "matches" USING btree ("tournament_id");--> statement-breakpoint
+CREATE INDEX "matches_winner_entry_idx" ON "matches" USING btree ("winner_entry_id");--> statement-breakpoint
+CREATE INDEX "ranking_player_idx" ON "player_ranking_points" USING btree ("player_id");--> statement-breakpoint
+CREATE INDEX "ranking_tournament_idx" ON "player_ranking_points" USING btree ("tournament_id");--> statement-breakpoint
+CREATE INDEX "ranking_game_idx" ON "player_ranking_points" USING btree ("game_id");--> statement-breakpoint
+CREATE INDEX "slots_registration_idx" ON "registration_slots" USING btree ("registration_id");--> statement-breakpoint
+CREATE INDEX "slots_player_idx" ON "registration_slots" USING btree ("player_id");--> statement-breakpoint
+CREATE INDEX "registrations_tournament_idx" ON "registrations" USING btree ("tournament_id");--> statement-breakpoint
+CREATE INDEX "registrations_player_idx" ON "registrations" USING btree ("player_id");--> statement-breakpoint
+CREATE INDEX "registrations_team_idx" ON "registrations" USING btree ("team_id");--> statement-breakpoint
+CREATE INDEX "registrations_tournament_user_idx" ON "registrations" USING btree ("tournament_id","user_id");--> statement-breakpoint
+CREATE INDEX "team_members_player_idx" ON "team_members" USING btree ("player_id");--> statement-breakpoint
+CREATE INDEX "teams_captain_idx" ON "teams" USING btree ("captain_player_id");--> statement-breakpoint
+CREATE INDEX "entries_player_idx" ON "tournament_entries" USING btree ("player_id");--> statement-breakpoint
+CREATE INDEX "entries_team_idx" ON "tournament_entries" USING btree ("team_id");--> statement-breakpoint
+CREATE INDEX "tournaments_game_idx" ON "tournaments" USING btree ("game_id");--> statement-breakpoint
+CREATE INDEX "tournaments_format_idx" ON "tournaments" USING btree ("format_id");
