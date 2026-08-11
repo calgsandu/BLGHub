@@ -2,10 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { requireUser } from "../../../lib/auth/session";
 import { authorizeUrl, discordConfigured } from "../../../lib/discordOAuth";
+import { oauthOrigin } from "../../../lib/oauth-origin";
 
 export async function GET(req: NextRequest) {
   await requireUser(); // trebuie să fii logat ca să legi Discord
-  const origin = req.nextUrl.origin;
+  const origin = oauthOrigin(req.nextUrl.origin);
   if (!discordConfigured()) {
     return NextResponse.redirect(`${origin}/cont/setari?discord=neconfigurat#conexiuni`);
   }

@@ -15,16 +15,7 @@ function debugFaceitOAuth(event: string, data: Record<string, unknown>): void {
   console.warn("[faceit-oauth]", event, data);
 }
 
-export function oauthOrigin(requestOrigin: string): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!configured) return requestOrigin;
-
-  try {
-    return new URL(configured).origin;
-  } catch {
-    return requestOrigin;
-  }
-}
+export { oauthOrigin } from "./oauth-origin";
 
 export function redirectUri(origin: string): string {
   return `${origin}/api/faceit/callback`;

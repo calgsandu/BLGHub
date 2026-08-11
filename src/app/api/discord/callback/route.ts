@@ -3,10 +3,11 @@ import { cookies } from "next/headers";
 import { requireUser } from "../../../lib/auth/session";
 import { getPlayerByUserId, updatePlayerDiscord } from "../../../lib/db/queries/account";
 import { discordDisplayName, exchangeCode, fetchDiscordUser } from "../../../lib/discordOAuth";
+import { oauthOrigin } from "../../../lib/oauth-origin";
 
 export async function GET(req: NextRequest) {
   const user = await requireUser();
-  const origin = req.nextUrl.origin;
+  const origin = oauthOrigin(req.nextUrl.origin);
   const done = (status: string) => NextResponse.redirect(`${origin}/cont/setari?discord=${status}#conexiuni`);
 
   const code = req.nextUrl.searchParams.get("code");
