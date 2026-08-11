@@ -1,0 +1,9 @@
+# CLI deploys upload the working directory, so keep local-only material out of
+# the build context. Env values come from the project's Vercel settings.
+.env
+.env.*
+certificates
+.git
+node_modules
+.next
+docs
