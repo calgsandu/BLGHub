@@ -1,7 +1,6 @@
 {
   "crons": [
     {
-      "_comment": "Hobby plans allow one run per day. Transactional mail still goes out inline from enqueueEmail, so this run only retries failures, queues check-in reminders and prunes rate limits. Check-in reminders need finer granularity than a day: move to */10 on Pro, or point an external scheduler at /api/cron/email with the CRON_SECRET bearer token.",
       "path": "/api/cron/email",
       "schedule": "0 9 * * *"
     }
