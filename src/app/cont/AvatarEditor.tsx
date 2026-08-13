@@ -43,7 +43,6 @@ export function AvatarEditor({ initialConfig }: { initialConfig: unknown }) {
   return (
     <div className="aw-avatar-studio">
       <aside className="aw-avatar-stage" aria-label="Previzualizare avatar">
-        <span className="aw-avatar-stage-index">PLAYER MODEL / LIVE</span>
         <div className="aw-avatar-canvas">
           <BlgAvatar config={avatar} label="Previzualizare avatar" />
           <span className="aw-avatar-scan" aria-hidden />

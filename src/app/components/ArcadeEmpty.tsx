@@ -13,7 +13,8 @@ type Props = {
 };
 
 // Logical canvas size. CSS scales it up; a little softness reads as CRT.
-const W = 640;
+// 21:9 so the court fills the container's full width instead of a boxed 720px.
+const W = 840;
 const H = 360;
 const PADDLE_H = 64;
 const PADDLE_W = 9;
@@ -31,7 +32,7 @@ type State = {
 function freshBall(s: State, toLeft: boolean) {
   s.bx = W / 2;
   s.by = H / 2;
-  const speed = 4.4;
+  const speed = 7.2;
   const angle = (Math.random() * 0.6 - 0.3); // shallow-ish serve
   s.vx = (toLeft ? -1 : 1) * speed * Math.cos(angle);
   s.vy = speed * Math.sin(angle) + (Math.random() - 0.5);
@@ -107,7 +108,7 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
       s.py = Math.max(PADDLE_H / 2, Math.min(H - PADDLE_H / 2, s.py));
 
       // cpu tracks ball, capped speed (beatable)
-      const cpuSpeed = 3.6;
+      const cpuSpeed = 5.4;
       if (s.cy < s.by - 8) s.cy += Math.min(cpuSpeed, s.by - s.cy);
       else if (s.cy > s.by + 8) s.cy -= Math.min(cpuSpeed, s.cy - s.by);
       s.cy = Math.max(PADDLE_H / 2, Math.min(H - PADDLE_H / 2, s.cy));
@@ -119,15 +120,16 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
       if (s.by < 8) { s.by = 8; s.vy = Math.abs(s.vy); }
       if (s.by > H - 8) { s.by = H - 8; s.vy = -Math.abs(s.vy); }
 
-      // player paddle
-      if (s.bx - 6 < 20 + PADDLE_W && s.bx > 20 && s.vx < 0) {
+      // player paddle. The trailing bound widens by one frame of travel so a fast
+      // ball can't step straight past the 15px-wide hit window.
+      if (s.bx - 6 < 20 + PADDLE_W && s.bx > 20 - Math.abs(s.vx) && s.vx < 0) {
         if (Math.abs(s.by - s.py) < PADDLE_H / 2 + 6) {
           s.vx = Math.abs(s.vx) * 1.04;
           s.vy += (s.by - s.py) * 0.12;
         }
       }
       // cpu paddle
-      if (s.bx + 6 > W - 20 - PADDLE_W && s.bx < W - 20 && s.vx > 0) {
+      if (s.bx + 6 > W - 20 - PADDLE_W && s.bx < W - 20 + Math.abs(s.vx) && s.vx > 0) {
         if (Math.abs(s.by - s.cy) < PADDLE_H / 2 + 6) {
           s.vx = -Math.abs(s.vx) * 1.04;
           s.vy += (s.by - s.cy) * 0.12;
@@ -135,8 +137,8 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
       }
 
       // clamp ball speed
-      s.vx = Math.max(-9, Math.min(9, s.vx));
-      s.vy = Math.max(-7, Math.min(7, s.vy));
+      s.vx = Math.max(-15, Math.min(15, s.vx));
+      s.vy = Math.max(-10, Math.min(10, s.vy));
 
       // scoring
       if (s.bx < -10) { s.sc += 1; freshBall(s, false); }

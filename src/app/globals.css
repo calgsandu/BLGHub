@@ -3445,8 +3445,7 @@ a.prt-tile:hover {
 .arcade-screen {
   position: relative;
   width: 100%;
-  max-width: 720px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 21 / 9;
   border-radius: var(--r-lg);
   overflow: hidden;
   background: #0b0a10;
@@ -5837,13 +5836,6 @@ a.prt-tile:hover {
   border-bottom: 1px solid var(--aw-line);
 }
 .aw-page-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.aw-page-index {
-  color: var(--blg-purple-300);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .aw-page-head h1 {
   max-width: 900px;
   font-size: clamp(42px, 6vw, 76px);
@@ -6034,14 +6026,6 @@ a.prt-tile:hover {
   text-transform: uppercase;
 }
 .aw-player-copy { position: relative; z-index: 1; min-width: 0; }
-.aw-player-kicker,
-.aw-player-copy > span:first-child {
-  color: var(--blg-purple-300);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .aw-player-copy h1 {
   margin: 8px 0 18px;
   overflow: hidden;
@@ -6211,14 +6195,11 @@ a.prt-tile:hover {
 .aw-settings-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 44px; align-items: start; }
 .aw-settings-index { position: sticky; top: 158px; display: flex; flex-direction: column; border-top: 1px solid var(--aw-line-hot); }
 .aw-settings-index > span { padding: 15px 12px; color: var(--fg-4); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; }
-.aw-settings-index a { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-top: 1px solid var(--aw-line); color: var(--fg-3); font-size: 13px; transition: color 160ms, background 160ms; }
+.aw-settings-index a { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-top: 1px solid var(--aw-line); color: var(--fg-3); font-size: 13px; transition: color 160ms, background 160ms; }
 .aw-settings-index a:last-child { border-bottom: 1px solid var(--aw-line); }
-.aw-settings-index a:hover { color: var(--blg-purple-300); background: rgba(139, 92, 246, 0.055); }
-.aw-settings-index a b { color: var(--fg-4); font-family: var(--font-mono); font-size: 9px; font-weight: 500; }
-.aw-settings-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.aw-settings-index a:hover { color: var(--blg-purple-300); background: rgba(139, 92, 246, 0.055); }.aw-settings-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .aw-settings-section { scroll-margin-top: 164px; border: 1px solid var(--aw-line); background: var(--bg-2); }
-.aw-settings-section > header { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; align-items: start; padding: 19px 22px; border-bottom: 1px solid var(--aw-line); }
-.aw-settings-section > header > span { color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 10px; }
+.aw-settings-section > header { padding: 19px 22px; border-bottom: 1px solid var(--aw-line); }
 .aw-settings-section > header h2 { font-size: 22px; letter-spacing: -0.02em; text-transform: none; }
 .aw-settings-section > header p { margin-top: 3px; color: var(--fg-4); font-size: 12px; }
 .aw-settings-section > .acc-card { padding: 24px 22px 28px; border: 0; border-radius: 0; background: transparent; }
@@ -6318,7 +6299,6 @@ a.prt-tile:hover {
 /* Team creation. */
 .aw-team-create { display: grid; grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
 .aw-team-preview { position: sticky; top: 160px; display: flex; flex-direction: column; align-items: center; min-height: 530px; padding: 28px; overflow: hidden; border: 1px solid var(--aw-line-hot); background: radial-gradient(360px 260px at 50% 28%, rgba(139, 92, 246, 0.19), transparent 72%), var(--bg-2); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
-.aw-preview-index { align-self: flex-start; color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; }
 .aw-team-preview-mark { display: grid; place-items: center; width: 160px; height: 160px; margin: 62px 0 22px; border: 1px solid var(--aw-line); background: rgba(7, 6, 12, 0.5); box-shadow: var(--glow-purple); }
 .aw-team-preview-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .aw-team-preview-copy > span { color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 10px; }
@@ -6342,7 +6322,6 @@ a.prt-tile:hover {
 
 /* Team detail. */
 .aw-team-masthead { position: relative; display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 26px; align-items: center; min-height: 236px; padding: 28px; overflow: hidden; border-block: 1px solid var(--aw-line-hot); background: radial-gradient(480px 230px at 10% 45%, rgba(139, 92, 246, 0.16), transparent 70%), var(--bg-2); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
-.aw-team-mast-index { position: absolute; top: 18px; left: 22px; color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; }
 .aw-team-mast-mark { display: grid; place-items: center; width: 126px; height: 126px; border: 1px solid var(--aw-line); background: rgba(7, 6, 12, 0.48); box-shadow: var(--glow-purple); }
 .aw-team-mast-copy > span { color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; }
 .aw-team-mast-copy h1 { max-width: 620px; overflow: hidden; font-size: clamp(38px, 5vw, 68px); letter-spacing: -0.045em; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }
@@ -6390,7 +6369,6 @@ a.prt-tile:hover {
 /* Avatar studio. */
 .aw-avatar-studio { display: grid; grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr); gap: 18px; align-items: start; }
 .aw-avatar-stage { position: sticky; top: 160px; display: flex; flex-direction: column; align-items: center; min-height: 590px; padding: 28px; overflow: hidden; border: 1px solid var(--aw-line-hot); background: radial-gradient(380px 310px at 50% 38%, rgba(139, 92, 246, 0.17), transparent 70%), repeating-linear-gradient(0deg, transparent 0 3px, rgba(244, 241, 255, 0.014) 4px), var(--bg-2); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
-.aw-avatar-stage-index { align-self: flex-start; color: var(--blg-purple-300); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; }
 .aw-avatar-canvas { position: relative; width: 240px; height: 240px; margin: 55px 0 20px; overflow: hidden; border: 1px solid var(--aw-line-hot); box-shadow: var(--glow-purple-lg); }
 .aw-avatar-canvas .blg-avatar { border: 0; border-radius: 0; }
 .aw-avatar-stage-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -6491,9 +6469,7 @@ a.prt-tile:hover {
   .aw-settings-index { position: static; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--aw-line); }
   .aw-settings-index > span { display: none; }
   .aw-settings-index a { grid-template-columns: 16px 1fr; justify-content: center; min-height: 48px; padding: 0 8px; border-top: 0; border-right: 1px solid var(--aw-line); font-size: 10px; }
-  .aw-settings-index a:last-child { border-right: 0; border-bottom: 0; }
-  .aw-settings-index a b { display: none; }
-  .aw-settings-section { scroll-margin-top: 84px; }
+  .aw-settings-index a:last-child { border-right: 0; border-bottom: 0; }  .aw-settings-section { scroll-margin-top: 84px; }
   .aw-invite-queue { grid-template-columns: 1fr; }
   .aw-invite-queue > header { border-right: 0; border-bottom: 1px solid rgba(232, 162, 74, 0.28); }
   .aw-team-grid { grid-template-columns: 1fr; }
@@ -6530,9 +6506,7 @@ a.prt-tile:hover {
   .aw-player-portrait { width: 88px; height: 116px; }
   .aw-player-portrait .blg-avatar { --blg-av-fit: 88; }
   .aw-avatar-action { inset: auto 5px 5px; min-height: 27px; font-size: 0; }
-  .aw-avatar-action svg { width: 13px; }
-  .aw-player-kicker { font-size: 8px; }
-  .aw-player-copy h1 { font-size: clamp(29px, 10vw, 42px); }
+  .aw-avatar-action svg { width: 13px; }  .aw-player-copy h1 { font-size: clamp(29px, 10vw, 42px); }
   .aw-player-status > span:nth-child(n + 4) { display: none; }
   .aw-player-pass { font-size: 8px; }
   .aw-player-pass a { display: none; }

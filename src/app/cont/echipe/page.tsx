@@ -37,7 +37,6 @@ export default async function TeamsPage() {
   return (
     <div className="aw-page aw-team-index">
       <AccountPageHeader
-        index="02 / SQUADS"
         title="Echipele mele"
         description="Rosterele în care lupți și echipele pe care le conduci."
         actions={

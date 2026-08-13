@@ -2,13 +2,11 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export function AccountPageHeader({
-  index,
   title,
   description,
   backHref,
   actions,
 }: {
-  index: string;
   title: string;
   description?: string;
   backHref?: string;
@@ -22,7 +20,6 @@ export function AccountPageHeader({
             <ArrowLeft size={14} aria-hidden /> Înapoi
           </Link>
         )}
-        <span className="aw-page-index">{index}</span>
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>

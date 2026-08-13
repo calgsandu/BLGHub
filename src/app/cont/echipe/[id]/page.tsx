@@ -47,7 +47,6 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
       </Link>
 
       <section className="aw-team-masthead" aria-labelledby="team-name">
-        <span className="aw-team-mast-index">SQUAD / {String(team.id).padStart(3, "0")}</span>
         <div className="aw-team-mast-mark">
           {isCaptain ? (
             <TeamLogoEditor teamId={teamId} logoUrl={team.logoUrl}>

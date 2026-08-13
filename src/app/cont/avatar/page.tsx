@@ -17,7 +17,6 @@ export default async function AvatarPage() {
   return (
     <div className="aw-page aw-avatar-page">
       <AccountPageHeader
-        index="03 / PLAYER MODEL"
         title="Avatar studio"
         description="Reglează semnalul vizual care te reprezintă în BLG Hub."
       />

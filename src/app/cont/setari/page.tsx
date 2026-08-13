@@ -46,7 +46,6 @@ export default async function SettingsPage({
   return (
     <div className="aw-page aw-settings-page">
       <AccountPageHeader
-        index="04 / SYSTEM"
         title="Setări cont"
         description="Identitatea, conexiunile și accesul tău într-un singur loc."
       />
@@ -54,17 +53,16 @@ export default async function SettingsPage({
       <div className="aw-settings-layout">
         <aside className="aw-settings-index" aria-label="Secțiuni setări">
           <span>Index</span>
-          <a href="#identitate"><AtSign size={15} aria-hidden /> Identitate <b>01</b></a>
-          <a href="#conexiuni"><Link2 size={15} aria-hidden /> Conexiuni <b>02</b></a>
-          <a href="#securitate"><Fingerprint size={15} aria-hidden /> Securitate <b>03</b></a>
-          <a href="#email"><Mail size={15} aria-hidden /> Email <b>04</b></a>
+          <a href="#identitate"><AtSign size={15} aria-hidden /> Identitate</a>
+          <a href="#conexiuni"><Link2 size={15} aria-hidden /> Conexiuni</a>
+          <a href="#securitate"><Fingerprint size={15} aria-hidden /> Securitate</a>
+          <a href="#email"><Mail size={15} aria-hidden /> Email</a>
         </aside>
 
         <div className="aw-settings-stack">
           <section className="aw-settings-section" id="identitate" aria-labelledby="settings-identity">
             <header>
-              <span>01</span>
-              <div><h2 id="settings-identity">Identitate</h2><p>Date folosite în roster și la înscriere.</p></div>
+              <h2 id="settings-identity">Identitate</h2><p>Date folosite în roster și la înscriere.</p>
             </header>
             <ProfileForm
               email={user.email}
@@ -76,8 +74,7 @@ export default async function SettingsPage({
 
           <section className="aw-settings-section" id="conexiuni" aria-labelledby="settings-connections">
             <header>
-              <span>02</span>
-              <div><h2 id="settings-connections">Conexiuni</h2><p>Conturi verificate pentru turnee și statistici.</p></div>
+              <h2 id="settings-connections">Conexiuni</h2><p>Conturi verificate pentru turnee și statistici.</p>
             </header>
             {feedback.length > 0 && (
               <div className="aw-settings-feedback" aria-live="polite">
@@ -98,8 +95,7 @@ export default async function SettingsPage({
 
           <section className="aw-settings-section" id="securitate" aria-labelledby="settings-security">
             <header>
-              <span>03</span>
-              <div><h2 id="settings-security">Securitate</h2><p>Schimbă parola contului curent.</p></div>
+              <h2 id="settings-security">Securitate</h2><p>Schimbă parola contului curent.</p>
             </header>
             <SecurityForm />
           </section>
@@ -107,8 +103,7 @@ export default async function SettingsPage({
           {emailPreferences && (
             <section className="aw-settings-section" id="email" aria-labelledby="settings-email">
               <header>
-                <span>04</span>
-                <div><h2 id="settings-email">Email</h2><p>Alege notificările operaționale pe care vrei să le primești.</p></div>
+              <h2 id="settings-email">Email</h2><p>Alege notificările operaționale pe care vrei să le primești.</p>
               </header>
               <EmailPreferencesForm preferences={emailPreferences} />
             </section>

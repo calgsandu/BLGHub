@@ -18,7 +18,6 @@ export function TeamCreateForm() {
   return (
     <div className="aw-team-create">
       <aside className="aw-team-preview" aria-label="Previzualizare echipă">
-        <span className="aw-preview-index">PREVIEW / LIVE</span>
         <div className="aw-team-preview-mark">
           <TeamBadge name={previewName} tag={previewTag} logoUrl={logoUrl.trim() || null} size={104} />
         </div>

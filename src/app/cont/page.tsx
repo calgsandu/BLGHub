@@ -199,7 +199,6 @@ export default async function ContPage({
         </div>
 
         <div className="aw-player-copy">
-          <span className="aw-player-kicker">Jucător înregistrat / {playerRegion}</span>
           <h1 id="player-name">{displayName}</h1>
           <div className="aw-player-status">
             {player?.faceitSkillLevel != null && (
