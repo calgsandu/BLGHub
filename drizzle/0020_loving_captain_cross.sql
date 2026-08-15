@@ -1,0 +1,1 @@
+ALTER TABLE "roster_members" ADD COLUMN "faceit_nickname" text;

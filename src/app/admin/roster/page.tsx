@@ -20,7 +20,7 @@ export default async function RosterAdmin() {
       ) : (
         <div className="adm-table-wrap">
           <table className="adm-table">
-            <thead><tr><th>Handle</th><th>Rol</th><th>Joc</th><th>Status</th><th>Ordine</th><th className="col-actions"></th></tr></thead>
+            <thead><tr><th>Handle</th><th>Rol</th><th>Joc</th><th>FACEIT</th><th>Status</th><th>Ordine</th><th className="col-actions"></th></tr></thead>
             <tbody>
               {rows.map((m) => (
                 <tr key={m.id}>
@@ -32,6 +32,7 @@ export default async function RosterAdmin() {
                   </td>
                   <td className="muted">{m.role}</td>
                   <td><span className="adm-badge is-tag no-dot">{m.game}</span></td>
+                  <td className="muted">{m.faceitNickname ?? "—"}</td>
                   <td className="muted">{m.status ?? "—"}</td>
                   <td className="muted">{m.sortOrder}</td>
                   <td className="col-actions"><DeleteButton action={deleteRosterMember.bind(null, m.id)} /></td>

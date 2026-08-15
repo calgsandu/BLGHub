@@ -21,6 +21,7 @@ export function RosterForm({
       <Field label="Inițiale (fața de mister)" name="initials" defaultValue={member?.initials} placeholder="se generează din handle" />
       <Field label="Accent (hex)" name="accent" defaultValue={member?.accent ?? "#6B5797"} placeholder="#6B5797" />
       <Field label="Status" name="status" defaultValue={member?.status ?? ""} placeholder="Roster principal / Substitute" />
+      <Field label="Nickname FACEIT" name="faceitNickname" defaultValue={member?.faceitNickname ?? ""} placeholder="exact ca pe FACEIT — aduce elo/K/D/HS live pe card" />
       <Field label="Ordine" name="sortOrder" type="number" defaultValue={member?.sortOrder ?? 0} />
       <div className="adm-form-actions"><SubmitButton>{member ? "Salvează" : "Adaugă membru"}</SubmitButton></div>
     </form>

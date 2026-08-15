@@ -15,9 +15,10 @@ function readMember(fd: FormData) {
   const initials = (parseRequired(fd, "initials") || handle.slice(0, 2)).toUpperCase();
   const accent = parseRequired(fd, "accent") || "#6B5797";
   const status = parseRequired(fd, "status") || null;
+  const faceitNickname = parseRequired(fd, "faceitNickname") || null;
   const sortRaw = parseRequired(fd, "sortOrder");
   const sortOrder = sortRaw ? Number(sortRaw) : 0;
-  return { handle, name, role, game, initials, accent, status, sortOrder };
+  return { handle, name, role, game, initials, accent, status, faceitNickname, sortOrder };
 }
 
 export async function createRosterMember(_prev: ActionState, fd: FormData): Promise<ActionState> {

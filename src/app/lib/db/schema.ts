@@ -263,6 +263,9 @@ export const rosterMembers = pgTable("roster_members", {
   initials: text("initials").notNull(),
   accent: text("accent").notNull().default("#6B5797"),
   status: text("status"),
+  // Nickname exact de pe FACEIT (case-sensitive) — sursa statisticilor live de
+  // pe cardul din /echipa. Gol = cardul arată doar `status`.
+  faceitNickname: text("faceit_nickname"),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

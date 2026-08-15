@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCs2Stats } from "./stats";
+import { parseCs2Stats, toPlayerStats } from "./stats";
 
 describe("parseCs2Stats", () => {
   it("extrage stats din lifetime (stringuri FACEIT)", () => {
@@ -19,5 +19,26 @@ describe("parseCs2Stats", () => {
   it("null la lifetime lipsă sau nenumeric", () => {
     expect(parseCs2Stats(undefined)).toBeNull();
     expect(parseCs2Stats({ Matches: "abc" })).toBeNull();
+  });
+});
+
+describe("toPlayerStats", () => {
+  it("mapează elo + lifetime pe barele cardului", () => {
+    const rows = toPlayerStats(2000, 9, { matches: 900, winRate: 50, kd: 1.1, hsPercent: 42.5 });
+    expect(rows.map((r) => [r.label, r.value, r.meter])).toEqual([
+      ["Elo · lvl 9", "2000", "50%"],
+      ["K/D", "1.10", "50%"],
+      ["HS", "43%", "50%"],
+      ["Win · 900 meciuri", "50%", "50%"],
+    ]);
+  });
+  it("bara rămâne în 4-100% la valori extreme", () => {
+    const [elo] = toPlayerStats(4000, 10, null);
+    expect(elo.meter).toBe("100%");
+    expect(toPlayerStats(undefined, undefined, { matches: 10, winRate: 0, kd: 0.2, hsPercent: 5 })[0].meter).toBe("4%");
+  });
+  it("fără elo și fără meciuri → nimic de arătat", () => {
+    expect(toPlayerStats(undefined, undefined, null)).toEqual([]);
+    expect(toPlayerStats(undefined, undefined, { matches: 0, winRate: 0, kd: 0, hsPercent: 0 })).toEqual([]);
   });
 });
