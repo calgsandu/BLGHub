@@ -12,6 +12,7 @@ import {
   Shield,
   Star,
   Trophy,
+  UserCog,
   Users,
 } from "lucide-react";
 
@@ -26,6 +27,7 @@ const I = {
   partners: Handshake,
   roster: Star,
   blog: Newspaper,
+  users: UserCog,
 };
 
 const GROUPS: { label: string; items: { href: string; label: string; icon: keyof typeof I; hint?: string }[] }[] = [
@@ -52,6 +54,12 @@ const GROUPS: { label: string; items: { href: string; label: string; icon: keyof
     items: [
       { href: "/admin/roster", label: "Echipa BLG", icon: "roster" },
       { href: "/admin/blog", label: "Blog", icon: "blog" },
+    ],
+  },
+  {
+    label: "Acces",
+    items: [
+      { href: "/admin/utilizatori", label: "Utilizatori", icon: "users" },
     ],
   },
 ];

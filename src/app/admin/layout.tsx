@@ -26,6 +26,7 @@ async function buildCommandIndex(): Promise<CommandItem[]> {
     { type: "nav", label: "Înscrieri", href: "/admin/registrations" },
     { type: "nav", label: "Echipa BLG", href: "/admin/roster", keywords: "roster echipa blg hub" },
     { type: "nav", label: "Blog", href: "/admin/blog", keywords: "articole recap știri postări" },
+    { type: "nav", label: "Utilizatori", href: "/admin/utilizatori", keywords: "conturi admin acces roluri" },
   ];
 
   const actions: CommandItem[] = [
