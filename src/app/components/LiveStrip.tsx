@@ -26,7 +26,7 @@ export async function LiveStrip() {
               <div className="live-body">
                 <div className="live-meta">
                   {g?.short ?? m.game}
-                  {m.roundLabel ? ` · ${m.roundLabel}` : ""}
+                  {m.roundLabel ? `, ${m.roundLabel}` : ""}
                 </div>
                 <div className="live-teams">
                   <div className="lt">

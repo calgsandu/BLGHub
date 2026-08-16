@@ -13,11 +13,11 @@ function seedOrder(size: number): number[] {
 }
 function nextPowerOfTwo(n: number): number { let s = 2; while (s < n) s *= 2; return s; }
 function wbLabel(matchesInRound: number, round: number): string {
-  if (matchesInRound === 1) return "WB · Finală";
-  if (matchesInRound === 2) return "WB · Semifinale";
-  if (matchesInRound === 4) return "WB · Sferturi";
-  if (matchesInRound === 8) return "WB · Optimi";
-  return `WB · Runda ${round}`;
+  if (matchesInRound === 1) return "WB Finală";
+  if (matchesInRound === 2) return "WB Semifinale";
+  if (matchesInRound === 4) return "WB Sferturi";
+  if (matchesInRound === 8) return "WB Optimi";
+  return `WB Runda ${round}`;
 }
 
 export const doubleElim: FormatEngine = {
@@ -76,7 +76,7 @@ export const doubleElim: FormatEngine = {
         else if (isMajor) { nextMatchKey = lbKey(j + 1, Math.floor(p / 2)); nextSlot = (p % 2) + 1; }
         else { nextMatchKey = lbKey(j + 1, p); nextSlot = 1; }
         matches.push({
-          key: lbKey(j, p), round: k + j, roundLabel: `LB · Runda ${j}`, bracket: "losers",
+          key: lbKey(j, p), round: k + j, roundLabel: `LB Runda ${j}`, bracket: "losers",
           position: p, bestOf,
           participants: [{ slot: 1, entryId: null }, { slot: 2, entryId: null }],
           nextMatchKey, nextSlot, loserNextMatchKey: null, loserNextSlot: null,

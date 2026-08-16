@@ -90,7 +90,7 @@ const PAST: PastRow[] = [
   },
   {
     gameSlug: "cs2", name: "BLG CS2 Cup #1", slug: "blg-cs2-cup-1",
-    mode: "team", starts: "2025-10-04T12:00:00Z", prize: "2 500 lei + trofeu", fmtName: "Dublu elim · BO3", fmtKind: "double_elim",
+    mode: "team", starts: "2025-10-04T12:00:00Z", prize: "2 500 lei + trofeu", fmtName: "Dublu elim, BO3", fmtKind: "double_elim",
     winnerTeam: "OBLIVION", winnerPlayer: null,
     location: "iziPlay Gaming Club, Str. Independenței 21", entryFee: null, participants: null,
     podium: [{ place: 1, name: "OBLIVION" }, { place: 2, name: "ALIVE" }],
@@ -98,7 +98,7 @@ const PAST: PastRow[] = [
   },
   {
     gameSlug: "ufc", name: "BLG UFC Cash Cup #1", slug: "blg-ufc-cash-cup-1",
-    mode: "solo", starts: "2025-11-09T13:00:00Z", prize: "2 000 lei", fmtName: "Single elim · BO3", fmtKind: "single_elim",
+    mode: "solo", starts: "2025-11-09T13:00:00Z", prize: "2 000 lei", fmtName: "Single elim, BO3", fmtKind: "single_elim",
     winnerTeam: null, winnerPlayer: null,
     location: "iziPlay Gaming Club, Str. Independenței 21", entryFee: "100 lei", participants: null, podium: [],
     desc: "Cash cup la EA Sports UFC, intrare 100 lei. Premii 1000+ lei (10+ participanți) / 2000+ lei (25+). La iziPlay, str. Independenței 21.",
@@ -123,7 +123,7 @@ const PAST: PastRow[] = [
   },
   {
     gameSlug: "cs2", name: "BLG CS2 4-Team Invitational", slug: "blg-cs2-4-team-invitational",
-    mode: "team", starts: "2026-06-13T11:00:00Z", prize: null, fmtName: "Single elim · BO3", fmtKind: "single_elim",
+    mode: "team", starts: "2026-06-13T11:00:00Z", prize: null, fmtName: "Single elim, BO3", fmtKind: "single_elim",
     winnerTeam: null, winnerPlayer: null,
     location: "Online", entryFee: null, participants: 4, podium: [],
     desc: "Turneu-răspuns cu patru echipe care au ales corectitudinea după incidentul de la MPL x Ultra x Razer. Semifinale BO3 (11:00), finala mică & mare BO5 (15:00), totul live.",

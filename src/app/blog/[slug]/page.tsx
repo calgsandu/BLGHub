@@ -34,10 +34,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     <>
       <section className="page-hero" style={{ paddingTop: 60, paddingBottom: 40 }}>
         <div style={{ marginBottom: 16 }}>
-          <span className="tag" style={{ color: "var(--blg-mvp-gold)" }}>{post.tag}</span>
-          <span style={{ margin: "0 12px", color: "var(--fg-4)" }}>·</span>
-          <span className="mono" style={{ fontSize: 12, color: "var(--fg-3)", letterSpacing: "0.12em" }}>
-            {[post.date, post.read, g?.short ?? post.gameSlug].filter(Boolean).join(" · ")}
+          <span className="tag" style={{ color: "var(--blg-mvp-gold)", marginRight: 14 }}>{post.tag}</span>
+          <span style={{ fontSize: 14, color: "var(--fg-3)" }}>
+            {[post.date, post.read, g?.short ?? post.gameSlug].filter(Boolean).join(", ")}
           </span>
         </div>
         <h1 style={{ maxWidth: 900, margin: "0 auto" }}>{post.title}</h1>

@@ -3,7 +3,7 @@ import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
-export const metadata = { title: "Autentificare - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Autentificare", robots: { index: false } };
 
 export default async function AutentificarePage({
   searchParams,

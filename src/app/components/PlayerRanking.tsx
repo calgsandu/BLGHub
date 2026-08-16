@@ -104,7 +104,7 @@ export async function PlayerRanking({
     name: r.gamertag ?? r.name,
     sub: (
       <>
-        {r.country ?? "—"} · {r.events} {r.events === 1 ? "turneu" : "turnee"}
+        {r.country ?? "—"}, {r.events} {r.events === 1 ? "turneu" : "turnee"}
       </>
     ),
     primary: r.totalPoints.toLocaleString("en-US"),
@@ -114,7 +114,7 @@ export async function PlayerRanking({
   return (
     <section className="ls-section">
       {Header}
-      <RankLadder items={items} primaryLabel="PTS" />
+      <RankLadder items={items} primaryLabel="Puncte" />
     </section>
   );
 }

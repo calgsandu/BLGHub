@@ -64,9 +64,9 @@ export default async function BracketTab({
         <div>
           <h2>Bracket & meciuri</h2>
           <p>
-            {fmt?.name ?? "Fără format"} · {entries.length} participanți
-            {t.scoreMode === "winner_only" ? " · fără scor (doar câștigător)" : ""}
-            {liveCount > 0 ? ` · ${liveCount} live acum` : ""}
+            {fmt?.name ?? "Fără format"}, {entries.length} participanți
+            {t.scoreMode === "winner_only" ? ", fără scor (doar câștigător)" : ""}
+            {liveCount > 0 ? `, ${liveCount} live acum` : ""}
           </p>
         </div>
         <div className="adm-actions">

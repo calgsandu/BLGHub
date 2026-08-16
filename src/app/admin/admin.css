@@ -68,10 +68,8 @@
 .adm-nav-group { margin-top: 14px; }
 .adm-nav-label {
   padding: 0 12px 8px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: var(--fg-4);
 }
 
@@ -228,10 +226,8 @@
 }
 .adm-stat-label {
   margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
   color: var(--fg-3);
 }
 
@@ -246,10 +242,8 @@
 .adm-table thead th {
   text-align: left;
   padding: 13px 18px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--fg-4);
   border-bottom: 1px solid var(--border-divider);
   background: rgba(255, 255, 255, 0.015);
@@ -260,7 +254,7 @@
 .adm-table td .muted { color: var(--fg-4); }
 .adm-table a { color: var(--fg-1); text-decoration: none; font-weight: 500; }
 .adm-table a:hover { color: var(--blg-purple-300); }
-.adm-table .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); color: var(--fg-3); }
+.adm-table .num { font-variant-numeric: tabular-nums; font-family: var(--font-body); color: var(--fg-3); }
 .adm-table .col-actions { text-align: right; white-space: nowrap; }
 
 /* primary cell: avatar/swatch + name */
@@ -274,7 +268,7 @@
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 9px;
   border-radius: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -326,10 +320,8 @@
 .adm-form.wide { max-width: 760px; }
 .adm-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .adm-field label, .adm-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: var(--fg-3);
 }
 .adm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
@@ -387,7 +379,7 @@
 .adm-bracket { display: flex; gap: 30px; overflow-x: auto; padding: 6px 2px 24px; }
 .adm-bracket-col { display: flex; flex-direction: column; justify-content: space-around; gap: 16px; min-width: 236px; }
 .adm-bracket-col > h3 {
-  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em;
+  font-family: var(--font-body); font-size: 10.5px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--fg-4); margin-bottom: 2px;
 }
 .adm-match {
@@ -401,13 +393,13 @@
 .adm-match-row .nm { color: var(--fg-3); font-size: var(--fs-body-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-match-row.is-win .nm { color: var(--fg-1); font-weight: 600; }
 .adm-match-row.is-win .nm::after { content: " ✓"; color: var(--blg-win-green); }
-.adm-match-row .sc { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg-2); min-width: 18px; text-align: right; }
+.adm-match-row .sc { font-family: var(--font-body); font-variant-numeric: tabular-nums; color: var(--fg-2); min-width: 18px; text-align: right; }
 .adm-match-row .tbd { color: var(--fg-4); font-style: italic; }
 .adm-match-foot { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border-divider); background: rgba(255,255,255,0.015); }
 .adm-match-foot input { width: 48px; padding: 5px 7px !important; text-align: center; }
 .adm-match-foot .sep { color: var(--fg-4); }
 .adm-match-foot .grow { flex: 1; }
-.adm-match-done { padding: 7px 12px; border-top: 1px solid var(--border-divider); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-4); }
+.adm-match-done { padding: 7px 12px; border-top: 1px solid var(--border-divider); font-family: var(--font-body); font-size: 13px; color: var(--fg-4); }
 
 /* back link */
 .adm-back { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-3); text-decoration: none; font-size: var(--fs-caption); margin-bottom: 14px; }
@@ -451,7 +443,7 @@
 
 /* --- Collapsible sections --- */
 .adm-details { margin: 18px 0; border: 1px solid var(--adm-line-soft); border-radius: var(--adm-radius); background: var(--adm-panel); }
-.adm-details > summary { cursor: pointer; padding: 13px 16px; font-family: var(--font-display); font-size: var(--fs-body-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--adm-ink); list-style: none; display: flex; align-items: center; gap: 10px; user-select: none; }
+.adm-details > summary { cursor: pointer; padding: 13px 16px; font-family: var(--font-display); font-size: var(--fs-body-s); font-weight: 700; letter-spacing: 0.04em; color: var(--adm-ink); list-style: none; display: flex; align-items: center; gap: 10px; user-select: none; }
 .adm-details > summary::-webkit-details-marker { display: none; }
 .adm-details > summary::before { content: "▸"; color: var(--blg-purple-300); transition: rotate 160ms var(--ease-out); }
 .adm-details[open] > summary::before { rotate: 90deg; }
@@ -472,12 +464,12 @@
 .adm-live-stream { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .adm-live-tabhead { margin-bottom: 18px; }
 .adm-live-tabhead p { margin: 4px 0 0; color: var(--fg-3); font-size: var(--fs-body-s); max-width: 60ch; }
-.adm-live-stage { font-size: var(--fs-caption); color: var(--fg-3); letter-spacing: 0.06em; text-transform: uppercase; }
+.adm-live-stage { font-size: var(--fs-caption); color: var(--fg-3); }
 .adm-score-panel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; padding: 12px; background: var(--blg-surface-2); border: 1px solid var(--adm-line); border-radius: var(--adm-radius-sm); }
 .adm-score-side { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 .adm-score-name { font-size: var(--fs-body-s); color: var(--fg-2); text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-score-name.is-winner { color: var(--blg-win-green); font-weight: 600; }
-.adm-score-vs { align-self: center; color: var(--fg-4); font-size: var(--fs-caption); text-transform: uppercase; }
+.adm-score-vs { align-self: center; color: var(--fg-4); font-size: var(--fs-caption); }
 .adm-score-ctrl { display: flex; align-items: center; gap: 10px; }
 .adm-score-val { font-size: 26px; font-weight: 700; color: var(--fg-1); font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }
 .adm-score-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--adm-radius-sm); border: 1px solid var(--adm-line); background: var(--blg-surface-1); color: var(--fg-1); font-size: 16px; line-height: 1; cursor: pointer; }
@@ -485,7 +477,7 @@
 .adm-score-btn:disabled { opacity: 0.35; cursor: default; }
 .adm-live-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .adm-live-section { border-top: 1px solid var(--border-divider); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.adm-live-label { font-size: var(--fs-caption); color: var(--fg-4); letter-spacing: 0.08em; text-transform: uppercase; }
+.adm-live-label { font-size: var(--fs-caption); color: var(--fg-4); }
 .adm-input { background: var(--blg-surface-2); border: 1px solid var(--adm-line); border-radius: var(--adm-radius-sm); padding: 8px 11px; color: var(--fg-1); font: inherit; font-size: var(--fs-body-s); flex: 1 1 180px; }
 .adm-input-sm { flex: 0 0 auto; }
 .adm-hint { color: var(--blg-win-green); font-size: var(--fs-caption); }
@@ -548,7 +540,7 @@
 }
 .cmdk-item.is-sel { background: var(--blg-purple-glow, rgba(123, 44, 255, 0.16)); }
 .cmdk-kind {
-  flex: 0 0 auto; min-width: 78px; font-size: var(--fs-caption); text-transform: uppercase;
+  flex: 0 0 auto; min-width: 78px; font-size: var(--fs-caption);
   letter-spacing: .04em; color: var(--fg-4);
 }
 .cmdk-kind.kind-action { color: var(--blg-mvp-gold); }
@@ -754,7 +746,6 @@
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
@@ -1040,11 +1031,9 @@
 
 .adm-table thead th {
   padding: 11px 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--adm-faint);
   background: rgba(139, 92, 246, 0.04);
 }
@@ -1110,7 +1099,7 @@
 
 .adm-badge {
   border-radius: 3px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.06em;

@@ -16,7 +16,6 @@ export async function Leaderboard() {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Echipe BLG</h2>
-          <p className="ls-sub">Din circuitul BLG Hub.</p>
         </div>
       </div>
       <div className="tm-grid">

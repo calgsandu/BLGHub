@@ -17,7 +17,7 @@ export default async function RegistrationDetail({ params }: { params: Promise<{
       <div className="adm-page-head">
         <div>
           <h1>{reg.mode === "team" ? (reg.teamName ?? "Înscriere") : reg.captainName}</h1>
-          <p>{reg.tournamentName} · {reg.mode === "team" ? "echipă" : "solo"}</p>
+          <p>{reg.tournamentName}, {reg.mode === "team" ? "echipă" : "solo"}</p>
         </div>
         <Link href="/admin/registrations" className="adm-btn adm-btn-ghost adm-btn-sm">← Toate</Link>
       </div>

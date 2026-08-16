@@ -7,14 +7,14 @@ export const dynamic = "force-dynamic";
 
 const KIND_LABEL: Record<string, string> = {
   single_elim: "Single elim", double_elim: "Double elim", round_robin: "Round robin",
-  groups_ko: "Grupe + KO", swiss: "Swiss", br_points: "BR · puncte",
+  groups_ko: "Grupe + KO", swiss: "Swiss", br_points: "BR, puncte",
 };
 
 function fmtParams(p: unknown): string {
   if (!p || typeof p !== "object") return "—";
   const entries = Object.entries(p as Record<string, unknown>);
   if (entries.length === 0) return "—";
-  return entries.map(([k, v]) => `${k}: ${v}`).join(" · ");
+  return entries.map(([k, v]) => `${k}: ${v}`).join(", ");
 }
 
 export default async function FormatsAdmin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {

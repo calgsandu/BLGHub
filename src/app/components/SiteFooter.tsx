@@ -37,7 +37,7 @@ export function SiteFooter() {
             <a href="#" target="_blank" rel="noreferrer">Instagram</a>
           </div>
         </div>
-        <div className="ls-footer-legal">© 2026 BLG Hub SRL · Chișinău, Republica Moldova</div>
+        <div className="ls-footer-legal">© 2026 BLG Hub SRL, Chișinău, Republica Moldova</div>
       </div>
     </footer>
   );

@@ -24,7 +24,7 @@ export async function BlogStrip({ limit }: { limit?: number }) {
                 <span className="blog-tag">{p.tag}</span>
               </div>
               <div className="blog-body">
-                <div className="blog-meta">{[p.date, p.read, g?.short ?? p.gameSlug].filter(Boolean).join(" · ")}</div>
+                <div className="blog-meta">{[p.date, p.read, g?.short ?? p.gameSlug].filter(Boolean).join(", ")}</div>
                 <h3 className="blog-title">{p.title}</h3>
                 <p className="blog-excerpt">{p.excerpt}</p>
                 <span className="blog-read">Citește recap-ul →</span>

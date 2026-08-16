@@ -9,7 +9,7 @@ import { AccountPageHeader } from "../AccountPageHeader";
 import { acceptInvite, declineInvite } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Echipele mele - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Echipele mele", robots: { index: false } };
 
 export default async function TeamsPage() {
   const user = await getCurrentUser();

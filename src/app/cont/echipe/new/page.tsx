@@ -2,7 +2,7 @@ import { AccountPageHeader } from "../../AccountPageHeader";
 import { TeamCreateForm } from "./TeamCreateForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Echipă nouă - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Echipă nouă", robots: { index: false } };
 
 export default function NewTeamPage() {
   return (

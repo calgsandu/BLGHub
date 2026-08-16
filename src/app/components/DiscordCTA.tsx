@@ -15,9 +15,6 @@ export function DiscordCTA() {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Intră în comunitatea BLG Hub</h2>
-          <p className="ls-sub">
-            Aici se întâmplă totul între turnee: coechipieri, anunțuri și hype.
-          </p>
         </div>
       </div>
       <div className="dc-card">

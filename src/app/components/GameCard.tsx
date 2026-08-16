@@ -73,15 +73,8 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
       />
       <div className="tint-overlay" />
       <div className="corner-tag">{game.tag}</div>
-      {game.live && (
-        <div className="viewer-chip">
-          <span className="live-dot" />
-          LIVE
-        </div>
-      )}
       <div className="label">
         <span className="name">{game.short}</span>
-        <span className="platform">PC</span>
       </div>
     </Link>
   );

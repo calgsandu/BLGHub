@@ -96,7 +96,7 @@ export function MatchLiveCard({
   return (
     <div className={`adm-live-card${isLive ? " is-live" : ""}`}>
       <div className="adm-live-head">
-        <span className="adm-live-stage">{stage}{winnerOnly ? "" : ` · BO${m.bestOf}`}</span>
+        <span className="adm-live-stage">{stage}{winnerOnly ? "" : `, BO${m.bestOf}`}</span>
         <span className={`adm-badge ${isLive ? "is-open" : isDone ? "is-past" : "is-tag"}`}>
           {isLive ? "LIVE" : isDone ? "Terminat" : "În așteptare"}
         </span>
@@ -147,7 +147,7 @@ export function MatchLiveCard({
       </div>
 
       <div className="adm-live-section adm-live-cmt">
-        <span className="adm-live-label">Comentarii live · {comments.length}</span>
+        <span className="adm-live-label">Comentarii live, {comments.length}</span>
         <form action={cmtAction} className="adm-cmt-form">
           <textarea name="body" rows={2} placeholder="Play-by-play…" className="adm-input" />
           <select name="kind" className="adm-input adm-input-sm" defaultValue="info">

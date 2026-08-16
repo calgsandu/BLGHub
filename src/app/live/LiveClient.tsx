@@ -74,10 +74,9 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
             )}
             <div className="meta">
               <div>
-                <div className="ls-eyebrow live"><span className="dot" />Live · {g?.short ?? m.game}</div>
                 <h2>{m.a} <span style={{ color: "var(--fg-4)" }}>vs</span> {m.b}</h2>
-                <div className="body-s mono" style={{ letterSpacing: "0.1em" }}>
-                  {m.stage === "semis" ? "Semifinală" : "Finală"} · BO3{m.map ? ` · ${m.map}` : ""}{m.viewers ? ` · ${m.viewers} spectatori` : ""}
+                <div className="body-s">
+                  {g?.short ?? m.game}, {m.stage === "semis" ? "Semifinală" : "Finală"}, BO3{m.map ? `, ${m.map}` : ""}{m.viewers ? `, ${m.viewers} spectatori` : ""}
                 </div>
                 <Link href={`/live/${m.matchId}`} className="ls-ghost-btn live-match-link">
                   Pagina meciului →
@@ -115,7 +114,7 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
                 >
                   <div className="thumb" style={{ backgroundImage: gameArt(gg, "banner") }} />
                   <div className="title">{mm.a} vs {mm.b}</div>
-                  <div className="sub">{gg?.short ?? mm.game}{mm.viewers ? ` · ${mm.viewers} viewers` : ""}</div>
+                  <div className="sub">{gg?.short ?? mm.game}{mm.viewers ? `, ${mm.viewers} viewers` : ""}</div>
                 </button>
               );
             })}

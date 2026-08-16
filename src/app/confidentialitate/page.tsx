@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <div className="ls-wrap">
         <article className="legal-prose">
-          <p className="legal-updated">ULTIMA ACTUALIZARE · 02 IULIE 2026</p>
+          <p className="legal-updated">Ultima actualizare: 2 iulie 2026</p>
 
           <p>
             Această politică explică ce date personale colectează BLG Hub SRL („BLG Hub”, „noi”),

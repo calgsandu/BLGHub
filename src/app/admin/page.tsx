@@ -73,7 +73,7 @@ export default async function AdminDashboard() {
                   <tr key={t.id}>
                     <td>
                       <Link href={`/admin/tournaments/${t.id}`} className="adm-strong-link">{t.name}</Link>
-                      <span className="adm-subline">{t.mode === "team" ? "Echipe" : "Solo"} · {t.prize ?? "fără premiu setat"}</span>
+                      <span className="adm-subline">{t.mode === "team" ? "Echipe" : "Solo"}, {t.prize ?? "fără premiu setat"}</span>
                     </td>
                     <td className="muted">{t.gameSlug}</td>
                     <td><span className={`adm-badge is-${t.status}`}>{STATUS_LABEL[t.status] ?? t.status}</span></td>

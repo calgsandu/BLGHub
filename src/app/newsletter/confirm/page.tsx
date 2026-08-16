@@ -48,7 +48,6 @@ export default async function NewsletterConfirmationPage({
   return (
     <main className="email-status-page">
       <section className="email-status-card" aria-live="polite">
-        <p className="email-status-kicker">NEWSLETTER BLG HUB</p>
         <h1>{message.title}</h1>
         <p>{message.body}</p>
         <Link href="/" className="btn-primary">Înapoi la pagina principală</Link>

@@ -60,7 +60,6 @@ export async function Partners() {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Cei care fac jocul posibil</h2>
-          <p className="ls-sub">Cine susține esportul din Moldova.</p>
         </div>
       </div>
       <div className="prt-bento">

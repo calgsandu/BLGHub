@@ -38,7 +38,7 @@ export function toPlayerStats(
   const out: PlayerStat[] = [];
   if (elo) {
     out.push({
-      label: skillLevel ? `Elo · lvl ${skillLevel}` : "Elo",
+      label: skillLevel ? `Elo lvl ${skillLevel}` : "Elo",
       value: String(elo),
       meter: meter(elo, 800, 3200),
     });
@@ -46,7 +46,7 @@ export function toPlayerStats(
   if (s && s.matches > 0) {
     out.push({ label: "K/D", value: s.kd.toFixed(2), meter: meter(s.kd, 0.7, 1.5) });
     out.push({ label: "HS", value: `${Math.round(s.hsPercent)}%`, meter: meter(s.hsPercent, 20, 65) });
-    out.push({ label: `Win · ${s.matches} meciuri`, value: `${Math.round(s.winRate)}%`, meter: meter(s.winRate, 35, 65) });
+    out.push({ label: `Win, ${s.matches} meciuri`, value: `${Math.round(s.winRate)}%`, meter: meter(s.winRate, 35, 65) });
   }
   return out;
 }

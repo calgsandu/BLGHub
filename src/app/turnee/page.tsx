@@ -12,7 +12,7 @@ import { TournamentFeatured } from "../components/TournamentFeatured";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Turnee - BLG Hub" };
+export const metadata = { title: "Turnee" };
 
 type Phase = "active" | "viitoare" | "incheiate";
 
@@ -123,7 +123,7 @@ export default async function TurneePage({
                   >
                     <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
                     <div className="tnt-top">
-                      <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+                      <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                       {isLive && <span className="tnt-pill live"><span className="tnt-live-dot" aria-hidden /> LIVE</span>}
                       {!isLive && tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
                       {!isLive && tn.status === "open" && <span className="tnt-pill open">Deschis</span>}

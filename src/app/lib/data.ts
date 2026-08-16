@@ -18,7 +18,7 @@ export const BRACKETS: BracketBundle[] = [
     tournamentId: 1,
     game: "cs2",
     title: "BLG Open Cup",
-    format: "Dublu elim · BO3 din sferturi · BO5 finala",
+    format: "Dublu elim, BO3 din sferturi, BO5 finala",
     rounds: [
       {
         label: "Sferturi",
@@ -46,7 +46,7 @@ export const BRACKETS: BracketBundle[] = [
     tournamentId: 2,
     game: "dota",
     title: "Aurochs League",
-    format: "Single elim · BO3",
+    format: "Single elim, BO3",
     rounds: [
       {
         label: "Sferturi",
@@ -74,7 +74,7 @@ export const BRACKETS: BracketBundle[] = [
     tournamentId: 4,
     game: "tekken",
     title: "BLG Fight Night",
-    format: "Solo · Double elim · BO5",
+    format: "Solo, Double elim, BO5",
     rounds: [
       {
         label: "Top 8",

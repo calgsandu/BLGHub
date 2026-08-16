@@ -20,7 +20,7 @@ export function FaceitCard({ linked }: { linked: LinkedFaceit | null }) {
           </span>
           <span className="acc-conn-value">
             {linked.nickname}
-            {linked.elo != null && <span className="acc-sub"> · {linked.elo} ELO</span>}
+            {linked.elo != null && <span className="acc-sub">, {linked.elo} ELO</span>}
             {linked.level != null && (
               <span className={`lvl-badge lvl-${linked.level}`}>LVL {linked.level}</span>
             )}

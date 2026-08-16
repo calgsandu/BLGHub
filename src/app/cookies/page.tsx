@@ -14,7 +14,7 @@ export default function CookiesPage() {
 
       <div className="ls-wrap">
         <article className="legal-prose">
-          <p className="legal-updated">ULTIMA ACTUALIZARE · 02 IULIE 2026</p>
+          <p className="legal-updated">Ultima actualizare: 2 iulie 2026</p>
 
           <p>
             Cookie-urile sunt fișiere mici stocate în browserul tău. BLG Hub folosește{" "}

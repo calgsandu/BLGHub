@@ -65,12 +65,11 @@ export default async function Image() {
         <div
           style={{
             marginTop: 20,
-            fontSize: 26,
+            fontSize: 30,
             color: "#CDB8FC",
-            letterSpacing: "0.3em",
           }}
         >
-          TURNEE · CLASAMENTE · LIVE — BLGHUB.MD
+          Turnee, clasamente și meciuri live
         </div>
       </div>
     ),

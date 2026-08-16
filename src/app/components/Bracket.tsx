@@ -16,13 +16,13 @@ export async function Bracket() {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Bracket-uri active</h2>
-          <p className="ls-sub">Preview · {b.title}</p>
+          <p className="ls-sub">{b.title}</p>
         </div>
         <Link href="/bracket" className="ls-ghost-btn">Toate bracket-urile →</Link>
       </div>
       <div className="bracket">
         <div className="bk-col">
-          <div className="bk-col-label">Semifinale · {g?.short ?? b.game}</div>
+          <div className="bk-col-label">Semifinale, {g?.short ?? b.game}</div>
           {sf.map((m, i) => (
             <div key={i} className={`bk-match ${m.live ? "live" : ""} ${m.done ? "done" : ""}`}>
               <div className="bk-row">

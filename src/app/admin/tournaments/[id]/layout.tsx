@@ -41,7 +41,7 @@ export default async function TournamentWorkspaceLayout({
           <div className="adm-workspace-meta">
             <span className={`adm-badge is-${t.status}`}>{STATUS_LABEL[t.status] ?? t.status}</span>
             <span>{entries.length} participanți</span>
-            {champion && <> · <Trophy size={14} className="ico-inline" aria-hidden /> <strong>{champion}</strong></>}
+            {champion && <>, <Trophy size={14} className="ico-inline" aria-hidden /> <strong>{champion}</strong></>}
           </div>
         </div>
       </div>

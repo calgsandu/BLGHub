@@ -6,7 +6,7 @@ import { ArcadeEmpty } from "../components/ArcadeEmpty";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Blog & Recap-uri - BLG Hub" };
+export const metadata = { title: "Blog & Recap-uri" };
 
 export default async function BlogPage() {
   const [GAMES, posts] = await Promise.all([getGamesMap(), getPosts()]);
@@ -14,7 +14,6 @@ export default async function BlogPage() {
     <>
       <section className="page-hero">
         <h1>Recap-uri <span className="accent">& Știri</span></h1>
-        <p>Recap-uri de la turneele BLG Hub.</p>
       </section>
 
       <div className="ls-wrap">
@@ -36,7 +35,7 @@ export default async function BlogPage() {
                     <span className="blog-tag">{p.tag}</span>
                   </div>
                   <div className="blog-body">
-                    <div className="blog-meta">{[p.date, p.read, g?.short ?? p.gameSlug].filter(Boolean).join(" · ")}</div>
+                    <div className="blog-meta">{[p.date, p.read, g?.short ?? p.gameSlug].filter(Boolean).join(", ")}</div>
                     <h3 className="blog-title">{p.title}</h3>
                     <p className="blog-excerpt">{p.excerpt}</p>
                     <span className="blog-read">Citește recap-ul →</span>

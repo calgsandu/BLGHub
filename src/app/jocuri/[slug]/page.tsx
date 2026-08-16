@@ -47,7 +47,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
     <>
       <section className="page-hero">
         <h1>Turnee <span className="accent">{g.name}</span></h1>
-        <p>{g.tag} · toate turneele {g.short} de pe BLG Hub.</p>
+        <p>{g.tag}, toate turneele {g.short} de pe BLG Hub.</p>
       </section>
 
       <div className="ls-wrap">
@@ -79,7 +79,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                   >
                     <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
                     <div className="tnt-top">
-                      <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+                      <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                       {isLive && <span className="tnt-pill live"><span className="tnt-live-dot" aria-hidden /> LIVE</span>}
                       {!isLive && tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
                       {!isLive && tn.status === "open" && <span className="tnt-pill open">Deschis</span>}
@@ -138,7 +138,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                 >
                   <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
                   <div className="tnt-top">
-                    <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+                    <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                     <span className="tnt-pill">Încheiat</span>
                   </div>
                   <div className="tnt-body">

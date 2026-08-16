@@ -41,18 +41,13 @@ export async function Hero() {
           </GlitchText>
           <span>moldovenesc.</span>
         </h1>
-        <p className="hero-sub">
-          EA FC 26, CS2, UFC, Clash Royale. Solo sau echipă.
-        </p>
+        <p className="hero-sub">EA FC 26, CS2, UFC, Clash Royale.</p>
         <div className="hero-ctas">
           <Link href="/turnee" className="btn-primary">
             Vezi turneele
             <span className="arrow">→</span>
           </Link>
-          <Link href="/live" className="btn-ghost">
-            <span className="live-dot" />
-            Urmărește live
-          </Link>
+          <Link href="/live" className="btn-ghost">Urmărește live</Link>
         </div>
       </div>
 

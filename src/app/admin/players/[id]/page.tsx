@@ -29,7 +29,7 @@ export default async function EditPlayer({
       <div className="adm-card adm-card-pad" style={{ marginTop: "1rem" }}>
         <h3 style={{ margin: "0 0 .5rem" }}>FACEIT (CS2)</h3>
         <p className="adm-note">
-          ELO: <strong>{player.faceitElo ?? "—"}</strong> · Nivel:{" "}
+          ELO: <strong>{player.faceitElo ?? "—"}</strong>, Nivel:{" "}
           <strong>{player.faceitSkillLevel ?? "—"}</strong>
         </p>
         <form action={syncPlayerFaceit.bind(null, player.id)}>

@@ -28,7 +28,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {m.status !== "done" && <Poller />}
       <section className="page-hero">
         <h1>{m.a} <span className="accent">vs</span> {m.b}</h1>
-        <p>{g?.short ?? m.game} · {stage} · BO{m.bestOf}</p>
+        <p>{g?.short ?? m.game}, {stage}, BO{m.bestOf}</p>
       </section>
 
       <div className="ls-wrap">

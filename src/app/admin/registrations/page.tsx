@@ -31,7 +31,7 @@ export default async function RegistrationsAdmin({
   return (
     <div>
       <div className="adm-page-head">
-        <div><h1>Înscrieri</h1><p>{rows.length} înscrieri{sp.status ? ` · ${STATUS_LABEL[sp.status]}` : ""}.</p></div>
+        <div><h1>Înscrieri</h1><p>{rows.length} înscrieri{sp.status ? `, ${STATUS_LABEL[sp.status]}` : ""}.</p></div>
       </div>
 
       <div className="adm-filter-tabs">

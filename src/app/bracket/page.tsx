@@ -6,7 +6,7 @@ import { ArcadeEmpty } from "../components/ArcadeEmpty";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Bracket-uri - BLG Hub" };
+export const metadata = { title: "Bracket-uri" };
 
 export default async function BracketPage() {
   const [GAMES, brackets] = await Promise.all([getGamesMap(), getPublicBrackets()]);
@@ -33,7 +33,7 @@ export default async function BracketPage() {
               <div className="ls-head">
                 <div>
                   <h2 className="ls-title">{b.title}</h2>
-                  <p className="ls-sub">{g?.short ?? b.game} · {b.format}</p>
+                  <p className="ls-sub">{g?.short ?? b.game}, {b.format}</p>
                 </div>
               </div>
               <BracketFull bundle={b} />

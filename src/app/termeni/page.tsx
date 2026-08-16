@@ -14,7 +14,7 @@ export default function TermsPage() {
 
       <div className="ls-wrap">
         <article className="legal-prose">
-          <p className="legal-updated">ULTIMA ACTUALIZARE · 02 IULIE 2026</p>
+          <p className="legal-updated">Ultima actualizare: 2 iulie 2026</p>
 
           <p>
             Acești termeni reglementează utilizarea platformei blghub.md, operată de BLG Hub SRL,
@@ -84,7 +84,7 @@ export default function TermsPage() {
 
           <h2>9. Contact</h2>
           <p>
-            BLG Hub SRL, Chișinău, Republica Moldova ·{" "}
+            BLG Hub SRL, Chișinău, Republica Moldova.{" "}
             <a href="mailto:hello@blghub.md">hello@blghub.md</a>
           </p>
         </article>

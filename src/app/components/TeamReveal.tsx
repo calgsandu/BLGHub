@@ -38,12 +38,11 @@ function PlayerCard({ p }: { p: Player }) {
           <span className="flip-game">{p.game}</span>
           <span className="flip-mark">{p.initials}</span>
           <span className="flip-role">{p.role}</span>
-          <span className="flip-hint">Tap pentru reveal</span>
         </div>
         <div className="flip-face flip-back">
           <span className="flip-back-glow" aria-hidden />
           <span className="flip-avatar">{p.initials}</span>
-          <span className="flip-kicker">{p.game} / {p.role}</span>
+          <span className="flip-kicker">{p.role}, {p.game}</span>
           <span className="flip-handle">{p.handle}</span>
           <span className="flip-name">{p.name}</span>
           {p.stats.length > 0 ? (

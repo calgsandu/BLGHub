@@ -3,7 +3,7 @@ import { getRosterPlayers } from "../lib/db/queries/roster";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Echipă - BLG Hub" };
+export const metadata = { title: "Echipă" };
 
 export default async function EchipaPage() {
   const roster = await getRosterPlayers();
@@ -11,7 +11,6 @@ export default async function EchipaPage() {
     <>
       <section className="page-hero">
         <h1>Echipa <span className="accent">BLG Hub</span></h1>
-        <p>Roster-ul oficial BLG Hub.</p>
       </section>
 
       <div className="ls-wrap">

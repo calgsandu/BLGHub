@@ -78,7 +78,7 @@ export function buildEmailMessage(
         "registration-withdrawn": "Retragere confirmată",
       } as const;
       return {
-        subject: `${subjects[kind]} · ${data.tournamentName}`,
+        subject: `${subjects[kind]}, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
         text: `${subjects[kind]} pentru ${data.tournamentName}. ${data.tournamentUrl}`,
       };
@@ -86,7 +86,7 @@ export function buildEmailMessage(
     case "registration-rejected": {
       const data = payload as EmailPayloadMap["registration-rejected"];
       return {
-        subject: `Actualizare înscriere · ${data.tournamentName}`,
+        subject: `Actualizare înscriere, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
         text: `Înscrierea la ${data.tournamentName} nu a fost aprobată. Motiv: ${data.reason}. ${data.tournamentUrl}`,
       };
@@ -94,7 +94,7 @@ export function buildEmailMessage(
     case "registration-waitlisted": {
       const data = payload as EmailPayloadMap["registration-waitlisted"];
       return {
-        subject: `Lista de așteptare · ${data.tournamentName}`,
+        subject: `Lista de așteptare, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
         text: `Ești pe poziția ${data.waitlistPosition} pentru ${data.tournamentName}. ${data.tournamentUrl}`,
       };
@@ -104,7 +104,7 @@ export function buildEmailMessage(
       const data = payload as EmailPayloadMap[typeof kind];
       const label = kind === "checkin-open" ? "Check-in deschis" : "Reminder check-in";
       return {
-        subject: `${label} · ${data.tournamentName}`,
+        subject: `${label}, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
         text: `${label} pentru ${data.tournamentName}. Confirmă până la ${data.closesAt}: ${data.checkinUrl}`,
       };

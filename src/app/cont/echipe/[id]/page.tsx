@@ -89,7 +89,7 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
                     ) : (
                       <b>{member.gamertag ?? member.name}</b>
                     )}
-                    <small><RoleIcon size={11} aria-hidden /> {ROLE_LABEL[member.role]}{member.status === "invited" ? " · invitat" : ""}</small>
+                    <small><RoleIcon size={11} aria-hidden /> {ROLE_LABEL[member.role]}{member.status === "invited" ? ", invitat" : ""}</small>
                   </span>
                   <span className="aw-roster-signal">
                     {member.faceitElo != null && <b>{member.faceitElo}<small>ELO</small></b>}

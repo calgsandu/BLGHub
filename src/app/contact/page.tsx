@@ -1,7 +1,7 @@
 import { ContactForm } from "./ContactForm";
 import { MdFlag } from "../components/Icons";
 
-export const metadata = { title: "Contact - BLG Hub" };
+export const metadata = { title: "Contact" };
 
 export default function ContactPage() {
   return (
@@ -31,7 +31,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="tag" style={{ color: "var(--fg-4)", marginBottom: 6 }}>Program</div>
-                  <div style={{ fontSize: 16 }}>Luni - Vineri · 10:00-20:00</div>
+                  <div style={{ fontSize: 16 }}>Luni-Vineri, 10:00-20:00</div>
                 </div>
               </div>
             </div>

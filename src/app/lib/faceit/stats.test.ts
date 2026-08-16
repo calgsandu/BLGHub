@@ -26,10 +26,10 @@ describe("toPlayerStats", () => {
   it("mapează elo + lifetime pe barele cardului", () => {
     const rows = toPlayerStats(2000, 9, { matches: 900, winRate: 50, kd: 1.1, hsPercent: 42.5 });
     expect(rows.map((r) => [r.label, r.value, r.meter])).toEqual([
-      ["Elo · lvl 9", "2000", "50%"],
+      ["Elo lvl 9", "2000", "50%"],
       ["K/D", "1.10", "50%"],
       ["HS", "43%", "50%"],
-      ["Win · 900 meciuri", "50%", "50%"],
+      ["Win, 900 meciuri", "50%", "50%"],
     ]);
   });
   it("bara rămâne în 4-100% la valori extreme", () => {

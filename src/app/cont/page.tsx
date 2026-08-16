@@ -31,15 +31,15 @@ import { FaceitStatsCard } from "./FaceitStatsCard";
 import { NotificationsPanel, type NotificationItem } from "./NotificationsPanel";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Contul meu - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Contul meu", robots: { index: false } };
 
 const STATE_CHIP: Record<string, { label: string; tone: string }> = {
-  draft: { label: "ROSTER INCOMPLET", tone: "muted" },
-  complete: { label: "GATA DE TRIMIS", tone: "warn" },
+  draft: { label: "Roster incomplet", tone: "muted" },
+  complete: { label: "Gata de trimis", tone: "warn" },
   pending: { label: "ÎN REVIEW", tone: "warn" },
-  approved: { label: "APROBAT", tone: "ok" },
-  rejected: { label: "RESPINS", tone: "err" },
-  waitlisted: { label: "LISTĂ AȘTEPTARE", tone: "warn" },
+  approved: { label: "Aprobat", tone: "ok" },
+  rejected: { label: "Respins", tone: "err" },
+  waitlisted: { label: "Listă de așteptare", tone: "warn" },
   checked_in: { label: "CHECK-IN ✓", tone: "ok" },
   no_show: { label: "NO-SHOW", tone: "err" },
 };
@@ -174,14 +174,14 @@ export default async function ContPage({
                 data-tone="warn"
               >
                 <span className="aw-action-pulse" aria-hidden />
-                <span><b>Check-in deschis</b> · {registration.tournamentName}</span>
+                <span><b>Check-in deschis</b>, {registration.tournamentName}</span>
                 <ArrowUpRight size={15} aria-hidden />
               </Link>
             ))}
             {invitations.map((invitation) => (
               <Link key={invitation.teamId} href="/cont/echipe" className="aw-action-item" data-tone="info">
                 <span className="aw-action-pulse" aria-hidden />
-                <span><b>Invitație</b> · {invitation.teamName}</span>
+                <span><b>Invitație</b>, {invitation.teamName}</span>
                 <ArrowUpRight size={15} aria-hidden />
               </Link>
             ))}
@@ -236,7 +236,7 @@ export default async function ContPage({
           <div><b><CountUp value={matchStats.played} /></b><span>Meciuri</span></div>
         </div>
         <div className="aw-score-rate">
-          {winRate != null ? <RateRing pct={winRate} label="WIN RATE" size={86} /> : <span>Win rate<br /><b>—</b></span>}
+          {winRate != null ? <RateRing pct={winRate} label="Win rate" size={86} /> : <span>Win rate<br /><b>—</b></span>}
         </div>
       </section>
 
@@ -297,7 +297,7 @@ export default async function ContPage({
                   return (
                     <Link key={team.id} href={`/cont/echipe/${team.id}`} className="aw-team-tile">
                       <TeamBadge name={team.name} tag={team.tag} logoUrl={team.logoUrl} size={42} />
-                      <span><b>{team.name}</b><small>{team.captain ? "Căpitan" : "Jucător"} · {stats?.members ?? 0} membri</small></span>
+                      <span><b>{team.name}</b><small>{team.captain ? "Căpitan" : "Jucător"}, {stats?.members ?? 0} membri</small></span>
                       <em>{stats?.avgElo ?? "—"}<small>ELO</small></em>
                     </Link>
                   );

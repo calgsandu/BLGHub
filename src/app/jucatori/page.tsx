@@ -5,7 +5,7 @@ import { BlgAvatar } from "../components/BlgAvatar";
 import { toClientAvatarConfig } from "../lib/avatar";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Jucători - BLG Hub" };
+export const metadata = { title: "Jucători" };
 
 export default async function JucatoriPage({
   searchParams,
@@ -50,7 +50,7 @@ export default async function JucatoriPage({
                     <b>{p.gamertag ?? p.name}</b>
                     <span className="pl-card-sub">
                       {(points.get(p.id) ?? 0) > 0 && <>{points.get(p.id)} puncte BLG</>}
-                      {(points.get(p.id) ?? 0) > 0 && p.faceitNickname && " · "}
+                      {(points.get(p.id) ?? 0) > 0 && p.faceitNickname && ", "}
                       {p.faceitNickname && <>FACEIT {p.faceitNickname}</>}
                     </span>
                   </span>

@@ -7,7 +7,7 @@ import { getGames } from "../lib/db/queries/games";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Clasament · BLG Hub",
+  title: "Clasament",
   description: "Clasamentul jucătorilor și echipelor din scena esports a Moldovei.",
 };
 
@@ -25,7 +25,6 @@ export default async function ClasamentPage({
     <>
       <section className="page-hero">
         <h1>Clasament <span className="accent">Moldova</span></h1>
-        <p>Puncte din turnee, per joc.</p>
       </section>
 
       <div className="ls-wrap">

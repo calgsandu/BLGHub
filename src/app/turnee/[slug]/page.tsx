@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tn = await getTournamentDetail(slug);
-  return { title: tn ? `${tn.name} - BLG Hub` : "Turneu - BLG Hub" };
+  return { title: tn ? tn.name : "Turneu" };
 }
 
 const PLACE_LABEL: Record<number, string> = { 1: "Campion", 2: "Loc 2", 3: "Loc 3" };
@@ -73,7 +73,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
   // Only real data makes it into the ribbon — empty "—" cells read as unfinished.
   const ribbon: { k: string; v: string; gold?: boolean }[] = [
-    { k: "Data", v: dateStr ? (timeStr ? `${dateStr} · ${timeStr}` : dateStr) : "" },
+    { k: "Data", v: dateStr ? (timeStr ? `${dateStr}, ${timeStr}` : dateStr) : "" },
     { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots}` : "" },
     { k: "Format", v: tn.format ?? "" },
     { k: "Fond premii", v: tn.prize ?? "", gold: true },
@@ -98,7 +98,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
           <Link href="/turnee" className="tdx-back">← Toate turneele</Link>
           <h1 className="tdx-title">{tn.name}</h1>
           <div className="tdx-hero-tags">
-            <span className="tdx-pill game">{g?.short ?? tn.gameSlug} · {tn.mode === "solo" ? "SOLO" : "ECHIPE"}</span>
+            <span className="tdx-pill game">{g?.short ?? tn.gameSlug} {tn.mode === "solo" ? "solo" : "echipe"}</span>
             {tn.status === "past" ? (
               <span className="tdx-pill done">Încheiat</span>
             ) : (
@@ -220,7 +220,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
             <div className="tdx-join-info">
               <span className="k">Înscrieri deschise</span>
               <span className="v">
-                {dateStr ? `Start ${dateStr}${timeStr ? ` · ${timeStr}` : ""}` : "Locuri limitate"}
+                {dateStr ? `Start ${dateStr}${timeStr ? `, ${timeStr}` : ""}` : "Locuri limitate"}
               </span>
             </div>
             <Link href={`/turnee/${tn.slug}/inscriere`} className="btn-primary tdx-cta">

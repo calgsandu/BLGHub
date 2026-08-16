@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);
-  return { title: `${player?.gamertag ?? player?.name ?? "Jucător"} - BLG Hub` };
+  return { title: (player?.gamertag ?? player?.name ?? "Jucător") };
 }
 
 function placementLabel(p: number): string {
@@ -117,7 +117,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                     <div key={t.id} className="acc-row">
                       <span className="acc-row-main">
                         <Link href={`/turnee/${t.slug}`} className="acc-link">{t.name}</Link>
-                        <span className="acc-sub"> · {t.gameShort}</span>
+                        <span className="acc-sub">, {t.gameShort}</span>
                       </span>
                       {t.won && <span style={{ color: "var(--blg-mvp-gold)" }}>🏆 câștigător</span>}
                     </div>

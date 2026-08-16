@@ -18,7 +18,7 @@ export async function BlgIndex({ gameSlug = "cs2", limit = 10 }: { gameSlug?: st
     name: r.gamertag ?? r.name,
     sub: (
       <>
-        {r.country ?? "—"} · {r.events} {r.events === 1 ? "turneu" : "turnee"}
+        {r.country ?? "—"}, {r.events} {r.events === 1 ? "turneu" : "turnee"}
       </>
     ),
     primary: r.index.toLocaleString("en-US"),
@@ -34,7 +34,7 @@ export async function BlgIndex({ gameSlug = "cs2", limit = 10 }: { gameSlug?: st
           <p className="ls-sub">Puncte din turnee + ELO FACEIT (CS2).</p>
         </div>
       </div>
-      <RankLadder items={items} primaryLabel="INDEX" />
+      <RankLadder items={items} primaryLabel="Index" />
     </section>
   );
 }

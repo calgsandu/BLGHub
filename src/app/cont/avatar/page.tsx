@@ -5,7 +5,7 @@ import { AccountPageHeader } from "../AccountPageHeader";
 import { AvatarEditor } from "../AvatarEditor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Editează avatarul - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Editează avatarul", robots: { index: false } };
 
 export default async function AvatarPage() {
   const user = await getCurrentUser();

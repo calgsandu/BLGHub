@@ -9,7 +9,7 @@ import { checkEligibility } from "../../../../../lib/tournament/eligibility";
 import { JoinConfirm } from "./JoinConfirm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Invitație în roster - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Invitație în roster", robots: { index: false } };
 
 export default async function JoinPage({
   params,

@@ -14,7 +14,7 @@ export function LobbyResultForm({ m, tournamentId }: { m: MatchView; tournamentI
           <li key={p.slot} className="adm-lobby-row">
             <span className="adm-lobby-name">{p.name ?? "TBD"}</span>
             {m.status === "done"
-              ? <span className="adm-lobby-pts">#{p.placement ?? "–"} · {p.points ?? 0}p</span>
+              ? <span className="adm-lobby-pts">#{p.placement ?? "–"}, {p.points ?? 0}p</span>
               : <input name={`place_${p.slot}`} type="number" min={1} placeholder="loc" className="adm-input adm-input-sm" defaultValue={p.placement ?? ""} />}
           </li>
         ))}

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 type Cta = { href: string; label: string; external?: boolean };
 type Props = {
@@ -45,7 +44,6 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
   // latest loop closure, reachable from handlers without re-subscribing
   const stepRef = useRef<() => void>(() => {});
   const [started, setStarted] = useState(false);
-  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,7 +85,7 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
 
       // score
       ctx.fillStyle = dim;
-      ctx.font = "700 44px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.font = "700 44px 'Chakra Petch', system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(String(s.sp), W / 2 - 60, 56);
       ctx.fillText(String(s.sc), W / 2 + 60, 56);
@@ -205,9 +203,6 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
         {!started && (
           <button type="button" className="arcade-start" onClick={startGame}>
             <span className="arcade-start-blink">▶ Press start</span>
-            <span className="arcade-start-hint">
-              {reduced ? "Apasă ca să pornești" : "Mișcă paleta cu mouse-ul sau degetul"}
-            </span>
           </button>
         )}
       </div>

@@ -205,7 +205,7 @@ export function EnrollmentDashboard({
                 <b>{s.nickname ?? "Loc liber"}</b>
                 <span className="enr-slot-role">
                   <RoleIcon size={11} aria-hidden style={{ verticalAlign: "-1px" }} /> {ROLE_LABEL[s.role]}
-                  {s.isMe ? " · tu" : ""}
+                  {s.isMe ? ", tu" : ""}
                 </span>
               </span>
               <span className="enr-slot-badges">

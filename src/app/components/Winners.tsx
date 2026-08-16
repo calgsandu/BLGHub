@@ -26,7 +26,6 @@ export async function Winners() {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Turnee trecute</h2>
-          <p className="ls-sub">Ediții încheiate și campionii lor.</p>
         </div>
       </div>
       <div className="winners-grid">

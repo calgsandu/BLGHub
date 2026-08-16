@@ -16,7 +16,6 @@ export async function Tournaments({ limit }: { limit?: number }) {
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Turnee deschise</h2>
-          <p className="ls-sub">Locuri limitate.</p>
         </div>
         <Link href="/turnee" className="ls-ghost-btn">Vezi toate →</Link>
       </div>
@@ -41,7 +40,7 @@ export async function Tournaments({ limit }: { limit?: number }) {
             >
               <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
               <div className="tnt-top">
-                <span className="tnt-game-tag">{g.short} · {tn.mode === "solo" ? "SOLO" : "ECHIPĂ"}</span>
+                <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                 {tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
                 {tn.status === "open" && <span className="tnt-pill open">Deschis</span>}
               </div>

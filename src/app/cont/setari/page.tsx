@@ -9,7 +9,7 @@ import { EmailPreferencesForm } from "../EmailPreferencesForm";
 import { getEmailPreferences } from "../../lib/email/preferences";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Setări cont - BLG Hub", robots: { index: false } };
+export const metadata = { title: "Setări cont", robots: { index: false } };
 
 function connectionMessage(provider: string, status: string): { text: string; tone: string } | undefined {
   const messages: Record<string, { text: string; tone: string }> = {

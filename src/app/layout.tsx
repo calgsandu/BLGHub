@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Chakra_Petch, IBM_Plex_Sans, JetBrains_Mono, Silkscreen } from "next/font/google";
+import { Chakra_Petch, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteNav } from "./components/SiteNav";
 import { SiteFooter } from "./components/SiteFooter";
@@ -22,19 +22,7 @@ const plex = IBM_Plex_Sans({
   variable: "--font-body-ui",
   display: "swap",
 });
-// Numerals: JetBrains Mono — scores, ELO, dates as real cockpit data.
-const jbm = JetBrains_Mono({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-jbm",
-  display: "swap",
-});
-// Pixel: Silkscreen — tiny HUD labels only.
-const silk = Silkscreen({
-  weight: ["400", "700"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-pixel-ui",
-  display: "swap",
-});
+// Two faces, no more. Numbers reuse the display face (see --font-data).
 
 const DESCRIPTION =
   "Platformă de turnee esports din Republica Moldova. Înscrie-te, joacă, urmărește meciuri live și vezi bracket-uri.";
@@ -83,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="ro"
-      className={`${chakra.variable} ${plex.variable} ${jbm.variable} ${silk.variable}`}
+      className={`${chakra.variable} ${plex.variable}`}
     >
       <body>
         <script
