@@ -1,5 +1,4 @@
 import { ContactForm } from "./ContactForm";
-import { MdFlag } from "../components/Icons";
 
 export const metadata = { title: "Contact" };
 
@@ -27,7 +26,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="tag" style={{ color: "var(--fg-4)", marginBottom: 6 }}>Locație</div>
-                  <div style={{ fontSize: 16, display: "inline-flex", alignItems: "center", gap: 7 }}>Chișinău, Republica Moldova <MdFlag size={14} /></div>
+                  <div style={{ fontSize: 16 }}>Chișinău, Republica Moldova</div>
                 </div>
                 <div>
                   <div className="tag" style={{ color: "var(--fg-4)", marginBottom: 6 }}>Program</div>

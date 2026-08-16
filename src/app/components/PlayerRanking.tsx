@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MdFlag } from "./Icons";
 import { RankLadder, LevelBadge, type RankItem } from "./RankLadder";
 import { getPlayerRanking } from "../lib/db/queries/ranking";
 import { getMoldovaRanking } from "../lib/faceit/moldova";
@@ -83,7 +82,6 @@ export async function PlayerRanking({
       rank: r.rank,
       name: r.nickname,
       avatar: r.avatar,
-      sub: <><MdFlag size={12} /> Moldova</>,
       primary: r.elo.toLocaleString("en-US"),
       barPct: bar(r.elo),
       badge: <LevelBadge level={r.skillLevel} />,
@@ -102,11 +100,7 @@ export async function PlayerRanking({
     key: r.playerId,
     rank: r.rank,
     name: r.gamertag ?? r.name,
-    sub: (
-      <>
-        {r.country ?? "—"}, {r.events} {r.events === 1 ? "turneu" : "turnee"}
-      </>
-    ),
+    sub: <>{r.events} {r.events === 1 ? "turneu" : "turnee"}</>,
     primary: r.totalPoints.toLocaleString("en-US"),
     barPct: bar(r.totalPoints),
     badge: r.faceitElo ? <span className="lvl-badge lvl-7">{r.faceitElo} ELO</span> : null,
