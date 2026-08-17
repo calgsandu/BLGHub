@@ -50,12 +50,11 @@ export function ImageUpload({
       const fd = new FormData();
       fd.append("file", file);
       fd.append("api_key", s.apiKey);
-      // Every field below is covered by the signature — Cloudinary rejects the
-      // upload if any of them is changed, so the limits can't be stripped here.
+      // Aceste câmpuri intră în semnătură — trebuie trimise exact cum au fost
+      // semnate, și doar ele: orice param în plus rupe hash-ul Cloudinary.
       fd.append("timestamp", String(s.timestamp));
       fd.append("folder", s.folder);
       fd.append("allowed_formats", s.allowedFormats);
-      fd.append("max_file_size", String(s.maxFileSize));
       fd.append("signature", s.signature);
       const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, {
         method: "POST",

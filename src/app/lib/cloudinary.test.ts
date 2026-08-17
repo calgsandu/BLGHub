@@ -45,18 +45,33 @@ describe("signImageUpload", () => {
     expect(user.allowedFormats).not.toContain("svg");
   });
 
-  it("signs every constraint, not just the folder", async () => {
+  it("signs the folder and the format allowlist", async () => {
     const signature = await signImageUpload("teams");
     const payload = [
       `allowed_formats=${signature.allowedFormats}`,
       `folder=${signature.folder}`,
-      `max_file_size=${signature.maxFileSize}`,
       `timestamp=${signature.timestamp}`,
     ].join("&");
     const expected = createHash("sha1").update(`${payload}s3cret`).digest("hex");
 
     // Cloudinary recomputes this from the fields the browser posts, so a client
-    // that drops max_file_size or widens allowed_formats fails the check there.
+    // that widens allowed_formats fails the check there.
     expect(signature.signature).toBe(expected);
+  });
+
+  it("keeps max_file_size out of the signature", async () => {
+    // Cloudinary drops max_file_size before hashing (it belongs to an upload
+    // preset, not the upload API), so signing it made every upload fail with
+    // "Invalid Signature". Regression guard.
+    const signature = await signImageUpload("teams");
+    const withSize = [
+      `allowed_formats=${signature.allowedFormats}`,
+      `folder=${signature.folder}`,
+      `max_file_size=${10 * 1024 * 1024}`,
+      `timestamp=${signature.timestamp}`,
+    ].join("&");
+    const wrong = createHash("sha1").update(`${withSize}s3cret`).digest("hex");
+
+    expect(signature.signature).not.toBe(wrong);
   });
 });

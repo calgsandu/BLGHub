@@ -13,7 +13,6 @@ export type UploadFolder = (typeof FOLDERS)[number];
 // admins are the only ones with a reason to upload one (vector partner logos).
 const ADMIN_FORMATS = "jpg,jpeg,png,webp,avif,gif,svg";
 const USER_FORMATS = "jpg,jpeg,png,webp,avif,gif";
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export type UploadSignature = {
   cloudName: string;
@@ -21,18 +20,19 @@ export type UploadSignature = {
   timestamp: number;
   folder: string;
   allowedFormats: string;
-  maxFileSize: number;
   signature: string;
 };
 
 /**
  * Signs a direct browser→Cloudinary upload.
  *
- * The signature covers every constraint the browser sends, not just the folder:
- * Cloudinary rejects the upload if any signed field is altered, so the format
- * allowlist and size cap cannot be stripped client-side. Admin folders back
- * public site content, so they need `requireAdmin` — signing them for any
- * signed-up account turns the Cloudinary account into open file hosting.
+ * Only params Cloudinary itself counts as signable may go in here. `max_file_size`
+ * is NOT one of them (it belongs to an upload preset) — Cloudinary drops it before
+ * recomputing the hash, so signing it made every upload fail with "Invalid
+ * Signature". The size cap is a client-side check; the real server-side guard is
+ * the folder allowlist below. Admin folders back public site content, so they
+ * need `requireAdmin` — signing them for any signed-up account turns the
+ * Cloudinary account into open file hosting.
  */
 export async function signImageUpload(folder: UploadFolder): Promise<UploadSignature> {
   if (!FOLDERS.includes(folder)) throw new Error("Folder invalid.");
@@ -51,7 +51,6 @@ export async function signImageUpload(folder: UploadFolder): Promise<UploadSigna
   const signed: Record<string, string> = {
     allowed_formats: allowedFormats,
     folder: fullFolder,
-    max_file_size: String(MAX_FILE_SIZE),
     timestamp: String(timestamp),
   };
   // Cloudinary signs the params sorted by key, joined as k=v&k=v, then + api_secret.
@@ -67,7 +66,6 @@ export async function signImageUpload(folder: UploadFolder): Promise<UploadSigna
     timestamp,
     folder: fullFolder,
     allowedFormats,
-    maxFileSize: MAX_FILE_SIZE,
     signature,
   };
 }
