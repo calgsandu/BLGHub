@@ -38,10 +38,10 @@ describe("signImageUpload", () => {
     ).rejects.toThrow("Folder invalid.");
   });
 
-  it("withholds svg from non-admin uploads", async () => {
+  it("never offers svg — the Cloudinary account rejects it", async () => {
     const admin = await signImageUpload("blog");
     const user = await signImageUpload("teams");
-    expect(admin.allowedFormats).toContain("svg");
+    expect(admin.allowedFormats).not.toContain("svg");
     expect(user.allowedFormats).not.toContain("svg");
   });
 

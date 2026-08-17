@@ -9,9 +9,11 @@ const ADMIN_FOLDERS = ["partners", "games", "tournaments", "players", "blog"] as
 const FOLDERS = [...USER_FOLDERS, ...ADMIN_FOLDERS] as const;
 export type UploadFolder = (typeof FOLDERS)[number];
 
-// SVG can carry script. It runs on the Cloudinary origin rather than ours, but
-// admins are the only ones with a reason to upload one (vector partner logos).
-const ADMIN_FORMATS = "jpg,jpeg,png,webp,avif,gif,svg";
+// No svg: the Cloudinary account refuses it outright ("Raw file format svg not
+// allowed"), so advertising it here only bought admins a confusing error on
+// vector partner logos. Enabling svg is an account-level setting, and it is a
+// security call — svg can carry script that then runs on the Cloudinary origin.
+const ADMIN_FORMATS = "jpg,jpeg,png,webp,avif,gif";
 const USER_FORMATS = "jpg,jpeg,png,webp,avif,gif";
 
 export type UploadSignature = {
