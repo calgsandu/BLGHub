@@ -148,6 +148,13 @@
       "when": 1786787770824,
       "tag": "0020_loving_captain_cross",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1786914897490,
+      "tag": "0021_broken_chamber",
+      "breakpoints": true
     }
   ]
 }

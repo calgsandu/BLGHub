@@ -62,7 +62,8 @@ export async function Partners() {
           <h2 className="ls-title">Cei care fac jocul posibil</h2>
         </div>
       </div>
-      <div className="prt-bento">
+      {/* data-count: bento-ul de 4 coloane lasă găuri sub 4 parteneri. */}
+      <div className="prt-bento" data-count={ordered.length}>
         {ordered.map((p) => (
           <Tile key={p.id} p={p} principal={p === principal} />
         ))}

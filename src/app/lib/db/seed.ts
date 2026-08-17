@@ -11,7 +11,7 @@ import { awardForPlacement } from "../ranking/points";
 // as FACEIT lookups; unresolved ones simply get a null ELO snapshot.
 const BLG_ESPORTS = {
   name: "BLG ESPORTS", tag: "BLG",
-  members: ["Haru-22", "DARK_lin4k", "Abraham27", "Baki", "Diss-OcciO", "Khiuks"],
+  members: ["haru-22", "Lin4k_", "Abra27", "Bakkki", "wh1te353", "Duke_0", "Khiuks"],
 };
 
 // Best-effort CS2 ELO snapshot for a nickname; never throws. Direct FACEIT Data
@@ -35,10 +35,7 @@ async function faceitSnapshot(nickname: string): Promise<{ elo: number | null; l
 // Real partners of BLG HUB (per @blghub.md tournament posters).
 const PARTNER_ROWS = [
   { name: "iziPlay",      url: "https://www.instagram.com/iziplay.md",   logoUrl: "/partners/iziplay.jpg",      tier: "principal" as const, sortOrder: 1 },
-  { name: "NeoComputers", url: "https://www.instagram.com/neocomputermd", logoUrl: "/partners/neocomputers.jpg", tier: "partener"  as const, sortOrder: 2 },
-  { name: "FB Kits",      url: "https://www.instagram.com/fbkits.store", logoUrl: "/partners/fbkits.jpg",        tier: "partener"  as const, sortOrder: 3 },
-  { name: "Cinstit",      url: "https://www.instagram.com/cinstit.md",   logoUrl: "/partners/cinstit.jpg",      tier: "partener"  as const, sortOrder: 4 },
-  { name: "3D Print",     url: "https://www.instagram.com/3dprint.md",   logoUrl: "/partners/3dprint.jpg",      tier: "partener"  as const, sortOrder: 5 },
+  { name: "Cinstit",      url: "https://www.instagram.com/cinstit.md",   logoUrl: "/partners/cinstit.jpg",      tier: "partener"  as const, sortOrder: 2 },
 ];
 
 // Real games BLG HUB runs (per @blghub.md): EA FC 26, CS2, UFC, Clash Royale.

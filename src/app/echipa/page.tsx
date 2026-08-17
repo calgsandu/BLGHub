@@ -15,7 +15,7 @@ export default async function EchipaPage() {
 
       <div className="ls-wrap">
         <section className="ls-section">
-          <TeamReveal players={roster} />
+          <TeamReveal players={roster} aboveFold />
         </section>
       </div>
     </>

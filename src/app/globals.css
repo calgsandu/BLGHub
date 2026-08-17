@@ -1585,9 +1585,25 @@ a.prt-tile:hover {
 }
 .prt-tile.is-principal .prt-name { font-size: clamp(28px, 3.4vw, 40px); line-height: 1; }
 .prt-handle { font-family: var(--font-body); font-size: 12px; color: var(--fg-4); }
+/* Cu 2-3 parteneri, tile-ul principal 2×2 într-un grid de 4 lasă jumătate de
+   secțiune goală — un singur rând de 3 coloane umple exact. */
+.prt-bento[data-count="2"],
+.prt-bento[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.prt-bento[data-count="2"] .prt-tile.is-principal,
+.prt-bento[data-count="3"] .prt-tile.is-principal { grid-row: span 1; }
+.prt-bento[data-count="2"] .prt-tile,
+.prt-bento[data-count="3"] .prt-tile { min-height: 240px; }
+.prt-bento[data-count="1"] { grid-template-columns: 1fr; }
+.prt-bento[data-count="1"] .prt-tile.is-principal { grid-column: span 1; grid-row: span 1; min-height: 260px; }
 @media (max-width: 860px) {
-  .prt-bento { grid-template-columns: repeat(2, 1fr); }
-  .prt-tile.is-principal { grid-column: span 2; grid-row: span 1; min-height: 180px; }
+  /* [data-count] de mai sus e mai specific decât `.prt-bento`, deci se repetă. */
+  .prt-bento, .prt-bento[data-count] { grid-template-columns: repeat(2, 1fr); }
+  .prt-tile.is-principal, .prt-bento[data-count] .prt-tile.is-principal {
+    grid-column: span 2; grid-row: span 1; min-height: 180px;
+  }
+  .prt-bento[data-count] .prt-tile { min-height: 180px; }
+  /* Cu 2 parteneri, a doua coloană ar rămâne goală — stivuiește-le pe lat. */
+  .prt-bento[data-count="2"] .prt-tile { grid-column: span 2; }
 }
 
 .lb-wl { font-family: var(--font-body); font-size: 13px; text-align: right; }
@@ -2514,8 +2530,12 @@ a.prt-tile:hover {
 /* ============= TEAM REVEAL CARDS ============= */
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
+}
+/* Sub 1024px, 4 coloane fac cardul mai îngust de ~230px și poza pierde fața. */
+@media (max-width: 1024px) {
+  .team-grid { grid-template-columns: repeat(3, 1fr); }
 }
 .flip-card {
   appearance: none;
@@ -2569,17 +2589,53 @@ a.prt-tile:hover {
 }
 .flip-front {
   background:
+    radial-gradient(120% 80% at 50% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
     repeating-linear-gradient(0deg, rgba(139,92,246,0.03) 0 1px, transparent 1px 4px),
     #0F0C18;
+  justify-content: flex-end;
+  padding: 0;
   transition: border-color 220ms var(--ease-out);
 }
 .flip-card:hover .flip-front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.flip-game {
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: var(--fg-3);
+/* Poza detourată umple cardul; e 3:4 ca și cardul, deci `cover` nu taie nimic. */
+.flip-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 420ms var(--ease-out);
+}
+.flip-card:hover .flip-photo { transform: scale(1.03); }
+/* Umbra de sub nume — fără ea, tricoul negru și textul alb se calcă. */
+.flip-front::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  background: linear-gradient(180deg, transparent, rgba(6,5,11,0.55) 34%, rgba(6,5,11,0.93) 68%, rgba(6,5,11,0.99));
+  pointer-events: none;
+}
+.flip-front-caption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 16px 18px 18px;
+  text-align: left;
+}
+.flip-handle-front {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.9vw, 26px);
+  line-height: 1.05;
+  color: #fff;
+  overflow-wrap: anywhere;
 }
 .flip-mark {
+  margin: auto;
   font-family: var(--font-display);
   font-size: 46px;
   line-height: 1;
@@ -2590,7 +2646,7 @@ a.prt-tile:hover {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  color: var(--fg-1);
+  color: color-mix(in srgb, var(--accent) 42%, white);
 }
 .flip-hint {
   margin-top: 6px;
@@ -2651,6 +2707,18 @@ a.prt-tile:hover {
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--fg-2);
+}
+/* Clamp explicit (nu doar comprimare din flex), altfel textul se taie fără „…”. */
+.flip-bio {
+  flex: 0 0 auto;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }
 .flip-stats {
   display: flex;
@@ -2817,6 +2885,11 @@ a.prt-tile:hover {
     transition: transform 120ms linear, opacity 120ms linear;
     will-change: transform, opacity;
   }
+  /* Spatele cardului e strâmt la 216px — descriere mai scurtă, bare mai dese. */
+  .team-grid .flip-back { padding: 16px; gap: 6px; }
+  .team-grid .flip-bio { -webkit-line-clamp: 3; }
+  .team-grid .flip-stats { gap: 6px; }
+  .team-grid .flip-front-caption { padding: 12px 14px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

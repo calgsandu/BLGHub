@@ -1,9 +1,10 @@
 "use client";
+import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import type { Player } from "../lib/team";
 import { useCoverflow } from "../lib/useCoverflow";
 
-function PlayerCard({ p }: { p: Player }) {
+function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const ref = useRef<HTMLButtonElement | null>(null);
   const style = { "--accent": p.accent } as CSSProperties & Record<string, string>;
@@ -34,17 +35,31 @@ function PlayerCard({ p }: { p: Player }) {
     >
       <div className="flip-inner">
         <div className="flip-face flip-front">
-          <div className="holo-sheen" aria-hidden />
-          <span className="flip-game">{p.game}</span>
-          <span className="flip-mark">{p.initials}</span>
-          <span className="flip-role">{p.role}</span>
+          {p.photo ? (
+            <Image
+              className="flip-photo"
+              src={p.photo}
+              alt={p.handle}
+              width={720}
+              height={960}
+              sizes="(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 320px"
+              priority={eager}
+            />
+          ) : (
+            <span className="flip-mark">{p.initials}</span>
+          )}
+          <span className="flip-front-caption">
+            <span className="flip-handle-front">{p.handle}</span>
+            <span className="flip-role">{p.role}</span>
+          </span>
         </div>
         <div className="flip-face flip-back">
           <span className="flip-back-glow" aria-hidden />
           <span className="flip-avatar">{p.initials}</span>
           <span className="flip-kicker">{p.role}, {p.game}</span>
           <span className="flip-handle">{p.handle}</span>
-          <span className="flip-name">{p.name}</span>
+          {p.name !== p.handle && <span className="flip-name">{p.name}</span>}
+          {p.bio && <span className="flip-bio">{p.bio}</span>}
           {p.stats.length > 0 ? (
             <span className="flip-stats">
               {p.stats.map((stat) => (
@@ -68,14 +83,18 @@ function PlayerCard({ p }: { p: Player }) {
   );
 }
 
-export function TeamReveal({ players, limit }: { players: Player[]; limit?: number }) {
+/** `aboveFold` = pe /echipa cardurile sunt primul lucru din pagină, deci primele
+ *  poze se încarcă eager (altfel LCP-ul așteaptă lazy-load-ul). */
+export function TeamReveal({
+  players, limit, aboveFold,
+}: { players: Player[]; limit?: number; aboveFold?: boolean }) {
   const list = limit ? players.slice(0, limit) : players;
   const trackRef = useRef<HTMLDivElement | null>(null);
   useCoverflow(trackRef);
   return (
     <div className="team-grid" ref={trackRef}>
-      {list.map((p) => (
-        <PlayerCard key={p.id} p={p} />
+      {list.map((p, i) => (
+        <PlayerCard key={p.id} p={p} eager={aboveFold && i < 3} />
       ))}
     </div>
   );

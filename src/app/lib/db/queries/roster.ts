@@ -23,6 +23,8 @@ export async function getRosterPlayers(): Promise<Player[]> {
     initials: r.initials,
     accent: r.accent,
     status: r.status ?? undefined,
+    photo: r.photoUrl ?? undefined,
+    bio: r.bio ?? undefined,
     stats: stats.get(r.id) ?? [],
   }));
 }
