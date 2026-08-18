@@ -2594,8 +2594,13 @@ a.prt-tile:hover {
     #0F0C18;
   justify-content: flex-end;
   padding: 0;
-  transition: border-color 220ms var(--ease-out);
+  /* `opacity` fade la jumătatea flip-ului: pe iOS Safari un copil care-și face
+     propriul layer (`.flip-front-caption` are position+z-index) scapă de sub
+     `backface-visibility` al feței, așa că numele rămânea vizibil oglindit peste
+     spatele cardului. Ascunderea explicită a feței nu depinde de backface. */
+  transition: border-color 220ms var(--ease-out), opacity 0ms linear 310ms;
 }
+.flip-card[data-flipped="true"] .flip-front { opacity: 0; }
 .flip-card:hover .flip-front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* Poza detourată umple cardul; e 3:4 ca și cardul, deci `cover` nu taie nimic. */
 .flip-photo {
@@ -2764,6 +2769,7 @@ a.prt-tile:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .flip-inner { transition: none; }
+  .flip-front { transition: border-color 220ms; }
 }
 
 /* Mobile */

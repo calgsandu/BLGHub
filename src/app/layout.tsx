@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteNav } from "./components/SiteNav";
 import { SiteFooter } from "./components/SiteFooter";
 import { CardHoverGlow } from "./components/CardHoverGlow";
+import { SOCIALS } from "./lib/social";
 import { CookieBanner } from "./components/CookieBanner";
 import { RouteProgress } from "./components/RouteProgress";
 import { SITE_NAME, SITE_URL } from "./lib/site";
@@ -58,6 +59,7 @@ const ORG_JSONLD = {
   url: SITE_URL,
   logo: `${SITE_URL}/logo-blghub.png`,
   email: "hello@blghub.md",
+  sameAs: SOCIALS.map((s) => s.url),
   address: {
     "@type": "PostalAddress",
     addressLocality: "Chișinău",

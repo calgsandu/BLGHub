@@ -1,4 +1,5 @@
 import { ContactForm } from "./ContactForm";
+import { DISCORD_INVITE } from "../lib/social";
 
 export const metadata = { title: "Contact" };
 
@@ -22,7 +23,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="tag" style={{ color: "var(--fg-4)", marginBottom: 6 }}>Discord</div>
-                  <a href="#" style={{ fontSize: 18, color: "var(--blg-purple-300)" }}>discord.gg/blghub</a>
+                  <a href={DISCORD_INVITE} target="_blank" rel="noreferrer" style={{ fontSize: 18, color: "var(--blg-purple-300)" }}>Serverul BLG Hub</a>
                 </div>
                 <div>
                   <div className="tag" style={{ color: "var(--fg-4)", marginBottom: 6 }}>Locație</div>

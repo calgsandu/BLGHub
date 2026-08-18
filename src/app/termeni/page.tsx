@@ -17,8 +17,8 @@ export default function TermsPage() {
           <p className="legal-updated">Ultima actualizare: 2 iulie 2026</p>
 
           <p>
-            Acești termeni reglementează utilizarea platformei blghub.md, operată de BLG Hub SRL,
-            Chișinău, Republica Moldova („BLG Hub”). Prin crearea unui cont sau înscrierea la un
+            Acești termeni reglementează utilizarea platformei blghub.md, operată de BLG Hub,
+            Chișinău, Republica Moldova („BLG Hub”, „noi”). Prin crearea unui cont sau înscrierea la un
             turneu, accepți acești termeni.
           </p>
 
@@ -84,7 +84,7 @@ export default function TermsPage() {
 
           <h2>9. Contact</h2>
           <p>
-            BLG Hub SRL, Chișinău, Republica Moldova.{" "}
+            BLG Hub, Chișinău, Republica Moldova.{" "}
             <a href="mailto:hello@blghub.md">hello@blghub.md</a>
           </p>
         </article>

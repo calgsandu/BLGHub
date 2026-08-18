@@ -17,15 +17,15 @@ export default function PrivacyPage() {
           <p className="legal-updated">Ultima actualizare: 2 iulie 2026</p>
 
           <p>
-            Această politică explică ce date personale colectează BLG Hub SRL („BLG Hub”, „noi”),
+            Această politică explică ce date personale colectează BLG Hub („noi”),
             de ce le colectăm și ce drepturi ai. Prelucrăm datele conform Regulamentului (UE)
             2016/679 (GDPR) și Legii nr. 133/2011 privind protecția datelor cu caracter personal
             a Republicii Moldova.
           </p>
 
-          <h2>1. Operatorul de date</h2>
+          <h2>1. Cine prelucrează datele</h2>
           <p>
-            BLG Hub SRL, Chișinău, Republica Moldova.<br />
+            BLG Hub, Chișinău, Republica Moldova.<br />
             Email: <a href="mailto:hello@blghub.md">hello@blghub.md</a>
           </p>
 

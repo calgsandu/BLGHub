@@ -1,4 +1,4 @@
-import { DISCORD_INVITE } from "../lib/discord";
+import { DISCORD_INVITE } from "../lib/social";
 import { DiscordMark } from "./BrandMarks";
 
 const PERKS = [

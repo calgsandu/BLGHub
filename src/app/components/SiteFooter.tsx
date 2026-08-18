@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
+import { SOCIALS } from "../lib/social";
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -31,13 +32,12 @@ export function SiteFooter() {
           </div>
           <div className="ls-footer-col">
             <h4>Social</h4>
-            <a href="#" target="_blank" rel="noreferrer">Twitch</a>
-            <a href="#" target="_blank" rel="noreferrer">YouTube</a>
-            <a href="#" target="_blank" rel="noreferrer">Discord</a>
-            <a href="#" target="_blank" rel="noreferrer">Instagram</a>
+            {SOCIALS.map((s) => (
+              <a key={s.label} href={s.url} target="_blank" rel="noreferrer">{s.label}</a>
+            ))}
           </div>
         </div>
-        <div className="ls-footer-legal">© 2026 BLG Hub SRL, Chișinău, Republica Moldova</div>
+        <div className="ls-footer-legal">© 2026 BLG Hub, Chișinău, Republica Moldova</div>
       </div>
     </footer>
   );
