@@ -12,7 +12,7 @@ import { tournamentEnrollmentPath } from "../../lib/tournament/registration";
 import { ArcadeEmpty } from "../../components/ArcadeEmpty";
 import { PlayerRanking } from "../../components/PlayerRanking";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

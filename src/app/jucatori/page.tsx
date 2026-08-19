@@ -4,7 +4,7 @@ import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
 import { BlgAvatar } from "../components/BlgAvatar";
 import { toClientAvatarConfig } from "../lib/avatar";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata = { title: "Jucători" };
 
 export default async function JucatoriPage({

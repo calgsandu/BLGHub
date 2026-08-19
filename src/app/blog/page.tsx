@@ -4,7 +4,7 @@ import { getGamesMap } from "../lib/db/queries/games";
 import { getPosts } from "../lib/db/queries/posts";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata = { title: "Blog & Recap-uri" };
 

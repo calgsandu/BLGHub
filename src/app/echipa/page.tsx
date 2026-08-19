@@ -1,7 +1,7 @@
 import { TeamReveal } from "../components/TeamReveal";
 import { getRosterPlayers } from "../lib/db/queries/roster";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata = { title: "Echipă" };
 

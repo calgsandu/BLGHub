@@ -43,15 +43,25 @@ function prepareCard(card: HTMLElement) {
     card.appendChild(edgeLight);
   }
 
+  // Pointer moves arrive far faster than the screen repaints, and each one reads
+  // getBoundingClientRect (a forced layout). Coalesce to one read+write per frame.
+  let moveFrame = 0;
+  let lastEvent: PointerEvent | null = null;
   const handlePointerMove = (event: PointerEvent) => {
-    const rect = card.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const edge = getEdgeProximity(card, x, y);
-    const angle = getCursorAngle(card, x, y);
+    lastEvent = event;
+    if (moveFrame) return;
+    moveFrame = requestAnimationFrame(() => {
+      moveFrame = 0;
+      if (!lastEvent) return;
+      const rect = card.getBoundingClientRect();
+      const x = lastEvent.clientX - rect.left;
+      const y = lastEvent.clientY - rect.top;
+      const edge = getEdgeProximity(card, x, y);
+      const angle = getCursorAngle(card, x, y);
 
-    card.style.setProperty("--edge-proximity", `${(edge * 100).toFixed(3)}`);
-    card.style.setProperty("--cursor-angle", `${angle.toFixed(3)}deg`);
+      card.style.setProperty("--edge-proximity", `${(edge * 100).toFixed(3)}`);
+      card.style.setProperty("--cursor-angle", `${angle.toFixed(3)}deg`);
+    });
   };
 
   const handlePointerLeave = () => {
@@ -72,10 +82,24 @@ export function CardHoverGlow() {
 
     prepareAll();
 
-    const observer = new MutationObserver(prepareAll);
+    // Every DOM mutation used to trigger a full-document querySelectorAll. React
+    // renders arrive in bursts, so collapse a burst into one scan per frame.
+    let scanFrame = 0;
+    const scheduleScan = () => {
+      if (scanFrame) return;
+      scanFrame = requestAnimationFrame(() => {
+        scanFrame = 0;
+        prepareAll();
+      });
+    };
+
+    const observer = new MutationObserver(scheduleScan);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (scanFrame) cancelAnimationFrame(scanFrame);
+    };
   }, []);
 
   return null;

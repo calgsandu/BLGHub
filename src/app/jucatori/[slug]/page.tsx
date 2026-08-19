@@ -11,7 +11,7 @@ import { PointsBars, RateRing, WinLossStrip } from "../../components/StatViz";
 import { toClientAvatarConfig } from "../../lib/avatar";
 import { FaceitStatsCard } from "../../cont/FaceitStatsCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

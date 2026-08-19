@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { Renderer, Program, Mesh, Triangle, Vec2 } from "ogl";
+import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 const vertex = `
 attribute vec2 position;
@@ -95,6 +96,7 @@ export default function DarkVeil({
   resolutionScale = 1,
 }: DarkVeilProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = usePrefersReducedMotion();
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -143,7 +145,7 @@ export default function DarkVeil({
     const start = performance.now();
     let frame = 0;
 
-    const loop = () => {
+    const draw = () => {
       program.uniforms.uTime.value = ((performance.now() - start) / 1000) * speed;
       program.uniforms.uHueShift.value = hueShift;
       program.uniforms.uNoise.value = noiseIntensity;
@@ -151,15 +153,37 @@ export default function DarkVeil({
       program.uniforms.uScanFreq.value = scanlineFrequency;
       program.uniforms.uWarp.value = warpAmount;
       renderer.render({ scene: mesh });
+    };
+
+    const loop = () => {
+      draw();
       frame = requestAnimationFrame(loop);
     };
 
-    loop();
+    // This is a decorative hero background running a heavy fragment shader every
+    // frame. Under prefers-reduced-motion one static frame is the whole visual;
+    // otherwise the loop only runs while the canvas is actually on screen, so
+    // scrolling past the hero stops paying for it.
+    let observer: IntersectionObserver | undefined;
+    if (reduced) {
+      draw();
+    } else {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          if (!frame) loop();
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      });
+      observer.observe(canvas);
+    }
 
     return () => {
+      observer?.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
     };
-  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale]);
+  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale, reduced]);
   return <canvas ref={ref} className="darkveil-canvas" />;
 }

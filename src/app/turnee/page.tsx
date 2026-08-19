@@ -10,7 +10,7 @@ import { Winners } from "../components/Winners";
 import { TournamentEmptyState } from "../components/TournamentEmptyState";
 import { TournamentFeatured } from "../components/TournamentFeatured";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = { title: "Turnee" };
 

@@ -4,7 +4,7 @@ import { BracketFull } from "../components/BracketFull";
 import { Poller } from "../components/Poller";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export const metadata = { title: "Bracket-uri" };
 

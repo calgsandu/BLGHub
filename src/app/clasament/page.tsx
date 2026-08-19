@@ -4,7 +4,7 @@ import { Leaderboard } from "../components/Leaderboard";
 import { PlayerRanking } from "../components/PlayerRanking";
 import { getGames } from "../lib/db/queries/games";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Clasament",

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "./server";
 import { getUserRole } from "../db/queries/users";
@@ -9,11 +10,17 @@ export type AuthUser = {
   emailVerified?: boolean;
 };
 
-/** Current Neon Auth user (server-side), or null when unauthenticated. */
-export async function getCurrentUser(): Promise<AuthUser | null> {
+/**
+ * Current Neon Auth user (server-side), or null when unauthenticated.
+ *
+ * `cache`d per request: a single admin render calls this from the layout, the
+ * page and requireAdmin(), and each call is otherwise a fresh HTTP round-trip
+ * to Neon Auth's /get-session.
+ */
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<AuthUser | null> {
   const { data } = await auth.getSession();
   return (data?.user as AuthUser | undefined) ?? null;
-}
+});
 
 /** Require an authenticated user; redirect to the login page when there is none. */
 export async function requireUser(): Promise<AuthUser> {

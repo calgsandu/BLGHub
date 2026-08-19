@@ -6,7 +6,7 @@ import { youtubeIdFromUrl } from "../../lib/tournament/live";
 import { Poller } from "../../components/Poller";
 import "../live.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 15;
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

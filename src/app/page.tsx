@@ -12,7 +12,10 @@ import { Partners } from "./components/Partners";
 import { DiscordCTA } from "./components/DiscordCTA";
 import { getRosterPlayers } from "./lib/db/queries/roster";
 
-export const dynamic = "force-dynamic";
+// ISR instead of force-dynamic: these pages read no session, so every visitor
+// gets the same HTML. Admin mutations call revalidatePath; this TTL is the
+// backstop. force-dynamic also disabled the fetch cache (FACEIT calls) site-wide.
+export const revalidate = 30;
 
 export default async function Home() {
   const roster = await getRosterPlayers();

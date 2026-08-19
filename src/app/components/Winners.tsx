@@ -6,10 +6,10 @@ import { getPastTournaments } from "../lib/db/queries/tournaments";
 
 // Real photos pulled from @blghub.md, used as past-tournament cover art.
 const IG_BY_GAME: Record<string, string> = {
-  cs2: "/ig/blg-ig-cs2.jpg",
-  eafc26: "/ig/blg-ig-eafc2.jpg",
+  cs2: "/ig/blg-ig-cs2.webp",
+  eafc26: "/ig/blg-ig-eafc2.webp",
 };
-const IG_ROTATION = ["/ig/blg-ig-event1.jpg", "/ig/blg-ig-event2.jpg", "/ig/blg-ig-offline.jpg"];
+const IG_ROTATION = ["/ig/blg-ig-event1.webp", "/ig/blg-ig-event2.webp", "/ig/blg-ig-offline.webp"];
 
 export async function Winners() {
   const GAMES = await getGamesMap();

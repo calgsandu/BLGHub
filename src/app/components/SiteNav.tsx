@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 import { BlgAvatar } from "./BlgAvatar";
-import { authClient } from "../lib/auth/client";
 import type { AvatarConfig } from "../lib/avatar";
 
 const NAV = [
@@ -21,9 +20,13 @@ const NAV = [
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { data: sessionData } = authClient.useSession();
-  const isLoggedIn = !!sessionData?.user;
-  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null);
+  // The nav needs two bits — "is there a session" and "which avatar" — and
+  // /api/me/avatar answers both. Asking it directly instead of
+  // authClient.useSession() keeps the ~480 KB Neon Auth SDK out of the bundle of
+  // every page, since this component lives in the root layout.
+  const [session, setSession] = useState<{ signedIn: boolean; avatarConfig: AvatarConfig | null } | null>(null);
+  const isLoggedIn = session?.signedIn ?? false;
+  const avatarConfig = session?.avatarConfig ?? null;
 
   useEffect(() => {
     const id = window.setTimeout(() => setOpen(false), 0);
@@ -33,21 +36,17 @@ export function SiteNav() {
   // Refetches on every route change so editing the avatar on /cont/avatar and
   // navigating away updates the navbar icon without a full page reload.
   useEffect(() => {
-    if (!isLoggedIn) {
-      const id = window.setTimeout(() => setAvatarConfig(null), 0);
-      return () => window.clearTimeout(id);
-    }
     let cancelled = false;
     fetch("/api/me/avatar")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled && data) setAvatarConfig(data.avatarConfig);
+        if (!cancelled) setSession(data);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn, pathname]);
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";

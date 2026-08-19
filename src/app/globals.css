@@ -586,7 +586,7 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/hero-crt-wall.png');
+  background-image: url('/art/hero-crt-wall.webp');
   background-size: cover;
   background-position: center 30%;
   opacity: 0.34;
@@ -1792,7 +1792,7 @@ a.prt-tile:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/arcade-cabinet.png');
+  background-image: url('/art/arcade-cabinet.webp');
   background-size: cover;
   background-position: 80% center;
   opacity: 0.22;
@@ -1861,7 +1861,7 @@ a.prt-tile:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/crt-texture.png');
+  background-image: url('/art/crt-texture.webp');
   background-size: cover;
   background-position: center;
   opacity: 0.16;
@@ -3548,7 +3548,7 @@ a.prt-tile:hover {
   border-radius: var(--r-lg);
   background:
     linear-gradient(90deg, rgba(7,6,12,0.94) 0%, rgba(7,6,12,0.74) 52%, rgba(7,6,12,0.4) 100%),
-    url('/account/hero-banner.png') right center / cover no-repeat,
+    url('/account/hero-banner.webp') right center / cover no-repeat,
     var(--bg-2);
   box-shadow: var(--shadow-card);
 }
