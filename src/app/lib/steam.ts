@@ -14,3 +14,14 @@ export function gameArt(g: GameArt | undefined, kind: "poster" | "banner"): stri
     g?.imageUrl ?? (g?.steamAppId ? (kind === "poster" ? STEAM_IMG : STEAM_HEADER)(g.steamAppId) : null);
   return url ? `url(${url})` : undefined;
 }
+
+// Tournament card/hero art: the tournament's own uploaded image wins, else the
+// game's art. Without this the admin upload landed in the database and showed
+// up nowhere but the detail hero.
+export function tournamentArt(
+  t: { imageUrl?: string | null },
+  g: GameArt | undefined,
+  kind: "poster" | "banner",
+): string | undefined {
+  return t.imageUrl ? `url(${t.imageUrl})` : gameArt(g, kind);
+}

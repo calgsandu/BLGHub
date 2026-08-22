@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../lib/auth/session";
 import {
@@ -60,7 +60,7 @@ export async function seedByEloAction(tournamentId: number): Promise<void> {
     await db.update(tournamentEntries).set({ seed: s.seed }).where(eq(tournamentEntries.id, s.entryId));
   }
   const base = `/admin/tournaments/${tournamentId}/bracket`;
-  revalidatePath(base);
+  revalidateSite();
   redirect(base);
 }
 
@@ -78,7 +78,7 @@ export async function recordLobbyAction(
   }
   const res = await recordLobbyResult(matchId, placements);
   if (!res.ok) return { error: res.error };
-  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
+  revalidateSite();
   return { ok: true };
 }
 
@@ -87,7 +87,7 @@ export async function generateBracketAction(tournamentId: number): Promise<void>
   const res = await generateBracket(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
-  revalidatePath(base);
+  revalidateSite();
   redirect(base);
 }
 
@@ -96,7 +96,7 @@ export async function generateEmptyBracketAction(tournamentId: number): Promise<
   const res = await generateEmptyBracket(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
-  revalidatePath(base);
+  revalidateSite();
   redirect(base);
 }
 
@@ -105,7 +105,7 @@ export async function randomizeBracketSlotsAction(tournamentId: number): Promise
   const res = await randomizeBracketSlots(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
-  revalidatePath(base);
+  revalidateSite();
   redirect(base);
 }
 
@@ -114,7 +114,7 @@ export async function finalizeBracketSlotsAction(tournamentId: number): Promise<
   const res = await finalizeBracketSlots(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
-  revalidatePath(base);
+  revalidateSite();
   redirect(base);
 }
 
@@ -128,6 +128,6 @@ export async function moveBracketEntryAction(
   if (!Number.isInteger(entryId)) return { error: "Participant invalid." };
   const res = await moveEntryToSlot(tournamentId, entryId, target);
   if (!res.ok) return { error: res.error };
-  revalidatePath(`/admin/tournaments/${tournamentId}/bracket`);
+  revalidateSite();
   return { ok: true };
 }

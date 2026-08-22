@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import {
@@ -24,8 +24,7 @@ export async function approveRegistration(id: number): Promise<ActionState> {
   if (!(await hasFreeSlot(reg.tournamentId))) {
     await markWaitlisted(reg.id, reg.tournamentId);
     await queueRegistrationEvent("registration-waitlisted", id).catch(() => undefined);
-    revalidatePath("/admin/registrations");
-    revalidatePath(`/admin/registrations/${id}`);
+    revalidateSite();
     return { ok: true };
   }
 
@@ -95,8 +94,7 @@ export async function approveRegistration(id: number): Promise<ActionState> {
     };
   }
 
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/admin/registrations/${id}`);
+  revalidateSite();
   return { ok: true };
 }
 
@@ -116,8 +114,7 @@ export async function rejectRegistration(id: number, reason: string): Promise<Ac
       await queueRegistrationEvent("registration-promoted", promotedId).catch(() => undefined);
     }
   }
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/admin/registrations/${id}`);
+  revalidateSite();
   return { ok: true };
 }
 
@@ -128,7 +125,6 @@ export async function closeCheckinAction(tournamentId: number): Promise<ActionSt
   for (const promotedId of result.promotedIds) {
     await queueRegistrationEvent("registration-promoted", promotedId).catch(() => undefined);
   }
-  revalidatePath("/admin/registrations");
-  revalidatePath("/admin/tournaments");
+  revalidateSite();
   return { ok: true };
 }

@@ -100,6 +100,7 @@ export async function PlayerRanking({
     key: r.playerId,
     rank: r.rank,
     name: r.gamertag ?? r.name,
+    avatar: r.avatarUrl ?? undefined,
     sub: <>{r.events} {r.events === 1 ? "turneu" : "turnee"}</>,
     primary: r.totalPoints.toLocaleString("en-US"),
     barPct: bar(r.totalPoints),

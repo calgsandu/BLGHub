@@ -5,10 +5,9 @@ import {
   getPlayerBySlug, getPlayerMatchStats, getPlayerPoints, getPlayerResults,
   getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
-import { BlgAvatar } from "../../components/BlgAvatar";
+import { PlayerFace } from "../../components/PlayerFace";
 import { CountUp } from "../../components/CountUp";
 import { PointsBars, RateRing, WinLossStrip } from "../../components/StatViz";
-import { toClientAvatarConfig } from "../../lib/avatar";
 import { FaceitStatsCard } from "../../cont/FaceitStatsCard";
 
 export const revalidate = 60;
@@ -45,7 +44,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
           <section className="acc-id-band" aria-label="Profil jucător">
             <div className="acc-id-avatar">
               <div className="acc-id-avatar-frame">
-                <BlgAvatar config={toClientAvatarConfig(player.avatarConfig)} label="" />
+                <PlayerFace photo={player.avatarUrl} config={player.avatarConfig} />
               </div>
             </div>
             <div className="acc-id-info">

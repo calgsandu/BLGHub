@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -23,17 +23,12 @@ function readPartner(fd: FormData) {
   };
 }
 
-function revalidate() {
-  revalidatePath("/admin/partners");
-  revalidatePath("/");
-}
-
 export async function createPartner(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const p = readPartner(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
   await db.insert(partners).values(p);
-  revalidate();
+  revalidateSite();
   redirect("/admin/partners");
 }
 
@@ -42,13 +37,13 @@ export async function updatePartner(id: number, _prev: ActionState, fd: FormData
   const p = readPartner(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
   await db.update(partners).set(p).where(eq(partners.id, id));
-  revalidate();
+  revalidateSite();
   redirect("/admin/partners");
 }
 
 export async function deletePartner(id: number): Promise<void> {
   await requireAdmin();
   await db.delete(partners).where(eq(partners.id, id));
-  revalidate();
+  revalidateSite();
   redirect("/admin/partners");
 }

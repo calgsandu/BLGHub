@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
-import { BlgAvatar } from "../components/BlgAvatar";
-import { toClientAvatarConfig } from "../lib/avatar";
+import { PlayerFace } from "../components/PlayerFace";
 
 export const revalidate = 60;
 export const metadata = { title: "Jucători" };
@@ -44,7 +43,7 @@ export default async function JucatoriPage({
               {players.map((p) => (
                 <Link key={p.id} href={`/jucatori/${p.slug}`} className="pl-card">
                   <span className="pl-card-avatar">
-                    <BlgAvatar config={toClientAvatarConfig(p.avatarConfig)} label="" />
+                    <PlayerFace photo={p.avatarUrl} config={p.avatarConfig} />
                   </span>
                   <span className="pl-card-main">
                     <b>{p.gamertag ?? p.name}</b>

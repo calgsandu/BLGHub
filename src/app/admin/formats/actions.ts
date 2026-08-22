@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -29,7 +29,7 @@ export async function createFormat(_prev: ActionState, fd: FormData): Promise<Ac
   const { error, value } = readFormat(fd);
   if (error) return { error };
   await db.insert(tournamentFormats).values(value!);
-  revalidatePath("/admin/formats");
+  revalidateSite();
   redirect("/admin/formats");
 }
 
@@ -38,7 +38,7 @@ export async function updateFormat(id: number, _prev: ActionState, fd: FormData)
   const { error, value } = readFormat(fd);
   if (error) return { error };
   await db.update(tournamentFormats).set(value!).where(eq(tournamentFormats.id, id));
-  revalidatePath("/admin/formats");
+  revalidateSite();
   redirect("/admin/formats");
 }
 
@@ -49,6 +49,6 @@ export async function deleteFormat(id: number): Promise<void> {
   } catch {
     redirect("/admin/formats?error=in-use");
   }
-  revalidatePath("/admin/formats");
+  revalidateSite();
   redirect("/admin/formats");
 }

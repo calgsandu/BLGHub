@@ -1,6 +1,7 @@
 "use server";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { db } from "../../lib/db/index";
 import { teams, teamMembers, players } from "../../lib/db/schema";
@@ -37,7 +38,7 @@ export async function createTeam(
     status: "active",
   });
 
-  revalidatePath("/cont/echipe");
+  revalidateSite();
   redirect(`/cont/echipe/${team.id}`);
 }
 
@@ -57,8 +58,7 @@ export async function updateTeamLogo(
   const logoUrl = String(formData.get("logoUrl") ?? "").trim();
   await db.update(teams).set({ logoUrl: logoUrl || null }).where(eq(teams.id, teamId));
 
-  revalidatePath("/cont/echipe");
-  revalidatePath(`/cont/echipe/${teamId}`);
+  revalidateSite();
   return { ok: true };
 }
 

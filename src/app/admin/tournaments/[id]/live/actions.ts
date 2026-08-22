@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../../../lib/revalidate";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../../../lib/db/index";
 import { matches, matchParticipants, commentary } from "../../../../lib/db/schema";
@@ -47,6 +48,7 @@ export async function finalizeMatch(matchId: number, tournamentId: number, _prev
   const res = await recordMatchResult(matchId, sa, sb);
   if (!res.ok) return { error: res.error };
   rp(tournamentId);
+  revalidateSite();
   return { ok: true };
 }
 
@@ -56,6 +58,7 @@ export async function declareWinner(matchId: number, tournamentId: number, slot:
   const res = await recordMatchResult(matchId, slot === 1 ? 1 : 0, slot === 2 ? 1 : 0);
   if (!res.ok) return { error: res.error };
   rp(tournamentId);
+  revalidateSite();
   return { ok: true };
 }
 

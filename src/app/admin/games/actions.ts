@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -31,7 +31,7 @@ export async function createGame(_prev: ActionState, fd: FormData): Promise<Acti
   } catch (e) {
     return { error: friendly(e, "Slug-ul există deja sau datele sunt invalide.") };
   }
-  revalidatePath("/admin/games");
+  revalidateSite();
   redirect("/admin/games");
 }
 
@@ -45,7 +45,7 @@ export async function updateGame(id: number, _prev: ActionState, fd: FormData): 
   } catch (e) {
     return { error: friendly(e, "Nu s-a putut salva (slug duplicat?).") };
   }
-  revalidatePath("/admin/games");
+  revalidateSite();
   redirect("/admin/games");
 }
 
@@ -57,7 +57,7 @@ export async function deleteGame(id: number): Promise<void> {
     // FK violation: game referenced by tournaments
     redirect("/admin/games?error=in-use");
   }
-  revalidatePath("/admin/games");
+  revalidateSite();
   redirect("/admin/games");
 }
 

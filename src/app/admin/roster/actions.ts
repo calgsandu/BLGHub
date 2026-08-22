@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -33,9 +33,7 @@ export async function createRosterMember(_prev: ActionState, fd: FormData): Prom
   } catch (e) {
     return { error: friendly(e) };
   }
-  revalidatePath("/admin/roster");
-  revalidatePath("/echipa");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/roster");
 }
 
@@ -49,18 +47,14 @@ export async function updateRosterMember(id: number, _prev: ActionState, fd: For
   } catch (e) {
     return { error: friendly(e) };
   }
-  revalidatePath("/admin/roster");
-  revalidatePath("/echipa");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/roster");
 }
 
 export async function deleteRosterMember(id: number): Promise<void> {
   await requireAdmin();
   await db.delete(rosterMembers).where(eq(rosterMembers.id, id));
-  revalidatePath("/admin/roster");
-  revalidatePath("/echipa");
-  revalidatePath("/");
+  revalidateSite();
   redirect("/admin/roster");
 }
 

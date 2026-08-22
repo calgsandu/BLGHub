@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -20,7 +20,7 @@ export async function createTeam(_prev: ActionState, fd: FormData): Promise<Acti
   const t = readTeam(fd);
   if (!t.name) return { error: "Numele este obligatoriu." };
   await db.insert(teams).values(t);
-  revalidatePath("/admin/teams");
+  revalidateSite();
   redirect("/admin/teams");
 }
 
@@ -29,7 +29,7 @@ export async function updateTeam(id: number, _prev: ActionState, fd: FormData): 
   const t = readTeam(fd);
   if (!t.name) return { error: "Numele este obligatoriu." };
   await db.update(teams).set(t).where(eq(teams.id, id));
-  revalidatePath("/admin/teams");
+  revalidateSite();
   redirect("/admin/teams");
 }
 
@@ -41,7 +41,7 @@ export async function deleteTeam(id: number): Promise<void> {
     // FK violation: team referenced as tournament winner
     redirect("/admin/teams?error=in-use");
   }
-  revalidatePath("/admin/teams");
+  revalidateSite();
   redirect("/admin/teams");
 }
 
@@ -50,6 +50,6 @@ export async function setTeamMembers(teamId: number, _prev: ActionState, fd: For
   const ids = fd.getAll("playerId").map((v) => Number(v)).filter((n) => Number.isInteger(n));
   await db.delete(teamMembers).where(eq(teamMembers.teamId, teamId));
   if (ids.length) await db.insert(teamMembers).values(ids.map((playerId) => ({ teamId, playerId })));
-  revalidatePath(`/admin/teams/${teamId}`);
+  revalidateSite();
   return { ok: true };
 }

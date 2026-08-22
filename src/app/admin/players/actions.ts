@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -24,7 +24,7 @@ export async function createPlayer(_prev: ActionState, fd: FormData): Promise<Ac
   const p = readPlayer(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
   await db.insert(players).values(p);
-  revalidatePath("/admin/players");
+  revalidateSite();
   redirect("/admin/players");
 }
 
@@ -33,7 +33,7 @@ export async function updatePlayer(id: number, _prev: ActionState, fd: FormData)
   const p = readPlayer(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
   await db.update(players).set(p).where(eq(players.id, id));
-  revalidatePath("/admin/players");
+  revalidateSite();
   redirect("/admin/players");
 }
 
@@ -48,8 +48,7 @@ export async function syncPlayerFaceit(id: number): Promise<void> {
   await db.update(players)
     .set({ faceitElo: cs2.faceit_elo ?? null, faceitSkillLevel: cs2.skill_level ?? null })
     .where(eq(players.id, id));
-  revalidatePath(`/admin/players/${id}`);
-  revalidatePath("/clasament");
+  revalidateSite();
   redirect(`/admin/players/${id}?ok=faceit`);
 }
 
@@ -68,9 +67,7 @@ export async function syncAllPlayersFaceit(): Promise<void> {
       .where(eq(players.id, pl.id));
     synced++;
   }
-  revalidatePath("/admin/players");
-  revalidatePath("/clasament");
-  revalidatePath("/");
+  revalidateSite();
   redirect(`/admin/players?ok=sync-${synced}`);
 }
 
@@ -82,6 +79,6 @@ export async function deletePlayer(id: number): Promise<void> {
     // FK violation: player referenced as tournament winner
     redirect("/admin/players?error=in-use");
   }
-  revalidatePath("/admin/players");
+  revalidateSite();
   redirect("/admin/players");
 }

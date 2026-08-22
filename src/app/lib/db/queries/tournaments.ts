@@ -15,6 +15,7 @@ export type TournamentView = {
   status: "open" | "closing" | "full" | "past";
   mode: "team" | "solo";
   format: string | null;
+  imageUrl: string | null;
 };
 
 export type PastTournamentView = TournamentView & { winner: string | null };
@@ -29,7 +30,7 @@ async function fetchActiveTournaments(): Promise<TournamentView[]> {
       slug: tournaments.slug, description: tournaments.description,
       startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
-      format: tournamentFormats.name,
+      format: tournamentFormats.name, imageUrl: tournaments.imageUrl,
     })
     .from(tournaments)
     .innerJoin(games, eq(tournaments.gameId, games.id))
@@ -48,7 +49,7 @@ async function fetchPastTournaments(): Promise<PastTournamentView[]> {
       slug: tournaments.slug, description: tournaments.description,
       startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
-      format: tournamentFormats.name,
+      format: tournamentFormats.name, imageUrl: tournaments.imageUrl,
       winnerPlayer: players.name, winnerTeam: teams.name,
     })
     .from(tournaments)
