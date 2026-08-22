@@ -10,6 +10,13 @@ import { getTournamentAdminList } from "../lib/db/queries/tournaments";
 
 export const dynamic = "force-dynamic";
 
+/** Fără asta toate paginile de admin moșteneau titlul public și tab-urile
+ *  arătau identic ("BLG Hub - Casa esportului..."). */
+export const metadata = {
+  title: { default: "Admin", template: "%s - BLG Admin" },
+  robots: { index: false, follow: false },
+};
+
 async function buildCommandIndex(): Promise<CommandItem[]> {
   const [games, players, teams, tournaments] = await Promise.all([
     getGames(), getPlayers(), getTeams(), getTournamentAdminList(),

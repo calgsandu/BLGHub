@@ -5,6 +5,7 @@ import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Echipe" };
 
 export default async function TeamsAdmin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;

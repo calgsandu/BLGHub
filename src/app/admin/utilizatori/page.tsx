@@ -1,10 +1,12 @@
 import { requireAdmin, isAdminEmail } from "../../lib/auth/session";
 import { getAuthUsers } from "../../lib/db/queries/users";
 import { setAdmin } from "./actions";
+import { TZ } from "../../lib/datetime";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Utilizatori" };
 
-const fmt = new Intl.DateTimeFormat("ro-RO", { day: "2-digit", month: "short", year: "numeric" });
+const fmt = new Intl.DateTimeFormat("ro-RO", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" });
 
 export default async function UsersAdmin() {
   const me = await requireAdmin();

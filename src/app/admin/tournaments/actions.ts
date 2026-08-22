@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
@@ -7,6 +7,7 @@ import { tournaments, playerRankingPoints } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
 import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
 import { parseGallery } from "../../lib/admin/gallery";
+import { parseLocalInput } from "../../lib/datetime";
 
 const STATUS = ["open","closing","full","past"] as const;
 const MODES = ["team","solo"] as const;
@@ -54,7 +55,7 @@ function readTournament(fd: FormData): { error?: string; value?: Record<string, 
     countsForRanking: fd.get("countsForRanking") != null,
     description: parseRequired(fd, "description") || null,
     formatId: formatRaw ? Number(formatRaw) : null,
-    startsAt: startsRaw ? new Date(startsRaw) : null,
+    startsAt: startsRaw ? parseLocalInput(startsRaw) : null,
     prize: parseRequired(fd, "prize") || null,
     maxSlots: maxRaw ? Number(maxRaw) : null,
     winnerPlayerId: wpRaw ? Number(wpRaw) : null,
@@ -74,7 +75,7 @@ export async function createTournament(_prev: ActionState, fd: FormData): Promis
   if (error) return { error };
   try { await db.insert(tournaments).values(value as never); }
   catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
-  revalidatePath("/admin/tournaments");
+  revalidateSite();
   redirect("/admin/tournaments");
 }
 
@@ -87,15 +88,14 @@ export async function updateTournament(id: number, _prev: ActionState, fd: FormD
   // Scos din clasament → punctele deja acordate dispar imediat, nu la următorul recalc.
   if (!value!.countsForRanking) {
     await db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, id));
-    revalidatePath("/clasament");
   }
-  revalidatePath("/admin/tournaments");
+  revalidateSite();
   redirect("/admin/tournaments");
 }
 
 export async function deleteTournament(id: number): Promise<void> {
   await requireAdmin();
   await db.delete(tournaments).where(eq(tournaments.id, id));
-  revalidatePath("/admin/tournaments");
+  revalidateSite();
   redirect("/admin/tournaments");
 }

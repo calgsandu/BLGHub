@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getRegistrations } from "../../lib/db/queries/registrations";
 import { CloseCheckinButton } from "./CloseCheckinButton";
+import { roFormat } from "../../lib/datetime";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Înscrieri" };
 
 const STATUS_LABEL: Record<string, string> = { pending: "În așteptare", approved: "Aprobată", rejected: "Respinsă" };
 const STATE_LABEL: Record<string, string> = {
@@ -73,7 +75,7 @@ export default async function RegistrationsAdmin({
                       {r.state === "waitlisted" && r.waitlistPosition != null && ` #${r.waitlistPosition}`}
                     </span>
                   </td>
-                  <td className="muted">{r.createdAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td className="muted">{roFormat(r.createdAt, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
                   <td className="col-actions"><Link href={`/admin/registrations/${r.id}`} className="adm-btn adm-btn-ghost adm-btn-sm">Deschide</Link></td>
                 </tr>
               ))}

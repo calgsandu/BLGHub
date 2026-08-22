@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { gameArt } from "../../lib/steam";
+import { formatPrize } from "../../lib/tournament/prize";
 import { getGamesMap } from "../../lib/db/queries/games";
 import {
   getActiveTournaments,
@@ -11,6 +12,7 @@ import { getLiveMatches } from "../../lib/db/queries/live";
 import { tournamentEnrollmentPath } from "../../lib/tournament/registration";
 import { ArcadeEmpty } from "../../components/ArcadeEmpty";
 import { PlayerRanking } from "../../components/PlayerRanking";
+import { roFormat } from "../../lib/datetime";
 
 export const revalidate = 300;
 
@@ -18,12 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const GAMES = await getGamesMap();
   const g = GAMES[slug];
-  return g ? { title: `Turnee ${g.name} - BLG Hub` } : {};
+  // layout-ul adaugă deja „- BLG Hub” prin `title.template`.
+  return g ? { title: `Turnee ${g.name}` } : {};
 }
 
 function fmtDate(d: Date | null): string {
   return d
-    ? d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    ? roFormat(d, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
     : "—";
 }
 
@@ -94,7 +97,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                         </div>
                         <div>
                           <span className="k">Fond de premii</span>
-                          <span className="v big">{tn.prize ?? "—"}</span>
+                          <span className="v big">{formatPrize(tn.prize)}</span>
                         </div>
                       </div>
                       {tn.format && (
@@ -148,7 +151,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                         <span className="k">Dată</span>
                         <span className="v">{fmtDate(tn.startsAt)}</span>
                       </div>
-                      <div>
+                      <div className="tnt-meta-wide">
                         <span className="k">Câștigător</span>
                         <span className="v big">{tn.winner ?? "—"}</span>
                       </div>

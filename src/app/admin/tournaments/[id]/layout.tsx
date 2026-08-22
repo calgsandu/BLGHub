@@ -8,6 +8,12 @@ import { WorkspaceTabs } from "./WorkspaceTabs";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const t = await getTournamentById(Number(id));
+  return { title: t?.name ?? "Turneu" };
+}
+
 const STATUS_LABEL: Record<string, string> = {
   open: "Deschis",
   closing: "Se închide",

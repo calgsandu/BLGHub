@@ -5,6 +5,7 @@ import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import { galleryToText } from "../../lib/admin/gallery";
 import type { Game, TournamentFormat, Player, Team, Tournament } from "../../lib/db/schema";
+import { toLocalInput } from "../../lib/datetime";
 
 export function TournamentForm({
   action,
@@ -23,11 +24,6 @@ export function TournamentForm({
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(action, {});
 
-  function toLocalInput(d: Date | null | undefined): string {
-    if (!d) return "";
-    const dt = new Date(d);
-    return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
   const startsAtDefault = toLocalInput(tournament?.startsAt) || undefined;
 
   return (

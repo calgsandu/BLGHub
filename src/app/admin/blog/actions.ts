@@ -1,11 +1,12 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { posts } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
 import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { parseLocalInput } from "../../lib/datetime";
 
 function readPost(fd: FormData) {
   const title = parseRequired(fd, "title");
@@ -18,7 +19,7 @@ function readPost(fd: FormData) {
   const readRaw = parseRequired(fd, "readMinutes");
   const readMinutes = readRaw ? Number(readRaw) : null;
   const dateRaw = parseRequired(fd, "publishedAt");
-  const publishedAt = dateRaw ? new Date(dateRaw) : new Date();
+  const publishedAt = (dateRaw ? parseLocalInput(dateRaw) : new Date()) ?? new Date(NaN);
   return { title, slug, tag, gameSlug, excerpt, body, imageUrl, readMinutes, publishedAt };
 }
 
@@ -39,7 +40,7 @@ export async function createPost(_prev: ActionState, fd: FormData): Promise<Acti
   } catch (e) {
     return { error: friendly(e) };
   }
-  revalidateBlog();
+  revalidateSite();
   redirect("/admin/blog");
 }
 
@@ -53,21 +54,15 @@ export async function updatePost(id: number, _prev: ActionState, fd: FormData): 
   } catch (e) {
     return { error: friendly(e) };
   }
-  revalidateBlog();
+  revalidateSite();
   redirect("/admin/blog");
 }
 
 export async function deletePost(id: number): Promise<void> {
   await requireAdmin();
   await db.delete(posts).where(eq(posts.id, id));
-  revalidateBlog();
+  revalidateSite();
   redirect("/admin/blog");
-}
-
-function revalidateBlog() {
-  revalidatePath("/admin/blog");
-  revalidatePath("/blog");
-  revalidatePath("/");
 }
 
 function friendly(e: unknown): string {

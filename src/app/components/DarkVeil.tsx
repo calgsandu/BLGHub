@@ -102,16 +102,27 @@ export default function DarkVeil({
     if (!canvas) return;
     const parent = canvas.parentElement!;
 
+    // Contextul WebGL poate lipsi (GPU pe blocklist, driver vechi, WebGL oprit
+    // din setări). Fundalul e pur decorativ, deci înghițim eroarea — altfel
+    // excepția din efect doboară toată pagina, nu doar veil-ul.
+    let gl: Renderer["gl"];
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        dpr: Math.min(window.devicePixelRatio, 2) * resolutionScale,
+        canvas,
+      });
+      gl = renderer.gl;
+      if (!gl) throw new Error("no webgl context");
+    } catch (err) {
+      console.warn("DarkVeil: fundal WebGL indisponibil, îl sărim.", err);
+      return;
+    }
+
     // resolutionScale lowers internal render resolution for perf (it's a
     // background) WITHOUT shrinking the displayed canvas — so it must drive
     // dpr, not setSize. setSize writes inline style width/height in CSS px;
     // scaling it would visually shrink the canvas and leave a hard seam.
-    const renderer = new Renderer({
-      dpr: Math.min(window.devicePixelRatio, 2) * resolutionScale,
-      canvas,
-    });
-
-    const gl = renderer.gl;
     const geometry = new Triangle(gl);
 
     const program = new Program(gl, {

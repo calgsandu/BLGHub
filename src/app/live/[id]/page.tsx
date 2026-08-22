@@ -5,6 +5,7 @@ import { getMatchDetail, getCommentaryForMatch } from "../../lib/db/queries/live
 import { youtubeIdFromUrl } from "../../lib/tournament/live";
 import { Poller } from "../../components/Poller";
 import "../live.css";
+import { roFormat } from "../../lib/datetime";
 
 export const revalidate = 15;
 
@@ -20,7 +21,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const ytId = youtubeIdFromUrl(m.streamUrl);
   const stage = m.roundLabel ?? "Meci";
   const dateStr = m.startsAt
-    ? m.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    ? roFormat(m.startsAt, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
     : null;
 
   return (
@@ -71,7 +72,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 {comments.map((c) => (
                   <li key={c.id} className={`live-cmt-item kind-${c.kind}`}>
                     <span className="live-cmt-time">
-                      {c.createdAt.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}
+                      {roFormat(c.createdAt, { hour: "2-digit", minute: "2-digit" })}
                     </span>
                     {c.body}
                   </li>

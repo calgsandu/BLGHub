@@ -4,6 +4,7 @@ import { deletePartner } from "./actions";
 import { DeleteButton } from "../ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Parteneri" };
 
 const TIER_LABEL: Record<string, string> = {
   principal: "Principal",

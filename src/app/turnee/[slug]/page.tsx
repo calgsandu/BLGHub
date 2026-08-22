@@ -3,10 +3,12 @@ import { Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import { PlaceMedal } from "../../components/Icons";
 import { getGamesMap } from "../../lib/db/queries/games";
+import { formatPrize } from "../../lib/tournament/prize";
 import { getTournamentDetail } from "../../lib/db/queries/tournaments";
 import { getBracketForTournament } from "../../lib/db/queries/live";
 import { BracketFull } from "../../components/BracketFull";
 import type { BracketData } from "../../lib/db/schema";
+import { roFormat } from "../../lib/datetime";
 
 export const revalidate = 60;
 
@@ -60,10 +62,10 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const hasHeroImage = Boolean(tn.imageUrl);
   const unit = tn.mode === "solo" ? "jucători" : "echipe";
   const dateStr = tn.startsAt
-    ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "long", year: "numeric" })
+    ? roFormat(tn.startsAt, { day: "2-digit", month: "long", year: "numeric" })
     : null;
   const timeStr = tn.startsAt
-    ? tn.startsAt.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })
+    ? roFormat(tn.startsAt, { hour: "2-digit", minute: "2-digit" })
     : null;
   const isOpen = tn.status === "open" || tn.status === "closing";
   const podiumByPlace = new Map(tn.podium.map((p) => [p.place, p]));
@@ -74,9 +76,9 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   // Only real data makes it into the ribbon — empty "—" cells read as unfinished.
   const ribbon: { k: string; v: string; gold?: boolean }[] = [
     { k: "Data", v: dateStr ? (timeStr ? `${dateStr}, ${timeStr}` : dateStr) : "" },
-    { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? String(tn.participants) : tn.maxSlots ? `Max ${tn.maxSlots}` : "" },
+    { k: tn.participants != null ? "Participanți" : "Locuri", v: tn.participants != null ? `${tn.participants} ${unit}` : tn.maxSlots ? `Max ${tn.maxSlots} ${unit}` : "" },
     { k: "Format", v: tn.format ?? "" },
-    { k: "Fond premii", v: tn.prize ?? "", gold: true },
+    { k: "Fond premii", v: formatPrize(tn.prize, ""), gold: true },
     { k: "Taxă", v: tn.entryFee ?? "" },
     { k: "Locație", v: tn.location ?? "" },
   ].filter((m) => m.v);

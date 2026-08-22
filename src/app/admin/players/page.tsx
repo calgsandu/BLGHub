@@ -5,6 +5,7 @@ import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Jucători" };
 
 export default async function PlayersAdmin({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const sp = await searchParams;

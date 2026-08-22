@@ -5,6 +5,8 @@ import { getFormats } from "../../../lib/db/queries/formats";
 import { getPlayers } from "../../../lib/db/queries/players";
 import { getTeams } from "../../../lib/db/queries/teams";
 
+export const metadata = { title: "Turneu nou" };
+
 export const dynamic = "force-dynamic";
 
 export default async function NewTournament() {

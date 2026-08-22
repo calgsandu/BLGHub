@@ -568,7 +568,7 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
   filter: drop-shadow(0 0 14px var(--blg-purple-glow));
 }
 .logo-img-compact { height: 46px; width: auto; }
-.logo-img-stacked { width: 190px; height: auto; }
+.logo-img-stacked { width: 140px; height: auto; }
 
 /* ============= HERO ============= */
 .hero-stage {
@@ -1110,14 +1110,14 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
 .tnt-poster::after {
   content: '';
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(23,19,31,0.85) 100%);
+  background: linear-gradient(180deg, rgba(12,9,18,0.72) 0%, rgba(12,9,18,0.18) 26%, transparent 45%, rgba(23,19,31,0.85) 100%);
 }
 .tnt-top {
   position: absolute;
   top: 14px;
   left: 14px;
   right: 14px;
-  display: flex; justify-content: space-between;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
 }
 .tnt-game-tag {
   background: rgba(139,92,246,0.22);
@@ -1130,6 +1130,7 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
   font-weight: 700;
   padding: 4px 8px;
   border-radius: var(--r-sm);
+  white-space: nowrap;
   z-index: 2;
 }
 .tnt-pill {
@@ -1140,6 +1141,13 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
   text-transform: uppercase;
   padding: 4px 8px;
   border-radius: var(--r-sm);
+  background: rgba(12,9,18,0.62);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--fg-2);
+  white-space: nowrap;
+  z-index: 2;
 }
 .tnt-pill.open { background: rgba(95,169,140,0.15); color: var(--blg-win-green); }
 .tnt-pill.closing { background: rgba(226,73,94,0.15); color: var(--blg-live-red); }
@@ -1235,6 +1243,9 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
   gap: 10px;
 }
 .tnt-meta > div { display: flex; flex-direction: column; gap: 2px; }
+/* Winner names run long (two players + "&"); a half-width column shreds them
+   into one word per line, so they get the full row. */
+.tnt-meta > .tnt-meta-wide { grid-column: 1 / -1; }
 .tnt-meta .k {
   font-family: var(--font-body);
   font-size: 13px;
@@ -1243,7 +1254,8 @@ body:has(.nav-drawer[data-open="true"]) .site-nav {
 .tnt-meta .v { font-size: 14px; color: var(--fg-1); font-weight: 600; }
 .tnt-meta .v.big {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 17px;
+  line-height: 1.15;
   color: var(--blg-mvp-gold);
   letter-spacing: 0.02em;
 }
@@ -1861,11 +1873,16 @@ a.prt-tile:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/crt-texture.webp');
-  background-size: cover;
-  background-position: center;
+  /* Era poza unui monitor CRT (crt-texture.webp): rama neagră a pozei apărea ca
+     două benzi întunecate în stânga/dreapta, iar grila se oprea la ~2/3 din
+     lățime. Grila desenată în CSS se repetă corect la orice lățime. */
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 39px, rgba(139,92,246,0.5) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(139,92,246,0.5) 39px 40px);
   opacity: 0.16;
   pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 130% at 50% 40%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(120% 130% at 50% 40%, #000 35%, transparent 100%);
 }
 .ls-footer > .ls-wrap { position: relative; }
 .ls-footer-grid {
@@ -1911,7 +1928,9 @@ a.prt-tile:hover {
   position: relative;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 88px 32px 56px;
+  /* Secțiunea care urmează are deja 54px padding-top; 56px aici lăsau un gol
+     de ~110px între titlu și primul conținut. */
+  padding: 88px 32px 24px;
   text-align: left;
   isolation: isolate;
   overflow: hidden;
@@ -2594,13 +2613,17 @@ a.prt-tile:hover {
     #0F0C18;
   justify-content: flex-end;
   padding: 0;
-  /* `opacity` fade la jumătatea flip-ului: pe iOS Safari un copil care-și face
-     propriul layer (`.flip-front-caption` are position+z-index) scapă de sub
-     `backface-visibility` al feței, așa că numele rămânea vizibil oglindit peste
-     spatele cardului. Ascunderea explicită a feței nu depinde de backface. */
-  transition: border-color 220ms var(--ease-out), opacity 0ms linear 310ms;
+  transition: border-color 220ms var(--ease-out);
 }
-.flip-card[data-flipped="true"] .flip-front { opacity: 0; }
+/* Pe iOS Safari un copil cu stacking context propriu (position+z-index) scapă
+   de sub `backface-visibility` al feței, deci numele rămânea vizibil oglindit
+   peste spatele cardului. Îl marcăm el însuși ca backface-hidden — nimic nu se
+   mai ascunde/reapare la mijlocul flip-ului, deci nici poza nici nickname-ul
+   nu mai pâlpâie la întoarcere. */
+.flip-front-caption {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .flip-card:hover .flip-front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* Poza detourată umple cardul; e 3:4 ca și cardul, deci `cover` nu taie nimic. */
 .flip-photo {
@@ -2782,6 +2805,7 @@ a.prt-tile:hover {
   .site-nav .nav-actions .nav-avatar-link { display: none; }
   .hamburger { display: inline-flex; }
   .logo-img-compact { height: 40px; }
+  .logo-img-stacked { width: 112px; }
 }
 
 @media (max-width: 900px) {
@@ -3105,11 +3129,16 @@ a.prt-tile:hover {
 .tdx-sec-head { margin-bottom: 24px; }
 
 /* PODIUM — real stage */
+/* Flex, nu 3 coloane fixe: turneele fără loc 3 lăsau o coloană goală și
+   podiumul apărea împins în stânga. */
 .tdx-stage {
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: flex; justify-content: center;
   align-items: end; gap: 20px; width: 100%;
 }
-.tdx-stand { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tdx-stand {
+  flex: 1 1 0; min-width: 0; max-width: 340px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
 .tdx-stand-card {
   display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
   background: var(--bg-2); border: 1px solid var(--border-divider);
@@ -4726,6 +4755,8 @@ a.prt-tile:hover {
 }
 .pl-card-avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; overflow: hidden; }
 .pl-card-avatar .blg-avatar { --blg-av-fit: 44; }
+/* Poza reală a jucătorului umple același cadru ca avatarul generat. */
+.pl-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pl-card-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .pl-card-main b { color: var(--fg-1); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-card-sub { font-family: var(--font-body); font-size: 11px; color: var(--fg-4); }

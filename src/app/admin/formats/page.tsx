@@ -4,6 +4,7 @@ import { deleteFormat } from "./actions";
 import { DeleteButton } from "../ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Formate" };
 
 const KIND_LABEL: Record<string, string> = {
   single_elim: "Single elim", double_elim: "Double elim", round_robin: "Round robin",

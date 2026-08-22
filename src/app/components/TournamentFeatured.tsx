@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { gameArt } from "../lib/steam";
+import { tournamentArt } from "../lib/steam";
 import type { GameView } from "../lib/db/transforms";
 import type { TournamentView } from "../lib/db/queries/tournaments";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
+import { formatPrize } from "../lib/tournament/prize";
+import { roFormat } from "../lib/datetime";
 
 export function TournamentFeatured({ tn, g, badge }: { tn: TournamentView; g: GameView; badge?: string }) {
   const dateStr = tn.startsAt
-    ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })
+    ? roFormat(tn.startsAt, { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })
     : "—";
   return (
     <div
       className="tnt-featured"
       style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
     >
-      <div className="tnt-featured-art" style={{ backgroundImage: gameArt(g, "poster") }}>
+      <div className="tnt-featured-art" style={{ backgroundImage: tournamentArt(tn, g, "poster") }}>
         <span className="tnt-featured-badge">{badge ?? "★ Turneul săptămânii"}</span>
       </div>
       <div className="tnt-featured-body">
@@ -31,7 +33,7 @@ export function TournamentFeatured({ tn, g, badge }: { tn: TournamentView; g: Ga
           </div>
           <div>
             <span className="k">Fond de premii</span>
-            <span className="v prize">{tn.prize ?? "—"}</span>
+            <span className="v prize">{formatPrize(tn.prize)}</span>
           </div>
           {tn.maxSlots && (
             <div>

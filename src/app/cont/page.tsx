@@ -29,6 +29,7 @@ import { toClientAvatarConfig } from "../lib/avatar";
 import { isCheckinOpen } from "../lib/tournament/checkin";
 import { FaceitStatsCard } from "./FaceitStatsCard";
 import { NotificationsPanel, type NotificationItem } from "./NotificationsPanel";
+import { roFormat } from "../lib/datetime";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Contul meu", robots: { index: false } };
@@ -47,7 +48,7 @@ const ACTIVITY_WINDOW_DAYS = 30;
 
 function formatShortDate(date: Date): string {
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" });
+  return roFormat(date, { day: "2-digit", month: "short" });
 }
 
 function connectionMessage(provider: string, status: string): { text: string; tone: string } | undefined {
@@ -147,7 +148,7 @@ export default async function ContPage({
   const unreadCount = notifications.filter((notification) => notification.unread).length;
   const displayName = player?.gamertag || player?.name || user.name || user.email;
   const memberSince = player?.createdAt
-    ? player.createdAt.toLocaleDateString("ro-RO", { month: "short", year: "numeric" })
+    ? roFormat(player.createdAt, { month: "short", year: "numeric" })
     : null;
   const playerId = player ? `BLG-${String(player.id).padStart(4, "0")}` : "BLG-0000";
   const playerRegion = player?.country?.toUpperCase() || "BLG HUB";

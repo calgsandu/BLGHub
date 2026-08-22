@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { db, safe } from "../index";
 import { posts, type Post } from "../schema";
+import { roFormat } from "../../../lib/datetime";
 
 /** Forma pe care o consumă randarea. */
 export type PostView = {
@@ -25,7 +26,7 @@ function fromDb(p: Post): PostView {
     title: p.title,
     excerpt: p.excerpt,
     body: p.body.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean),
-    date: p.publishedAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" }),
+    date: roFormat(p.publishedAt, { day: "2-digit", month: "short", year: "numeric" }),
     read: p.readMinutes ? `${p.readMinutes} min` : null,
     imageUrl: p.imageUrl,
   };

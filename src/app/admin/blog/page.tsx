@@ -3,8 +3,10 @@ import { getAllPostRows } from "../../lib/db/queries/posts";
 import { deletePost } from "./actions";
 import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
+import { roFormat } from "../../lib/datetime";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Blog" };
 
 export default async function BlogAdmin() {
   const rows = await getAllPostRows();
@@ -30,7 +32,7 @@ export default async function BlogAdmin() {
                   <td><Link href={`/admin/blog/${p.id}`}>{p.title}</Link></td>
                   <td><span className="adm-badge is-tag no-dot">{p.tag}</span></td>
                   <td className="muted">{p.gameSlug ?? "—"}</td>
-                  <td className="muted">{p.publishedAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                  <td className="muted">{roFormat(p.publishedAt, { day: "2-digit", month: "short", year: "numeric" })}</td>
                   <td className="col-actions"><DeleteButton action={deletePost.bind(null, p.id)} /></td>
                 </tr>
               ))}

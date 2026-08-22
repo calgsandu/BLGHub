@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { gameArt } from "../lib/steam";
+import { formatPrize } from "../lib/tournament/prize";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPastTournaments } from "../lib/db/queries/tournaments";
+import { roFormat } from "../lib/datetime";
 
 // Real photos pulled from @blghub.md, used as past-tournament cover art.
 const IG_BY_GAME: Record<string, string> = {
@@ -32,9 +34,11 @@ export async function Winners() {
         {ordered.map((p, idx) => {
           const g = GAMES[p.gameSlug];
           const igSrc = IG_BY_GAME[p.gameSlug] ?? IG_ROTATION[idx % IG_ROTATION.length];
-          const poster = igSrc ? `url(${igSrc})` : gameArt(g, "poster");
+          // Poza urcată pe turneu bate stock-ul de pe Instagram — altfel un admin
+          // schimbă imaginea și cardul rămâne cu aceeași fotografie generică.
+          const poster = p.imageUrl ? `url(${p.imageUrl})` : igSrc ? `url(${igSrc})` : gameArt(g, "poster");
           const dateStr = p.startsAt
-            ? p.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" })
+            ? roFormat(p.startsAt, { day: "2-digit", month: "short", year: "numeric" })
             : "—";
           return (
             <Link href={`/turnee/${p.slug}`} className="winner-card" key={p.id} style={{ ["--card-tint" as string]: g?.tint } as React.CSSProperties}>
@@ -52,7 +56,7 @@ export async function Winners() {
                     <span className="who">
                       <span className="name">{p.winner}</span>
                       <span className="role">
-                        {`${p.mode === "solo" ? "Jucător" : "Echipă"} câștigător${p.mode === "solo" ? "" : "oare"}`}
+                        {p.mode === "solo" ? "Jucător câștigător" : "Echipă câștigătoare"}
                       </span>
                     </span>
                   </div>
@@ -67,7 +71,7 @@ export async function Winners() {
                 )}
                 <div className="foot">
                   <span>{dateStr}</span>
-                  <span className="prize">{p.prize ?? "—"}</span>
+                  <span className="prize">{formatPrize(p.prize)}</span>
                 </div>
               </div>
             </Link>

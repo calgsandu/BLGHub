@@ -4,8 +4,10 @@ import { getTournamentAdminList } from "../../lib/db/queries/tournaments";
 import { deleteTournament } from "./actions";
 import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
+import { roFormat } from "../../lib/datetime";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Turnee" };
 
 const STATUS_LABELS: Record<string, string> = {
   open: "Deschis",
@@ -54,7 +56,7 @@ export default async function TournamentsAdmin() {
                   <td><span className={`adm-badge is-${t.status}`}>{STATUS_LABELS[t.status] ?? t.status}</span></td>
                   <td className="num">
                     {t.startsAt
-                      ? new Date(t.startsAt).toLocaleString("ro-RO", { dateStyle: "short", timeStyle: "short" })
+                      ? roFormat(new Date(t.startsAt), { dateStyle: "short", timeStyle: "short" })
                       : "—"}
                   </td>
                   <td>

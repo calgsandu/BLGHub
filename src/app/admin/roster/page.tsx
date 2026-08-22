@@ -4,6 +4,7 @@ import { deleteRosterMember } from "./actions";
 import { DeleteButton } from "../ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Echipa BLG" };
 
 export default async function RosterAdmin() {
   const rows = await getRosterMembers();

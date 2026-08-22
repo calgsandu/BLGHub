@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { gameArt } from "../lib/steam";
+import { tournamentArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments, getPastTournaments, type TournamentView } from "../lib/db/queries/tournaments";
 import { getLiveMatches, type LiveMatchView } from "../lib/db/queries/live";
 import { countOccupiedSlots } from "../lib/db/queries/enrollment";
 import { checkinWindow } from "../lib/tournament/checkin";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
+import { formatPrize } from "../lib/tournament/prize";
 import { Winners } from "../components/Winners";
 import { TournamentEmptyState } from "../components/TournamentEmptyState";
 import { TournamentFeatured } from "../components/TournamentFeatured";
+import { roFormat } from "../lib/datetime";
 
 export const revalidate = 60;
 
@@ -26,7 +28,7 @@ function phaseOf(t: TournamentView, liveTournamentIds: Set<number>, now: Date): 
 
 function fmtDate(d: Date | null): string {
   return d
-    ? d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    ? roFormat(d, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
     : "—";
 }
 
@@ -121,7 +123,7 @@ export default async function TurneePage({
                     className="tnt-card"
                     style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
                   >
-                    <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
+                    <div className="tnt-poster" style={{ backgroundImage: tournamentArt(tn, g, "poster") }} />
                     <div className="tnt-top">
                       <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                       {isLive && <span className="tnt-pill live"><span className="tnt-live-dot" aria-hidden /> LIVE</span>}
@@ -138,7 +140,7 @@ export default async function TurneePage({
                         </div>
                         <div>
                           <span className="k">Fond de premii</span>
-                          <span className="v big">{tn.prize ?? "—"}</span>
+                          <span className="v big">{formatPrize(tn.prize)}</span>
                         </div>
                       </div>
                       {tn.format && (

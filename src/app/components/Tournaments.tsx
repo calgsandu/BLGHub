@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { gameArt } from "../lib/steam";
+import { tournamentArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments } from "../lib/db/queries/tournaments";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
+import { formatPrize } from "../lib/tournament/prize";
 import { TournamentEmptyState } from "./TournamentEmptyState";
 import { TournamentFeatured } from "./TournamentFeatured";
+import { roFormat } from "../lib/datetime";
 
 export async function Tournaments({ limit }: { limit?: number }) {
   const GAMES = await getGamesMap();
@@ -30,7 +32,7 @@ export async function Tournaments({ limit }: { limit?: number }) {
           if (!g) return null;
           const unit = tn.mode === "solo" ? "jucători" : "echipe";
           const dateStr = tn.startsAt
-            ? tn.startsAt.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+            ? roFormat(tn.startsAt, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
             : "—";
           return (
             <article
@@ -38,7 +40,7 @@ export async function Tournaments({ limit }: { limit?: number }) {
               className="tnt-card"
               style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
             >
-              <div className="tnt-poster" style={{ backgroundImage: gameArt(g, "poster") }} />
+              <div className="tnt-poster" style={{ backgroundImage: tournamentArt(tn, g, "poster") }} />
               <div className="tnt-top">
                 <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                 {tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
@@ -54,7 +56,7 @@ export async function Tournaments({ limit }: { limit?: number }) {
                   </div>
                   <div>
                     <span className="k">Fond de premii</span>
-                    <span className="v big">{tn.prize ?? "—"}</span>
+                    <span className="v big">{formatPrize(tn.prize)}</span>
                   </div>
                 </div>
                 {tn.maxSlots && (

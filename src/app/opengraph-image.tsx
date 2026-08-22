@@ -2,15 +2,12 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "BLG Hub - Casa esportului din Moldova";
+export const alt = "BLG Hub";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function Image() {
-  const [font, logo] = await Promise.all([
-    readFile(join(process.cwd(), "src/app/assets/ChakraPetch-Bold.ttf")),
-    readFile(join(process.cwd(), "public/logo-blghub.png")),
-  ]);
+  const logo = await readFile(join(process.cwd(), "public/logo-blghub.png"));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
   return new ImageResponse(
@@ -20,13 +17,11 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           background: "#07060C",
           backgroundImage:
-            "radial-gradient(ellipse 900px 500px at 50% 40%, rgba(124,58,237,0.35), rgba(7,6,12,0) 70%)",
-          fontFamily: "Chakra Petch",
+            "radial-gradient(ellipse 900px 500px at 50% 50%, rgba(124,58,237,0.35), rgba(7,6,12,0) 70%)",
           position: "relative",
         }}
       >
@@ -50,32 +45,9 @@ export default async function Image() {
         ))}
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoSrc} alt="" width={331} height={222} />
-        <div
-          style={{
-            marginTop: 36,
-            fontSize: 52,
-            color: "#FFFFFF",
-            letterSpacing: "0.04em",
-            textShadow: "0 0 24px rgba(139,92,246,0.8)",
-          }}
-        >
-          CASA ESPORTULUI DIN MOLDOVA
-        </div>
-        <div
-          style={{
-            marginTop: 20,
-            fontSize: 30,
-            color: "#CDB8FC",
-          }}
-        >
-          Turnee, clasamente și meciuri live
-        </div>
+        <img src={logoSrc} alt="" width={620} height={416} />
       </div>
     ),
-    {
-      ...size,
-      fonts: [{ name: "Chakra Petch", data: font, style: "normal", weight: 700 }],
-    },
+    size,
   );
 }
