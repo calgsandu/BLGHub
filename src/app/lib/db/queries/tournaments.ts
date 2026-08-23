@@ -2,6 +2,7 @@ import { eq, asc } from "drizzle-orm";
 import { db, safe } from "../index";
 import { tournaments, tournamentFormats, tournamentEntries, games, players, teams } from "../schema";
 import type { Tournament, PodiumEntry, GalleryItem, BracketData } from "../schema";
+import { tournamentWinner } from "../../tournament/winner";
 
 export type TournamentView = {
   id: number;
@@ -50,7 +51,7 @@ async function fetchPastTournaments(): Promise<PastTournamentView[]> {
       startsAt: tournaments.startsAt, prize: tournaments.prize,
       maxSlots: tournaments.maxSlots, status: tournaments.status, mode: tournaments.mode,
       format: tournamentFormats.name, imageUrl: tournaments.imageUrl,
-      winnerPlayer: players.name, winnerTeam: teams.name,
+      winnerPlayer: players.name, winnerTeam: teams.name, podium: tournaments.podium,
     })
     .from(tournaments)
     .innerJoin(games, eq(tournaments.gameId, games.id))
@@ -60,7 +61,7 @@ async function fetchPastTournaments(): Promise<PastTournamentView[]> {
     .orderBy(asc(tournaments.startsAt));
   return rows
     .filter((r) => r.status === "past")
-    .map(({ winnerPlayer, winnerTeam, ...r }) => ({ ...r, winner: winnerPlayer ?? winnerTeam ?? null }));
+    .map(({ winnerPlayer, winnerTeam, podium, ...r }) => ({ ...r, winner: tournamentWinner(winnerPlayer, winnerTeam, podium) }));
 }
 
 export async function getTournamentById(id: number): Promise<Tournament | undefined> {
@@ -99,7 +100,8 @@ export async function getTournamentDetail(slug: string): Promise<TournamentDetai
     .where(eq(tournaments.slug, slug));
   if (!row) return undefined;
   const { winnerPlayer, winnerTeam, ...rest } = row;
-  return { ...rest, podium: rest.podium ?? [], gallery: rest.gallery ?? [], bracketData: rest.bracketData ?? null, winner: winnerPlayer ?? winnerTeam ?? null };
+  const podium = rest.podium ?? [];
+  return { ...rest, podium, gallery: rest.gallery ?? [], bracketData: rest.bracketData ?? null, winner: tournamentWinner(winnerPlayer, winnerTeam, podium) };
 }
 
 export type TournamentAdminRow = {
