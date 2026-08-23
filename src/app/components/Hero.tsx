@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HOME_LINEUP } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
 import { GamesStage } from "./GamesStage";
-import DarkVeil from "./DarkVeil";
+import { HeroVeil } from "./HeroVeil";
 import GlitchText from "./GlitchText";
 
 // True circular-arc fan: positions lie on a circle (radius R≈2136) and each
@@ -30,8 +30,11 @@ export async function Hero() {
   }).filter((x): x is { id: string; game: (typeof GAMES)[string]; cfg: (typeof LAYOUT)[number] } => x !== null);
   return (
     <section className="hero-stage">
+      {/* Hoisted into <head> by React: .hero-stage::before is the LCP element and
+          a CSS background is discovered far too late without a preload. */}
+      <link rel="preload" as="image" href="/art/hero-crt-wall.webp" fetchPriority="high" />
       <div className="hero-veil" aria-hidden>
-        <DarkVeil speed={0.3} warpAmount={1.2} resolutionScale={0.7} />
+        <HeroVeil />
       </div>
       <div className="hero-headline">
         <h1 className="hero-h1">
