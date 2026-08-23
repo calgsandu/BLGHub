@@ -11,14 +11,17 @@ import { SITE_NAME, SITE_URL } from "./lib/site";
 
 // Display: Chakra Petch — squared tech grotesque, the arcade cabinet voice.
 const chakra = Chakra_Petch({
-  weight: ["500", "600", "700"],
+  // Every weight is 2 files (latin + latin-ext, both needed for ăâîșț) fetched at
+  // High priority, and they were finishing ahead of the LCP backdrop. 500 styled
+  // nothing but 10–13px labels, which now use 600.
+  weight: ["600", "700"],
   subsets: ["latin", "latin-ext"],
   variable: "--font-display-ui",
   display: "swap",
 });
 // Body/UI: IBM Plex Sans — terminal-adjacent, high legibility.
 const plex = IBM_Plex_Sans({
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   subsets: ["latin", "latin-ext"],
   variable: "--font-body-ui",
   display: "swap",

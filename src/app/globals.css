@@ -355,7 +355,7 @@ p { margin: 0; color: var(--fg-2); }
   color: var(--fg-3);
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   cursor: pointer;
@@ -437,7 +437,7 @@ p { margin: 0; color: var(--fg-2); }
   font-family: var(--font-body);
   font-size: 13px;
   line-height: 1;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--fg-3);
   cursor: pointer;
   white-space: nowrap;
@@ -6058,7 +6058,7 @@ a.prt-tile:hover {
 .aw-player-status > span[data-online="true"] { color: var(--blg-win-green); }
 .aw-player-form { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
 .aw-player-form > span { color: var(--fg-4); font-family: var(--font-body); font-size: 13px; }
-.aw-player-form > b { color: var(--fg-4); font-family: var(--font-body); font-size: 10px; font-weight: 500; }
+.aw-player-form > b { color: var(--fg-4); font-family: var(--font-body); font-size: 10px; font-weight: 600; }
 .aw-player-pass {
   position: relative;
   z-index: 1;
@@ -6121,7 +6121,7 @@ a.prt-tile:hover {
 .aw-panel-head span { color: var(--blg-purple-300); font-family: var(--font-body); font-size: 13px; }
 .aw-panel-head h2 { font-size: 23px; letter-spacing: -0.02em; text-transform: none; }
 .aw-panel-count,
-.aw-unread-count { color: var(--fg-4); font-family: var(--font-data); font-size: 11px; font-weight: 500; }
+.aw-unread-count { color: var(--fg-4); font-family: var(--font-data); font-size: 11px; font-weight: 600; }
 .aw-unread-count { display: grid; place-items: center; min-width: 28px; min-height: 28px; border: 1px solid var(--blg-purple-500); color: var(--blg-purple-300); }
 .aw-row-list { display: flex; flex-direction: column; }
 .aw-list-row {
@@ -6257,7 +6257,7 @@ a.prt-tile:hover {
 .aw-invite-row .aw-primary-action { min-height: 36px; padding-inline: 14px; }
 .aw-team-empty { min-height: 360px; align-items: center; text-align: center; }
 .aw-collection-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: var(--fg-4); font-family: var(--font-body); font-size: 13px; }
-.aw-collection-head b { color: var(--blg-purple-300); font-weight: 500; }
+.aw-collection-head b { color: var(--blg-purple-300); font-weight: 600; }
 .aw-team-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
 .aw-team-card {
   position: relative;
