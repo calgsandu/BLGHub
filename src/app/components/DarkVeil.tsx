@@ -166,8 +166,16 @@ export default function DarkVeil({
       renderer.render({ scene: mesh });
     };
 
-    const loop = () => {
-      draw();
+    // 30fps is plenty for a slow warp behind the headline, and it halves what a
+    // laptop spends on a decoration — the shader is the expensive part, not the
+    // callback, so skipping every other frame really does halve it.
+    const MIN_FRAME_MS = 1000 / 30;
+    let lastDraw = 0;
+    const loop = (now: number) => {
+      if (now - lastDraw >= MIN_FRAME_MS) {
+        lastDraw = now;
+        draw();
+      }
       frame = requestAnimationFrame(loop);
     };
 
@@ -181,7 +189,7 @@ export default function DarkVeil({
     } else {
       observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
-          if (!frame) loop();
+          if (!frame) frame = requestAnimationFrame(loop);
         } else if (frame) {
           cancelAnimationFrame(frame);
           frame = 0;

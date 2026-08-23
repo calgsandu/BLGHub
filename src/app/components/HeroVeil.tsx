@@ -17,13 +17,25 @@ export function HeroVeil() {
 
   useEffect(() => {
     if (!window.matchMedia("(min-width: 761px)").matches) return;
-    const idle = window.requestIdleCallback;
-    if (!idle) {
-      const timer = window.setTimeout(() => setShow(true), 1200);
-      return () => window.clearTimeout(timer);
-    }
-    const handle = idle(() => setShow(true), { timeout: 3000 });
-    return () => window.cancelIdleCallback(handle);
+
+    let handle = 0;
+    let timer = 0;
+    // After `load`, not just idle: an idle callback can fire while the page is
+    // still settling, and this is the one thing on the page nobody is waiting for.
+    const start = () => {
+      const idle = window.requestIdleCallback;
+      if (idle) handle = idle(() => setShow(true), { timeout: 3000 });
+      else timer = window.setTimeout(() => setShow(true), 200);
+    };
+
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    return () => {
+      window.removeEventListener("load", start);
+      if (handle) window.cancelIdleCallback(handle);
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
 
   return show ? <DarkVeil speed={0.3} warpAmount={1.2} resolutionScale={0.7} /> : null;
