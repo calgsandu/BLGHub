@@ -46,3 +46,12 @@ describe("sticky nav", () => {
     expect(zIndex("body::before")).toBeGreaterThan(zIndex("body::after"));
   });
 });
+
+describe("winner badge", () => {
+  // The badge grows a line whenever a champion's name wraps; without a floor it
+  // ends up shorter on cards whose name fits on one line.
+  it("keeps one height whether the name wraps or not", () => {
+    expect(css).toMatch(/\.winner-card \.champ \{[^}]*min-height:\s*\d+px/);
+    expect(css).toMatch(/\.winner-card \.champ \.medal \{[^}]*flex: 0 0 40px/);
+  });
+});

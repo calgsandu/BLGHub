@@ -2460,11 +2460,16 @@ a.prt-tile:hover {
 .winner-card .champ {
   display: flex; align-items: center; gap: 12px;
   padding: 14px;
+  /* Two lines of name + role + padding. Without it the badge shrinks whenever a
+     name fits on one line, so neighbouring cards in the grid never match. */
+  min-height: 96px;
   background: linear-gradient(120deg, rgba(230,184,78,0.16), rgba(230,184,78,0.04));
   border: 1px solid rgba(230,184,78,0.32);
   border-radius: var(--r-md);
 }
 .winner-card .champ .medal {
+  /* Never squeezed by a long name. */
+  flex: 0 0 40px;
   width: 40px; height: 40px;
   border-radius: var(--r-md);
   background: var(--blg-mvp-gold);
@@ -2475,12 +2480,21 @@ a.prt-tile:hover {
 }
 .winner-card .champ .who {
   display: flex; flex-direction: column; gap: 2px;
+  min-width: 0;
 }
 .winner-card .champ .name {
   font-family: var(--font-display);
   font-size: 18px;
+  line-height: 1.15;
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  /* A nickname with no spaces would otherwise push the badge wider than the card. */
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .winner-card .champ .role {
   font-family: var(--font-body);
@@ -2881,6 +2895,9 @@ a.prt-tile:hover {
   .card-stage .stack-mobile .game-card:hover .poster { transform: none; }
 }
 @media (max-width: 560px) {
+  /* One column, so the badge is narrow: 18px uppercase pushed longer names past
+     the two-line clamp and cut them off. */
+  .winner-card .champ .name { font-size: 15px; }
   .news-card { padding: 28px 18px; }
   .news-form { flex-direction: column; border-radius: var(--r-lg); padding: 8px; }
   .news-form input { padding: 12px 14px; }
