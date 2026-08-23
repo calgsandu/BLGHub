@@ -54,9 +54,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   images: {
-    // AVIF first: the optimizer picks per request from the browser's Accept
-    // header, and it runs ~30% under WebP on the photos this site is made of.
-    formats: ["image/avif", "image/webp"],
+    // WebP only, deliberately. AVIF is ~30% fewer bytes, but decoding it is far
+    // more expensive: on a throttled phone it moved LCP's render delay from
+    // 862ms to 4345ms and cost 13 points, even though the image arrived sooner
+    // and smaller. Bytes are not the bottleneck here, CPU is.
     // Game art we fall back to when a game has no uploaded image. Cloudinary is
     // absent on purpose: it resizes in its own URL (see src/app/lib/img.ts).
     remotePatterns: [{ protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" }],
