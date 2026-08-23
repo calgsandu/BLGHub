@@ -57,17 +57,29 @@ describe("winner badge", () => {
 });
 
 describe("team flip card", () => {
-  // Safari leaked the front caption through the back of a flipped card, so the
-  // hiding cannot rely on backface-visibility alone.
-  it("hides the face that is turned away", () => {
-    expect(css).toContain('.flip-back { visibility: hidden; }');
-    expect(css).toContain('.flip-card[data-flipped="true"] .flip-front { visibility: hidden; }');
-    expect(css).toContain('.flip-card[data-flipped="true"] .flip-back { visibility: visible; }');
+  const caption = (() => {
+    const from = css.indexOf(".flip-front-caption {");
+    return css.slice(from, css.indexOf("}", from));
+  })();
+
+  // iOS Safari paints a child that owns a stacking context outside its parent's
+  // backface-visibility, which left the nickname legible — mirrored — over the
+  // back of a flipped card. The caption must sit above the photo through DOM
+  // order alone: absolutely positioned, z-index untouched.
+  it("puts the caption over the photo without a stacking context", () => {
+    expect(caption).toContain("position: absolute");
+    expect(caption).not.toContain("z-index");
+    expect(css).not.toContain(".flip-front::after");
   });
 
-  it("switches faces half-way through the turn", () => {
-    const flip = /transition: transform (\d+)ms/.exec(css.slice(css.indexOf(".flip-inner {")));
-    const swap = /transition: visibility 0s (\d+)ms/.exec(css.slice(css.indexOf(".flip-face {")));
-    expect(Number(swap?.[1])).toBe(Math.round(Number(flip?.[1]) / 2));
+  // An earlier fix toggled `visibility` half-way through the turn; it hid the
+  // name but stalled the flip for a beat. Nothing may switch mid-animation.
+  it("never toggles a face mid-flip", () => {
+    const flipRules = css.match(/\.flip-[^{}]*\{[^}]*\}/g) ?? [];
+    expect(flipRules.length).toBeGreaterThan(5);
+    const toggles = flipRules.filter((rule) =>
+      rule.replace(/-?\bbackface-visibility:[^;]*;/g, "").includes("visibility:"),
+    );
+    expect(toggles).toEqual([]);
   });
 });

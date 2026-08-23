@@ -2618,16 +2618,7 @@ a.prt-tile:hover {
   text-align: center;
   padding: 20px;
   border: 1px solid var(--border-1);
-  /* Flips at the half-way point of the 620ms turn, while the card is edge-on. */
-  transition: visibility 0s 310ms;
 }
-/* iOS Safari does not honour `backface-visibility` on a face whose child makes
-   its own stacking context (the caption is position + z-index), so the nickname
-   stayed readable — mirrored — over the flipped card. Hiding the whole face is
-   the one thing Safari cannot leak through. */
-.flip-back { visibility: hidden; }
-.flip-card[data-flipped="true"] .flip-front { visibility: hidden; }
-.flip-card[data-flipped="true"] .flip-back { visibility: visible; }
 .flip-front {
   background:
     radial-gradient(120% 80% at 50% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
@@ -2635,7 +2626,7 @@ a.prt-tile:hover {
     #0F0C18;
   justify-content: flex-end;
   padding: 0;
-  transition: border-color 220ms var(--ease-out), visibility 0s 310ms;
+  transition: border-color 220ms var(--ease-out);
 }
 .flip-card:hover .flip-front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* Poza detourată umple cardul; e 3:4 ca și cardul, deci `cover` nu taie nimic. */
@@ -2649,24 +2640,25 @@ a.prt-tile:hover {
   transition: transform 420ms var(--ease-out);
 }
 .flip-card:hover .flip-photo { transform: scale(1.03); }
-/* Umbra de sub nume — fără ea, tricoul negru și textul alb se calcă. */
-.flip-front::after {
-  content: "";
+/* Sits over the photo through DOM order alone — it comes after the <img>, and
+   both are z-index:auto. A `z-index` here would build a stacking context, which
+   iOS Safari paints outside the face's `backface-visibility`, leaving the
+   nickname legible (mirrored) over the back of a flipped card.
+   The gradient is this element's own background — as a separate ::after it would
+   paint last and cover the text, and it carries the shadow the name needs to
+   stay readable over a black shirt. */
+.flip-front-caption {
   position: absolute;
   inset: auto 0 0 0;
-  height: 62%;
-  background: linear-gradient(180deg, transparent, rgba(6,5,11,0.55) 34%, rgba(6,5,11,0.93) 68%, rgba(6,5,11,0.99));
-  pointer-events: none;
-}
-.flip-front-caption {
-  position: relative;
-  z-index: 1;
+  min-height: 62%;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 2px;
-  width: 100%;
   padding: 16px 18px 18px;
   text-align: left;
+  background: linear-gradient(180deg, transparent, rgba(6,5,11,0.55) 34%, rgba(6,5,11,0.93) 68%, rgba(6,5,11,0.99));
+  pointer-events: none;
 }
 .flip-handle-front {
   font-family: var(--font-display);
@@ -2805,7 +2797,6 @@ a.prt-tile:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .flip-inner { transition: none; }
-  .flip-face { transition-delay: 0s; }
   .flip-front { transition: border-color 220ms; }
 }
 
