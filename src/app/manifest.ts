@@ -3,7 +3,7 @@ import { SITE_NAME } from "./lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME} - Casa esportului din Moldova`,
+    name: SITE_NAME,
     short_name: SITE_NAME,
     description:
       "Platformă de turnee esports din Republica Moldova. Înscrie-te, joacă, urmărește meciuri live.",

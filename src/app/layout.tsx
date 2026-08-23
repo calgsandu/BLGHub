@@ -31,7 +31,9 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "BLG Hub - Casa esportului din Moldova",
+    // Just the brand: link previews already print the tagline as the description,
+    // so a strapline in the title only repeated it.
+    default: SITE_NAME,
     template: `%s - ${SITE_NAME}`,
   },
   description: DESCRIPTION,
@@ -42,12 +44,12 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "ro_RO",
     url: SITE_URL,
-    title: "BLG Hub - Casa esportului din Moldova",
+    title: SITE_NAME,
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "BLG Hub - Casa esportului din Moldova",
+    title: SITE_NAME,
     description: DESCRIPTION,
   },
 };
