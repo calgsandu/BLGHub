@@ -53,6 +53,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  images: {
+    // Game art we fall back to when a game has no uploaded image. Cloudinary is
+    // absent on purpose: it resizes in its own URL (see src/app/lib/img.ts).
+    remotePatterns: [{ protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" }],
+  },
   async redirects() {
     return [
       { source: "/inregistrare", destination: "/turnee", permanent: true },

@@ -1,5 +1,5 @@
 import { getPartners } from "../lib/db/queries/partners";
-import { bgImage, IMG_W } from "../lib/img";
+import { bgImage, cdn, IMG_W } from "../lib/img";
 import type { Partner } from "../lib/db/schema";
 
 const TIER_TAG: Record<Partner["tier"], string> = {
@@ -20,7 +20,7 @@ function Tile({ p, principal }: { p: Partner; principal?: boolean }) {
     <>
       <div className="prt-logo">
         {p.logoUrl ? (
-          <img src={p.logoUrl} alt={p.name} loading="lazy" />
+          <img src={cdn(p.logoUrl, 100)} alt={p.name} loading="lazy" />
         ) : (
           <span className="prt-fallback">{p.name.slice(0, 2)}</span>
         )}

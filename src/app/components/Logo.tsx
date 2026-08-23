@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { cdn, IMG_W } from "../lib/img";
 
 type Props = { variant?: "compact" | "stacked"; href?: string | null };
 
 export function Logo({ variant = "compact", href = "/" }: Props) {
   const inner = (
     <img
-      src="/logo-blghub.png"
+      src={cdn("/logo-blghub.png", IMG_W.logo)}
       alt="BLG Hub — Esports in Moldova"
       className={`logo-img logo-img-${variant}`}
     />

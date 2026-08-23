@@ -1,3 +1,5 @@
+import { cdn } from "../lib/img";
+
 /** Logo echipă sau tile generat din tag/inițiale, în tenta CRT. */
 export function TeamBadge({
   name, tag, logoUrl, size = 40,
@@ -11,7 +13,7 @@ export function TeamBadge({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={logoUrl}
+        src={cdn(logoUrl, size)}
         alt=""
         width={size}
         height={size}
