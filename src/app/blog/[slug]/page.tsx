@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { gameArt } from "../../lib/steam";
+import { bgImage, cdn, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPostViewBySlug } from "../../lib/db/queries/posts";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: post.title,
       description: post.excerpt,
       type: "article",
-      ...(post.imageUrl ? { images: [post.imageUrl] } : {}),
+      ...(post.imageUrl ? { images: [cdn(post.imageUrl, IMG_W.social)] } : {}),
     },
   };
 }
@@ -28,7 +29,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   if (!post) notFound();
   const GAMES = await getGamesMap();
   const g = post.gameSlug ? GAMES[post.gameSlug] : undefined;
-  const bg = post.imageUrl ? `url(${post.imageUrl})` : gameArt(g, "banner");
+  const bg = bgImage(post.imageUrl, IMG_W.hero) ?? gameArt(g, "banner");
 
   return (
     <>

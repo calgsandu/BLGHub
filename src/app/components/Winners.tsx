@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { gameArt } from "../lib/steam";
+import { bgImage, IMG_W } from "../lib/img";
 import { formatPrize } from "../lib/tournament/prize";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPastTournaments } from "../lib/db/queries/tournaments";
@@ -36,7 +37,8 @@ export async function Winners() {
           const igSrc = IG_BY_GAME[p.gameSlug] ?? IG_ROTATION[idx % IG_ROTATION.length];
           // Poza urcată pe turneu bate stock-ul de pe Instagram — altfel un admin
           // schimbă imaginea și cardul rămâne cu aceeași fotografie generică.
-          const poster = p.imageUrl ? `url(${p.imageUrl})` : igSrc ? `url(${igSrc})` : gameArt(g, "poster");
+          const poster =
+            bgImage(p.imageUrl, IMG_W.poster) ?? bgImage(igSrc, IMG_W.poster) ?? gameArt(g, "poster");
           const dateStr = p.startsAt
             ? roFormat(p.startsAt, { day: "2-digit", month: "short", year: "numeric" })
             : "—";

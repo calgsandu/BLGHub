@@ -1,4 +1,5 @@
 import { getPartners } from "../lib/db/queries/partners";
+import { bgImage, IMG_W } from "../lib/img";
 import type { Partner } from "../lib/db/schema";
 
 const TIER_TAG: Record<Partner["tier"], string> = {
@@ -34,7 +35,7 @@ function Tile({ p, principal }: { p: Partner; principal?: boolean }) {
   const cls = `prt-tile${principal ? " is-principal" : ""}`;
   const style =
     principal && p.logoUrl
-      ? ({ ["--prt-bg" as string]: `url(${p.logoUrl})` } as React.CSSProperties)
+      ? ({ ["--prt-bg" as string]: bgImage(p.logoUrl, IMG_W.poster) } as React.CSSProperties)
       : undefined;
   return p.url ? (
     <a className={cls} style={style} href={p.url} target="_blank" rel="noreferrer" title={p.name}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { gameArt } from "../lib/steam";
+import { bgImage, IMG_W } from "../lib/img";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPosts } from "../lib/db/queries/posts";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
@@ -28,7 +29,7 @@ export default async function BlogPage() {
           <div className="blog-grid">
             {posts.map((p) => {
               const g = p.gameSlug ? GAMES[p.gameSlug] : undefined;
-              const bg = p.imageUrl ? `url(${p.imageUrl})` : gameArt(g, "banner");
+              const bg = bgImage(p.imageUrl, IMG_W.banner) ?? gameArt(g, "banner");
               return (
                 <Link href={`/blog/${p.slug}`} key={p.id} className="blog-card">
                   <div className="blog-img" style={{ backgroundImage: bg }}>

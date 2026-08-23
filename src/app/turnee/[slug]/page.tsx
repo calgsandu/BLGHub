@@ -9,6 +9,7 @@ import { getBracketForTournament } from "../../lib/db/queries/live";
 import { BracketFull } from "../../components/BracketFull";
 import type { BracketData } from "../../lib/db/schema";
 import { roFormat } from "../../lib/datetime";
+import { bgImage, IMG_W } from "../../lib/img";
 
 export const revalidate = 60;
 
@@ -88,7 +89,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
       {/* HERO */}
       <header className={`tdx-hero ${hasHeroImage ? "has-img" : "no-img"}`}>
         {hasHeroImage ? (
-          <div className="tdx-hero-art" style={{ backgroundImage: `url(${tn.imageUrl})` }} aria-hidden />
+          <div className="tdx-hero-art" style={{ backgroundImage: bgImage(tn.imageUrl, IMG_W.hero) }} aria-hidden />
         ) : (
           <div className="tdx-hero-art tdx-hero-pattern" aria-hidden>
             <div className="tdx-hero-grid" />
@@ -197,7 +198,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
             <div className="tdx-gallery">
               {tn.gallery.map((img, i) => (
                 <figure className="tdx-shot" key={i}>
-                  <div className="tdx-shot-img" style={{ backgroundImage: `url(${img.url})` }} />
+                  <div className="tdx-shot-img" style={{ backgroundImage: bgImage(img.url, IMG_W.poster) }} />
                   {img.caption && <figcaption>{img.caption}</figcaption>}
                 </figure>
               ))}
