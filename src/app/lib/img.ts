@@ -57,8 +57,8 @@ export const IMG_W = {
   hero: 900,
   /** Open Graph preview. */
   social: 600,
-  /** The wordmark in the navbar and the footer. */
-  logo: 140,
+  /** The wordmark: 68px in the navbar, 140px in the footer. */
+  logo: 128,
   /** A player's uploaded photo, in the largest tile that shows it. */
   face: 160,
 } as const;

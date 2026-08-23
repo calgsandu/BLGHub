@@ -1803,7 +1803,7 @@ a.prt-tile:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/arcade-cabinet.webp');
+  background-image: url('/_next/image?url=%2Fart%2Farcade-cabinet.webp&w=828&q=75');
   background-size: cover;
   background-position: 80% center;
   opacity: 0.22;
