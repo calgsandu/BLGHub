@@ -585,7 +585,7 @@ p { margin: 0; color: var(--fg-2); }
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('/art/hero-crt-wall.webp');
+  background-image: url('/_next/image?url=%2Fart%2Fhero-crt-wall.webp&w=828&q=75');
   background-size: cover;
   background-position: center 30%;
   opacity: 0.34;

@@ -32,7 +32,7 @@ export async function Hero() {
     <section className="hero-stage">
       {/* Hoisted into <head> by React: .hero-stage::before is the LCP element and
           a CSS background is discovered far too late without a preload. */}
-      <link rel="preload" as="image" href="/art/hero-crt-wall.webp" fetchPriority="high" />
+      <link rel="preload" as="image" href="/_next/image?url=%2Fart%2Fhero-crt-wall.webp&w=828&q=75" fetchPriority="high" />
       <div className="hero-veil" aria-hidden>
         <HeroVeil />
       </div>
