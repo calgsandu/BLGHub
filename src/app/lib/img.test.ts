@@ -7,7 +7,7 @@ const RAW =
 describe("cdn", () => {
   it("asks Cloudinary for a resized, auto-format copy", () => {
     expect(cdn(RAW, 340)).toBe(
-      "https://res.cloudinary.com/xbksdcep/image/upload/f_auto,q_auto,c_limit,w_680/v1787233213/blghub/tournaments/ghhymugwa5wecaeukimv.jpg",
+      "https://res.cloudinary.com/xbksdcep/image/upload/f_auto,q_auto:eco,c_limit,w_680/v1787233213/blghub/tournaments/ghhymugwa5wecaeukimv.jpg",
     );
   });
 
