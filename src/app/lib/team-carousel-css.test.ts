@@ -55,3 +55,19 @@ describe("winner badge", () => {
     expect(css).toMatch(/\.winner-card \.champ \.medal \{[^}]*flex: 0 0 40px/);
   });
 });
+
+describe("team flip card", () => {
+  // Safari leaked the front caption through the back of a flipped card, so the
+  // hiding cannot rely on backface-visibility alone.
+  it("hides the face that is turned away", () => {
+    expect(css).toContain('.flip-back { visibility: hidden; }');
+    expect(css).toContain('.flip-card[data-flipped="true"] .flip-front { visibility: hidden; }');
+    expect(css).toContain('.flip-card[data-flipped="true"] .flip-back { visibility: visible; }');
+  });
+
+  it("switches faces half-way through the turn", () => {
+    const flip = /transition: transform (\d+)ms/.exec(css.slice(css.indexOf(".flip-inner {")));
+    const swap = /transition: visibility 0s (\d+)ms/.exec(css.slice(css.indexOf(".flip-face {")));
+    expect(Number(swap?.[1])).toBe(Math.round(Number(flip?.[1]) / 2));
+  });
+});

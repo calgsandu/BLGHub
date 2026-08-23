@@ -2618,7 +2618,16 @@ a.prt-tile:hover {
   text-align: center;
   padding: 20px;
   border: 1px solid var(--border-1);
+  /* Flips at the half-way point of the 620ms turn, while the card is edge-on. */
+  transition: visibility 0s 310ms;
 }
+/* iOS Safari does not honour `backface-visibility` on a face whose child makes
+   its own stacking context (the caption is position + z-index), so the nickname
+   stayed readable — mirrored — over the flipped card. Hiding the whole face is
+   the one thing Safari cannot leak through. */
+.flip-back { visibility: hidden; }
+.flip-card[data-flipped="true"] .flip-front { visibility: hidden; }
+.flip-card[data-flipped="true"] .flip-back { visibility: visible; }
 .flip-front {
   background:
     radial-gradient(120% 80% at 50% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
@@ -2626,16 +2635,7 @@ a.prt-tile:hover {
     #0F0C18;
   justify-content: flex-end;
   padding: 0;
-  transition: border-color 220ms var(--ease-out);
-}
-/* Pe iOS Safari un copil cu stacking context propriu (position+z-index) scapă
-   de sub `backface-visibility` al feței, deci numele rămânea vizibil oglindit
-   peste spatele cardului. Îl marcăm el însuși ca backface-hidden — nimic nu se
-   mai ascunde/reapare la mijlocul flip-ului, deci nici poza nici nickname-ul
-   nu mai pâlpâie la întoarcere. */
-.flip-front-caption {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  transition: border-color 220ms var(--ease-out), visibility 0s 310ms;
 }
 .flip-card:hover .flip-front { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 /* Poza detourată umple cardul; e 3:4 ca și cardul, deci `cover` nu taie nimic. */
@@ -2805,6 +2805,7 @@ a.prt-tile:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .flip-inner { transition: none; }
+  .flip-face { transition-delay: 0s; }
   .flip-front { transition: border-color 220ms; }
 }
 
