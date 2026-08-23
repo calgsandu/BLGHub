@@ -246,13 +246,18 @@ html, body {
 ::selection { background: var(--blg-purple-500); color: #fff; }
 
 /* ============= CRT LAYER =============
-   Scanlines + tube vignette over everything — fixed, non-interactive, two
-   static gradients so it costs nothing. The whole site reads as one screen. */
+   Scanlines + tube vignette over the page — fixed, non-interactive, two static
+   gradients so it costs nothing. The whole site reads as one screen.
+
+   z-index stays BELOW the nav (50): iOS Safari paints the status-bar strip above
+   the page by extending the colour of the topmost element there, and a
+   translucent full-viewport overlay made it sample the scrolling content instead
+   — that was the "hole" over the navbar. Under the nav, it samples --bg-1. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 40;
   pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(4,2,10,0.20) 0 1px, transparent 1px 3px);
   opacity: 0.5;
@@ -261,7 +266,7 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 39;
   pointer-events: none;
   background: radial-gradient(135% 135% at 50% 42%, transparent 62%, rgba(3,2,8,0.5) 100%);
 }
@@ -319,19 +324,13 @@ p { margin: 0; color: var(--fg-2); }
   align-items: center;
   gap: 24px;
   padding: 0 28px;
-  /* Sticky nav must fully cover the page beneath it while scrolling. */
+  /* Sticky nav must fully cover the page beneath it while scrolling. The
+     background is opaque, so there was nothing for backdrop-filter to blur —
+     and on iOS it made Safari paint the status-bar strip above the nav from the
+     page behind it (scrolling content showing through) instead of the nav. */
   background: var(--bg-1);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid rgba(139,92,246,0.22);
   box-shadow: 0 1px 18px -8px var(--blg-purple-glow);
-}
-/* Drawer is opaque --bg-1 but the nav above it stays 78% translucent, so the page
-   scrolls through the top strip. Match the drawer while it's open. */
-body:has(.nav-drawer[data-open="true"]) .site-nav {
-  background: var(--bg-1);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .site-nav .nav-brand { display: flex; align-items: center; justify-self: start; }
 .site-nav .nav-links {
@@ -2854,8 +2853,11 @@ a.prt-tile:hover {
     gap: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    overscroll-behavior-y: none;
-    touch-action: pan-x pinch-zoom;
+    /* No touch-action/overscroll-y lock: `pan-x` swallowed vertical swipes, so a
+       finger landing on the carousel could not scroll the page. Default auto lets
+       the browser pick per gesture — sideways drags the track, up/down the page.
+       `contain` on x still stops the swipe-back navigation. */
+    overscroll-behavior-x: contain;
     /* No scroll-snap: the fan's translateX overlap shifts each card's snap area,
        so snap would fight the layout. Free momentum scroll + coverflow instead. */
     -webkit-overflow-scrolling: touch;
@@ -2898,8 +2900,11 @@ a.prt-tile:hover {
     grid-template-columns: none;
     overflow-x: auto;
     overflow-y: hidden;
-    overscroll-behavior-y: none;
-    touch-action: pan-x pinch-zoom;
+    /* No touch-action/overscroll-y lock: `pan-x` swallowed vertical swipes, so a
+       finger landing on the carousel could not scroll the page. Default auto lets
+       the browser pick per gesture — sideways drags the track, up/down the page.
+       `contain` on x still stops the swipe-back navigation. */
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 20px;
@@ -3498,9 +3503,12 @@ a.prt-tile:hover {
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
+  /* pan-y so a swipe over the court still scrolls the page; only a running game
+     claims the vertical drag for the paddle. */
+  touch-action: pan-y;
   cursor: crosshair;
 }
+.arcade-screen[data-running="true"] .arcade-canvas { touch-action: none; }
 /* CRT scanlines + vignette, non-interactive overlay. */
 .arcade-screen::after {
   content: "";

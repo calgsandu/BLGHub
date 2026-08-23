@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteNav } from "./components/SiteNav";
@@ -50,6 +50,14 @@ export const metadata: Metadata = {
     title: "BLG Hub - Casa esportului din Moldova",
     description: DESCRIPTION,
   },
+};
+
+// Tints the browser chrome around the page to match --blg-black instead of a
+// default light strip.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#07060C",
 };
 
 const ORG_JSONLD = {

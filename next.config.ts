@@ -32,7 +32,9 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  // Safari (unlike Chrome) applies this to http://localhost too, so every dev
+  // subresource 404s over https and the page renders unstyled on an iPhone.
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [

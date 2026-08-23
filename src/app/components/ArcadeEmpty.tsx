@@ -145,6 +145,9 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
       if (s.sp >= target || s.sc >= target) {
         s.running = false;
         s.over = true;
+        // Back to the idle state: brings "Press start" back and drops the
+        // touch-action lock, so a swipe over the court scrolls the page again.
+        setStarted(false);
       }
 
       draw();
