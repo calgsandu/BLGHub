@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "../lib/auth/session";
 import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
@@ -11,6 +13,9 @@ export default async function AutentificarePage({
   searchParams: Promise<{ tab?: string; faceit?: string }>;
 }) {
   const { tab = "login", faceit } = await searchParams;
+  // Cine e deja logat n-are ce căuta pe formularul de login — ajunge aici din
+  // navbar cât timp sesiunea nu e încă știută, sau din istoric/bookmark.
+  if (await getCurrentUser()) redirect("/cont");
   const isSignup = tab === "signup";
   const isForgot = tab === "forgot";
 

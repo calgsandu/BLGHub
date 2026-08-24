@@ -25,6 +25,9 @@ export function SiteNav() {
   // authClient.useSession() keeps the ~480 KB Neon Auth SDK out of the bundle of
   // every page, since this component lives in the root layout.
   const [session, setSession] = useState<{ signedIn: boolean; avatarConfig: AvatarConfig | null } | null>(null);
+  // `null` = încă nu știm. Nu e același lucru cu "delogat": dacă îl tratăm ca
+  // delogat, un user autentificat vede întâi "Autentificare" și poate apuca să
+  // dea click pe el înainte să răspundă /api/me/avatar.
   const isLoggedIn = session?.signedIn ?? false;
   const avatarConfig = session?.avatarConfig ?? null;
 
@@ -95,7 +98,9 @@ export function SiteNav() {
           ))}
         </div>
         <div className="nav-actions">
-          {isLoggedIn ? (
+          {session === null ? (
+            <span className="nav-ghost" aria-hidden style={{ visibility: "hidden" }}>Autentificare</span>
+          ) : isLoggedIn ? (
             <Link href="/cont" className="nav-avatar-link" aria-label="Contul meu">
               <BlgAvatar config={avatarConfig ?? undefined} label="Contul meu" size="md" />
             </Link>
@@ -123,7 +128,9 @@ export function SiteNav() {
           </Link>
         ))}
         <div className="drawer-cta-row">
-          {isLoggedIn ? (
+          {session === null ? (
+            <span className="nav-ghost" aria-hidden style={{ visibility: "hidden" }}>Autentificare</span>
+          ) : isLoggedIn ? (
             <Link href="/cont" className="nav-ghost">Contul meu</Link>
           ) : (
             <Link href="/autentificare" className="nav-ghost">Autentificare</Link>
