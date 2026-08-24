@@ -19,6 +19,9 @@ export const MD_FACEIT_ROSTER: {
   nickname: string;
   elo: number;
   lvl: number;
+  /** Eticheta afișată în locul nickname-ului FACEIT, pentru membrii BLG care
+   *  sunt cunoscuți pe site sub alt nume. */
+  display?: string;
 }[] = [
   { playerId: "05203da6-441a-4383-9882-7a7e97df9684", nickname: "SuNFiX", elo: 3348, lvl: 10 },
   { playerId: "19ebd7be-bcc0-48ce-af04-ce7a3c6c9ad5", nickname: "polonick", elo: 3309, lvl: 10 },
@@ -44,6 +47,10 @@ export const MD_FACEIT_ROSTER: {
   { playerId: "64fb3c45-6635-4236-afc5-ea1c055ed0ee", nickname: "Justarik", elo: 2890, lvl: 10 },
   { playerId: "168bddec-5e03-4de7-a4de-d57e3105ed14", nickname: "bezpontovuy", elo: 2857, lvl: 10 },
   { playerId: "a9cbbf2c-7e43-4678-a0b9-0c3cd95ee612", nickname: "Vor4yn-J", elo: 2844, lvl: 10 },
+  // Adăugat manual: e MD și e în roster-ul BLG, dar a lipsit din harvest — fără
+  // 5v5 recent pică din ranking-ul EU pe care îl paginează scriptul. Contul e
+  // fostul "Lin4k_", redenumit; pe site rămâne DARK_lin4k.
+  { playerId: "418fc810-fdf9-4c0f-82ba-d86c243a53f4", nickname: "Josl1n", elo: 2859, lvl: 10, display: "DARK_lin4k" },
 ];
 
 export type MoldovaRankRow = {
@@ -74,13 +81,13 @@ export async function getMoldovaRanking(limit = 10): Promise<MoldovaRankRow[]> {
   // Only accounts that still exist, still play cs2 and are still MD make the
   // ladder — a deleted or moved profile drops out instead of showing its stale
   // snapshot as if it were live.
-  const rows = live.flatMap((p) => {
+  const rows = live.flatMap((p, i) => {
     const cs2 = p?.games?.cs2;
     if (!p || !cs2 || p.country?.toLowerCase() !== "md") return [];
     return [
       {
         playerId: p.player_id,
-        nickname: p.nickname,
+        nickname: MD_FACEIT_ROSTER[i]?.display ?? p.nickname,
         avatar: p.avatar || undefined,
         elo: cs2.faceit_elo,
         skillLevel: cs2.skill_level,
@@ -94,7 +101,7 @@ export async function getMoldovaRanking(limit = 10): Promise<MoldovaRankRow[]> {
     ? rows
     : MD_FACEIT_ROSTER.map((e) => ({
         playerId: e.playerId,
-        nickname: e.nickname,
+        nickname: e.display ?? e.nickname,
         avatar: undefined,
         elo: e.elo,
         skillLevel: e.lvl,
