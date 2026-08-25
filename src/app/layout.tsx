@@ -71,6 +71,10 @@ const ORG_JSONLD = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/logo-blghub.png`,
+  // `logo` e doar pentru knowledge panel. `image` e ce citeste Google cand isi
+  // alege thumbnail-ul din SERP, si vrea patrat/mare - de aia icon-512, nu
+  // logo-blghub.png (451x303, servit la w=256 in navbar).
+  image: `${SITE_URL}/icon-512.png`,
   email: "hello@blghub.md",
   sameAs: SOCIALS.map((s) => s.url),
   address: {
