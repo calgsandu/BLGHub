@@ -11,4 +11,5 @@ export const SOCIALS = [
   { label: "YouTube", url: "https://youtube.com/@blghubmd" },
   { label: "Discord", url: DISCORD_INVITE },
   { label: "Instagram", url: "https://www.instagram.com/blghub.md" },
+  { label: "TikTok", url: "https://www.tiktok.com/@blghub.md" },
 ] as const;
