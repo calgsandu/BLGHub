@@ -14,7 +14,7 @@ import { roFormat } from "../lib/datetime";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Turnee" };
+export const metadata = { title: "Turnee", alternates: { canonical: "/turnee" } };
 
 type Phase = "active" | "viitoare" | "incheiate";
 

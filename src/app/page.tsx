@@ -17,6 +17,8 @@ import { getRosterPlayers } from "./lib/db/queries/roster";
 // backstop. force-dynamic also disabled the fetch cache (FACEIT calls) site-wide.
 export const revalidate = 30;
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const roster = await getRosterPlayers();
   return (

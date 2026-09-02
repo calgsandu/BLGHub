@@ -9,6 +9,7 @@ export const revalidate = 60;
 export const metadata = {
   title: "Clasament",
   description: "Clasamentul jucătorilor și echipelor din scena esports a Moldovei.",
+  alternates: { canonical: "/clasament" },
 };
 
 export default async function ClasamentPage({

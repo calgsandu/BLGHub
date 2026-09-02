@@ -41,7 +41,6 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   keywords: ["esports", "turnee", "Moldova", "CS2", "EA FC", "gaming", "Chișinău", "bracket", "clasament"],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,

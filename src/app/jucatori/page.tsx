@@ -4,7 +4,7 @@ import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
 import { PlayerFace } from "../components/PlayerFace";
 
 export const revalidate = 60;
-export const metadata = { title: "Jucători" };
+export const metadata = { title: "Jucători", alternates: { canonical: "/jucatori" } };
 
 export default async function JucatoriPage({
   searchParams,
