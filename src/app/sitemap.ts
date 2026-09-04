@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/turnee`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/clasament`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/jucatori`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/bracket`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/live`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.6 },

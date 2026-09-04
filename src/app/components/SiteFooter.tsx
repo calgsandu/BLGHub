@@ -33,7 +33,7 @@ export function SiteFooter() {
           <div className="ls-footer-col">
             <h4>Social</h4>
             {SOCIALS.map((s) => (
-              <a key={s.label} href={s.url} target="_blank" rel="noreferrer">{s.label}</a>
+              <a key={s.label} href={s.url} target="_blank" rel="me noreferrer">{s.label}</a>
             ))}
           </div>
         </div>

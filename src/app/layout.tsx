@@ -64,23 +64,49 @@ export const viewport: Viewport = {
   themeColor: "#07060C",
 };
 
-const ORG_JSONLD = {
+const ORG_ID = `${SITE_URL}/#organization`;
+
+// Un singur graf, Organization + WebSite legate prin @id. `alternateName` acopera
+// scrierile pe care le tasteaza lumea in Google (BLG HUB, BLGHUB, blghub) fara sa
+// atinga <title>, ca sa lege query-ul "blghub" de noi si nu de omonimul de pe .app.
+const BRAND_ALIASES = ["BLG HUB", "BLGHUB", "BLGHub", "blghub", "blghub.md"];
+
+const SITE_JSONLD = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo-blghub.png`,
-  // `logo` e doar pentru knowledge panel. `image` e ce citeste Google cand isi
-  // alege thumbnail-ul din SERP, si vrea patrat/mare - de aia icon-512, nu
-  // logo-blghub.png (451x303, servit la w=256 in navbar).
-  image: `${SITE_URL}/icon-512.png`,
-  email: "hello@blghub.md",
-  sameAs: SOCIALS.map((s) => s.url),
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Chișinău",
-    addressCountry: "MD",
-  },
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: SITE_NAME,
+      alternateName: BRAND_ALIASES,
+      description: DESCRIPTION,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-blghub.png`,
+      // `logo` e doar pentru knowledge panel. `image` e ce citeste Google cand isi
+      // alege thumbnail-ul din SERP, si vrea patrat/mare - de aia icon-512, nu
+      // logo-blghub.png (451x303, servit la w=256 in navbar).
+      image: `${SITE_URL}/icon-512.png`,
+      email: "hello@blghub.md",
+      // Reciproc: fiecare profil de aici trebuie sa aiba blghub.md in bio, altfel
+      // Google nu valideaza legatura si sameAs nu conteaza.
+      sameAs: SOCIALS.map((s) => s.url),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Chișinău",
+        addressCountry: "MD",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: BRAND_ALIASES,
+      url: SITE_URL,
+      inLanguage: "ro-MD",
+      publisher: { "@id": ORG_ID },
+      // ponytail: fara SearchAction - nu exista ruta de cautare pe site.
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -94,7 +120,7 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSONLD) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSONLD) }}
         />
         <RouteProgress />
         <CardHoverGlow />
