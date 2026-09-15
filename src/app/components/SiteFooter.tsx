@@ -37,7 +37,21 @@ export function SiteFooter() {
             ))}
           </div>
         </div>
-        <div className="ls-footer-legal">© 2026 BLG Hub, Chișinău, Republica Moldova</div>
+        <div className="ls-footer-legal">
+          <span>© 2026 BLG Hub, Chișinău, Republica Moldova</span>
+          <a className="ls-credit" href="https://tasta.dev">
+            <span>Platformă construită de</span>
+            <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true">
+              <mask id="tasta-keycap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                <rect x="2" y="2" width="96" height="96" rx="18" fill="#fff" />
+                <rect x="20" y="20" width="60" height="60" rx="10" stroke="#000" strokeWidth="5" fill="none" />
+                <path d="M36 34 H64 V42 H54 V66 H46 V42 H36 Z" fill="#000" />
+              </mask>
+              <rect x="2" y="2" width="96" height="96" rx="18" fill="currentColor" mask="url(#tasta-keycap)" />
+            </svg>
+            <b>Tasta</b>
+          </a>
+        </div>
       </div>
     </footer>
   );

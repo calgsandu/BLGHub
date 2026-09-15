@@ -1920,6 +1920,33 @@ a.prt-tile:hover {
   font-size: 12px;
   font-family: var(--font-body);
   letter-spacing: 0.08em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+/* Creditul studioului care a construit platforma. */
+.ls-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.ls-credit:hover {
+  color: var(--fg-2);
+}
+.ls-credit svg {
+  transition: transform 0.15s ease;
+}
+.ls-credit:hover svg {
+  transform: translateY(2px);
+}
+.ls-credit b {
+  font-weight: 600;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
 }
 
 /* Page hero (smaller, for non-home pages) */
