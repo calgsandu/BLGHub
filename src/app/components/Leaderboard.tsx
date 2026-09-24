@@ -19,9 +19,8 @@ export async function Leaderboard() {
         </div>
       </div>
       <div className="tm-grid">
-        {teams.map((tm, i) => (
+        {teams.map((tm) => (
           <div className="tm-card" key={tm.id}>
-            <span className="tm-rank">{String(i + 1).padStart(2, "0")}</span>
             <span className="tm-crest" style={crestStyle(tm.name)}>
               {tm.name.slice(0, 2).toUpperCase()}
             </span>

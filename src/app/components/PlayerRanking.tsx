@@ -12,9 +12,10 @@ function scaleBars(values: number[]): (v: number) => number {
 }
 
 export async function PlayerRanking({
-  limit, gameSlug = "cs2", gameName = "CS2", showHeader = true,
+  limit, gameSlug = "cs2", gameName = "CS2", showHeader = true, title = "Clasament jucători MD",
 }: {
   limit?: number;
+  title?: string;
   gameSlug?: string;
   gameName?: string;
   showHeader?: boolean;
@@ -30,7 +31,7 @@ export async function PlayerRanking({
   const Header = showHeader ? (
     <div className="ls-head">
       <div>
-        <h2 className="ls-title">Clasament jucători MD</h2>
+        <h2 className="ls-title">{title}</h2>
         <p className="ls-sub">
           {useFaceit
             ? "Live, după ELO FACEIT (CS2)."

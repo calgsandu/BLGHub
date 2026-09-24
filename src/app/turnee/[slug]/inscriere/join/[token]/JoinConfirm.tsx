@@ -4,13 +4,11 @@ import { useRouter } from "next/navigation";
 import { joinByToken, type EnrollActionState } from "../../actions";
 
 export function JoinConfirm({
-  token, slug, playerLabel, faceitLinked, discordLinked,
+  token, slug, playerLabel,
 }: {
   token: string;
   slug: string;
   playerLabel: string;
-  faceitLinked: boolean;
-  discordLinked: boolean;
 }) {
   const router = useRouter();
   const [state, dispatch, pending] = useActionState<EnrollActionState, { token: string }>(
@@ -23,22 +21,22 @@ export function JoinConfirm({
   );
 
   return (
-    <div>
+    <>
       {state.error && <div className="reg-error">{state.error}</div>}
-      <p style={{ fontSize: 14 }}>
-        Îți confirmi locul ca <strong>{playerLabel}</strong>
-        {faceitLinked && <span className="enr-badge" data-on> FACEIT ✓</span>}
-        {discordLinked && <span className="enr-badge" data-on> Discord ✓</span>}
-      </p>
+      <div className="enr-me">
+        <span className="enr-me-mono" aria-hidden>{playerLabel.slice(0, 2).toUpperCase()}</span>
+        <b>{playerLabel}</b>
+        <span className="enr-me-edit">intri ca jucător</span>
+      </div>
       <button
         type="button"
-        className="btn-primary"
-        style={{ width: "100%", justifyContent: "center" }}
+        className="btn-primary enr-submit"
         disabled={pending}
         onClick={() => startTransition(() => dispatch({ token }))}
       >
-        {pending ? "Se confirmă…" : "Confirmă-ți locul →"}
+        {pending ? "Se confirmă…" : "Confirmă-ți locul"}
+        <span className="arrow">→</span>
       </button>
-    </div>
+    </>
   );
 }

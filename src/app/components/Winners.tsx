@@ -25,7 +25,7 @@ export async function Winners() {
   });
   if (ordered.length === 0) return null;
   return (
-    <section className="ls-section">
+    <section className="ls-section winners-archive">
       <div className="ls-head">
         <div>
           <h2 className="ls-title">Turnee trecute</h2>
@@ -51,7 +51,6 @@ export async function Winners() {
                   <span>{p.mode === "solo" ? "Solo" : "Echipă"}</span>
                 </div>
                 <div className="tnt">{p.name}</div>
-                {p.description && <p className="winner-desc">{p.description}</p>}
                 {p.winner ? (
                   <div className="champ">
                     <span className="medal"><Trophy size={20} aria-hidden /></span>

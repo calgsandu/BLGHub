@@ -35,6 +35,11 @@ function sameEntrant(a: string, b: string): boolean {
   if (!na || !nb) return false;
   return na === nb || na.startsWith(nb) || nb.startsWith(na);
 }
+// "Blanaru Rareș (iRares)" → "BR"; "MBULLAT7 & BRITMAN" → "MB".
+function initials(name: string): string {
+  const words = name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  return words.slice(0, 2).map((w) => w.match(/\p{L}/u)![0]).join("").toUpperCase() || "?";
+}
 function championRun(data: BracketData | null, winner: string | null): RunStep[] {
   if (!data || !winner) return [];
   const steps: RunStep[] = [];
@@ -72,6 +77,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const podiumByPlace = new Map(tn.podium.map((p) => [p.place, p]));
   const champ = podiumByPlace.get(1);
   const run = championRun(tn.bracketData ?? null, tn.winner);
+  const showScore = tn.scoreMode !== "winner_only";
   const recapParas = (tn.recap ?? "").split("\n").map((p) => p.trim()).filter(Boolean);
 
   // Only real data makes it into the ribbon — empty "—" cells read as unfinished.
@@ -92,7 +98,6 @@ export default async function TournamentDetailPage({ params }: { params: Promise
           <div className="tdx-hero-art" style={{ backgroundImage: bgImage(tn.imageUrl, IMG_W.hero) }} aria-hidden />
         ) : (
           <div className="tdx-hero-art tdx-hero-pattern" aria-hidden>
-            <div className="tdx-hero-grid" />
             <span className="tdx-hero-glyph">{g?.short ?? tn.gameSlug}</span>
           </div>
         )}
@@ -102,19 +107,12 @@ export default async function TournamentDetailPage({ params }: { params: Promise
           <h1 className="tdx-title">{tn.name}</h1>
           <div className="tdx-hero-tags">
             <span className="tdx-pill game">{g?.short ?? tn.gameSlug} {tn.mode === "solo" ? "solo" : "echipe"}</span>
-            {tn.status === "past" ? (
-              <span className="tdx-pill done">Încheiat</span>
-            ) : (
-              <span className="tdx-pill open"><span className="dot" aria-hidden />Înscrieri deschise</span>
-            )}
-            {champ && (
-              <span className="tdx-champ-ribbon">
-                <span className="t"><Trophy size={13} className="ico-inline" aria-hidden /> Campion</span>
-                <span className="n">{champ.name}</span>
-              </span>
-            )}
+            <span className={`tdx-pill ${tn.status === "past" ? "done" : "open"}`}>
+              {tn.status === "past" ? "Încheiat" : "Înscrieri deschise"}
+            </span>
           </div>
           {tn.description && <p className="tdx-desc">{tn.description}</p>}
+
         </div>
       </header>
 
@@ -144,10 +142,14 @@ export default async function TournamentDetailPage({ params }: { params: Promise
                 return (
                   <div className={`tdx-stand tdx-stand-${place}`} key={place}>
                     <div className="tdx-stand-card">
-                      <span className="tdx-stand-medal"><PlaceMedal place={place} /></span>
-                      <span className="tdx-stand-place-label">{PLACE_LABEL[place] ?? `Loc ${place}`}</span>
-                      <span className="tdx-stand-name">{p.name}</span>
-                      {p.detail && <span className="tdx-stand-detail">{p.detail}</span>}
+                      <span className="tdx-stand-mono" aria-hidden>{initials(p.name)}</span>
+                      <span className="tdx-stand-text">
+                        <span className="tdx-stand-place-label">
+                          <PlaceMedal place={place} /> {PLACE_LABEL[place] ?? `Loc ${place}`}
+                        </span>
+                        <span className="tdx-stand-name">{p.name}</span>
+                        {p.detail && <span className="tdx-stand-detail">{p.detail}</span>}
+                      </span>
                     </div>
                     <div className="tdx-stand-block"><span>{place}</span></div>
                   </div>
@@ -161,16 +163,21 @@ export default async function TournamentDetailPage({ params }: { params: Promise
         {run.length > 0 && champ && (
           <section className="tdx-sec">
             <div className="tdx-sec-head">
-              <h2 className="tdx-h2">{champ.name}</h2>
+              <h2 className="tdx-h2">Drumul spre titlu</h2>
             </div>
             <ol className="tdx-run">
               {run.map((s, i) => (
                 <li className={`tdx-run-step ${s.won ? "won" : "lost"}`} key={i}>
                   <span className="tdx-run-round">{s.round}</span>
-                  {tn.scoreMode !== "winner_only" && <span className="tdx-run-score">{s.for}<i>–</i>{s.against}</span>}
+                  {showScore && <span className="tdx-run-score">{s.for}<i>–</i>{s.against}</span>}
                   <span className="tdx-run-opp">vs {s.opp}</span>
                 </li>
               ))}
+              <li className="tdx-run-step champ">
+                <span className="tdx-run-round">Campion</span>
+                <span className="tdx-run-score"><Trophy size="0.85em" aria-hidden /></span>
+                <span className="tdx-run-opp">{champ.name}</span>
+              </li>
             </ol>
           </section>
         )}
@@ -182,9 +189,12 @@ export default async function TournamentDetailPage({ params }: { params: Promise
               <h2 className="tdx-h2">Recap</h2>
             </div>
             <div className="tdx-recap">
-              {recapParas.map((p, i) => (
-                <p key={i} className={i === 0 ? "lead" : ""}>{p}</p>
-              ))}
+              <p className="lead">{recapParas[0]}</p>
+              {recapParas.length > 1 && (
+                <div className="tdx-recap-body">
+                  {recapParas.slice(1).map((p, i) => <p key={i}>{p}</p>)}
+                </div>
+              )}
             </div>
           </section>
         )}

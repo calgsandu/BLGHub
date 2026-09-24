@@ -48,11 +48,10 @@ describe("sticky nav", () => {
 });
 
 describe("winner badge", () => {
-  // The badge grows a line whenever a champion's name wraps; without a floor it
-  // ends up shorter on cards whose name fits on one line.
-  it("keeps one height whether the name wraps or not", () => {
-    expect(css).toMatch(/\.winner-card \.champ \{[^}]*min-height:\s*\d+px/);
-    expect(css).toMatch(/\.winner-card \.champ \.medal \{[^}]*flex: 0 0 40px/);
+  // A wrapping champion name made neighbouring cards in the grid differ in height;
+  // the name is clamped to one line so every card keeps the same rows.
+  it("keeps one height whether the name is long or not", () => {
+    expect(css).toMatch(/\.winners-archive \.winner-card \.champ \.name \{[^}]*line-clamp: 1/);
   });
 });
 

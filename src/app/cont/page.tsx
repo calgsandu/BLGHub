@@ -30,6 +30,8 @@ import { isCheckinOpen } from "../lib/tournament/checkin";
 import { FaceitStatsCard } from "./FaceitStatsCard";
 import { NotificationsPanel, type NotificationItem } from "./NotificationsPanel";
 import { roFormat } from "../lib/datetime";
+import { redirect } from "next/navigation";
+import { safeNext } from "../lib/auth/next";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Contul meu", robots: { index: false } };
@@ -69,12 +71,15 @@ function connectionMessage(provider: string, status: string): { text: string; to
 export default async function ContPage({
   searchParams,
 }: {
-  searchParams: Promise<{ discord?: string; faceit?: string }>;
+  searchParams: Promise<{ discord?: string; faceit?: string; next?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const { discord: discordStatus, faceit: faceitStatus } = await searchParams;
+  const { discord: discordStatus, faceit: faceitStatus, next } = await searchParams;
+  // Google se întoarce pe /cont (doar aici proxy-ul schimbă tokenul OAuth pe sesiune);
+  // de aici îl trimitem unde voia să ajungă, ex. înapoi la înscriere.
+  if (next) redirect(safeNext(next));
   const connectionMessages = [
     discordStatus ? connectionMessage("Discord", discordStatus) : undefined,
     faceitStatus ? connectionMessage("FACEIT", faceitStatus) : undefined,

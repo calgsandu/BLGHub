@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
@@ -10,9 +11,10 @@ import {
   getEnrollmentForMember, getEnrollmentForUser, rosterMinFor,
 } from "../../../lib/db/queries/enrollment";
 import { checkEligibility } from "../../../lib/tournament/eligibility";
-import { isCheckinOpen } from "../../../lib/tournament/checkin";
+import { checkinWindow, isCheckinOpen } from "../../../lib/tournament/checkin";
 import { SITE_URL } from "../../../lib/site";
 import { EnrollmentDashboard, StartEnrollment } from "./EnrollmentClient";
+import { EnrollSummary } from "./EnrollSummary";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,13 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
   if (!player) {
     return (
       <div className="ls-wrap">
-        <p style={{ color: "var(--fg-3)" }}>Profilul tău nu a fost găsit. Contactează adminul.</p>
+        <div className="enr-layout">
+          <div className="enr-panel enr-blocked">
+            <h2 className="enr-h">Profilul tău nu a fost găsit</h2>
+            <p>Scrie-ne și îl reparăm.</p>
+            <Link href="/contact" className="btn-primary">Contactează-ne<span className="arrow">→</span></Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -60,11 +68,13 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
-        <h1>Înscriere <span className="accent">{tournament.name}</span></h1>
+      <section className="page-hero enr-hero">
+        <Link href={`/turnee/${slug}`} className="tdx-back">← {tournament.name}</Link>
+        <h1>Înscriere</h1>
       </section>
       <div className="ls-wrap">
-        <section className="ls-section">
+        <div className="enr-layout">
+          <div className="enr-main">
           {enrollment ? (
             <EnrollmentDashboard
               tournamentId={tournament.id}
@@ -104,7 +114,9 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
               ineligible={checkEligibility(tournament, player)}
             />
           )}
-        </section>
+          </div>
+          <EnrollSummary slug={slug} checkin={checkinWindow(tournament)} />
+        </div>
       </div>
     </>
   );

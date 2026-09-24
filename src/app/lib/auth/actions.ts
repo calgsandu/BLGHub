@@ -6,6 +6,7 @@ import { createOrLinkPlayer } from "./player";
 import { getEmailConfig } from "../email/config";
 import { checkPublicRateLimit, type PublicRateLimitScope } from "../email/rate-limit";
 import { requestIp } from "../request-ip";
+import { safeNext } from "./next";
 
 export type AuthFormState = { error?: string };
 export type AuthEmailActionState = { error?: string; ok?: true };
@@ -50,7 +51,7 @@ export async function signInAction(
     return { error: error.message ?? "Email sau parolă greșite." };
   }
 
-  redirect("/cont");
+  redirect(safeNext(formData.get("redirect")));
 }
 
 export async function signUpAction(
@@ -81,9 +82,11 @@ export async function signUpAction(
   }
 
   await createOrLinkPlayer(data.user.id, email, name);
+  const next = safeNext(formData.get("redirect"));
   await auth.sendVerificationEmail({
     email,
-    callbackURL: `${getEmailConfig().siteUrl}/cont`,
+    // Prin /cont, ca la Google: acolo proxy-ul Neon Auth pune sesiunea, apoi ?next duce mai departe.
+    callbackURL: `${getEmailConfig().siteUrl}/cont${next === "/cont" ? "" : `?next=${encodeURIComponent(next)}`}`,
   }).catch(() => undefined);
   redirect(`/autentificare/verifica?email=${encodeURIComponent(email)}`);
 }

@@ -3,7 +3,7 @@ import { useActionState } from "react";
 import { signUpAction, type AuthFormState } from "../lib/auth/actions";
 import { GoogleAuth } from "./GoogleAuth";
 
-export function SignupForm() {
+export function SignupForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
     signUpAction,
     {},
@@ -12,6 +12,7 @@ export function SignupForm() {
   return (
     <form action={formAction} className="form-card">
       {state.error && <div className="form-msg-err">{state.error}</div>}
+      <input type="hidden" name="redirect" value={next} />
       <div className="form-row">
         <label htmlFor="su-name">Nume afișat</label>
         <input id="su-name" name="name" type="text" required placeholder="Andrei Popescu" />
@@ -37,7 +38,7 @@ export function SignupForm() {
         {pending ? "Se creează contul…" : "Creează cont →"}
       </button>
 
-      <GoogleAuth />
+      <GoogleAuth next={next} />
     </form>
   );
 }

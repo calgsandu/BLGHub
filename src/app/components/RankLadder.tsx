@@ -42,17 +42,21 @@ export function RankLadder({
         <div className="rk-podium">
           {podium.map((it) => (
             <div className={`rk-stand ${PLACE[it.rank - 1] ?? ""}`} key={it.key}>
-              <span className="rk-stand-rank">{it.rank}</span>
-              <Avatar name={it.name} avatar={it.avatar} />
-              <div className="rk-stand-mid">
-                <span className="rk-stand-name">{it.name}</span>
-                {it.sub && <span className="rk-sub">{it.sub}</span>}
+              <div className="rk-stand-card">
+                {/* Pe desktop locul se citește din treaptă; cifra din card e pentru mobil. */}
+                <span className="rk-stand-rank">{it.rank}</span>
+                <Avatar name={it.name} avatar={it.avatar} />
+                <div className="rk-stand-mid">
+                  <span className="rk-stand-name">{it.name}</span>
+                  {it.sub && <span className="rk-sub">{it.sub}</span>}
+                </div>
+                <div className="rk-stand-stat">
+                  <b>{it.primary}</b>
+                  <span>{primaryLabel}</span>
+                </div>
+                {it.badge}
               </div>
-              <div className="rk-stand-stat">
-                <b>{it.primary}</b>
-                <span>{primaryLabel}</span>
-              </div>
-              {it.badge}
+              <div className="rk-stand-block" aria-hidden><span>{it.rank}</span></div>
             </div>
           ))}
         </div>

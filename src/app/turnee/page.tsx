@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { tournamentArt } from "../lib/steam";
 import { getGamesMap } from "../lib/db/queries/games";
-import { getActiveTournaments, getPastTournaments, type TournamentView } from "../lib/db/queries/tournaments";
+import { getActiveTournaments, type TournamentView } from "../lib/db/queries/tournaments";
 import { getLiveMatches, type LiveMatchView } from "../lib/db/queries/live";
 import { countOccupiedSlots } from "../lib/db/queries/enrollment";
 import { checkinWindow } from "../lib/tournament/checkin";
@@ -16,10 +16,9 @@ export const revalidate = 60;
 
 export const metadata = { title: "Turnee", alternates: { canonical: "/turnee" } };
 
-type Phase = "active" | "viitoare" | "incheiate";
+type Phase = "active" | "viitoare";
 
 function phaseOf(t: TournamentView, liveTournamentIds: Set<number>, now: Date): Phase {
-  if (t.status === "past") return "incheiate";
   if (liveTournamentIds.has(t.id)) return "active";
   if (t.status === "full") return "active";
   if (t.startsAt && t.startsAt <= now) return "active";
@@ -39,29 +38,31 @@ export default async function TurneePage({
 }) {
   const { stare } = await searchParams;
   const now = new Date();
-  const [GAMES, current, past, liveMatches] = await Promise.all([
-    getGamesMap(), getActiveTournaments(), getPastTournaments(), getLiveMatches(),
+  const [GAMES, current, liveMatches] = await Promise.all([
+    getGamesMap(), getActiveTournaments(), getLiveMatches(),
   ]);
   const liveIds = new Set(liveMatches.map((m) => m.tournamentId));
 
-  const buckets: Record<Phase, TournamentView[]> = { active: [], viitoare: [], incheiate: [...past] };
-  for (const t of current) buckets[phaseOf(t, liveIds, now)].push(t);
+  const buckets: Record<Phase, TournamentView[]> = { active: [], viitoare: [] };
+  for (const t of current) if (t.status !== "past") buckets[phaseOf(t, liveIds, now)].push(t);
 
   const occupied = new Map<number, number>();
   for (const t of [...buckets.active, ...buckets.viitoare]) {
     if (t.maxSlots) occupied.set(t.id, await countOccupiedSlots(t.id));
   }
 
-  const phase: Phase = stare === "active" || stare === "incheiate"
-    ? stare
-    : stare === "viitoare"
-      ? "viitoare"
-      : buckets.active.length > 0 ? "active" : "viitoare";
+  // ponytail: turneele încheiate sunt mereu listate dedesubt, deci n-au tab propriu;
+  // vechiul ?stare=incheiate cade pe faza implicită.
+  const wanted: Phase | null = stare === "active" || stare === "viitoare" ? stare : null;
+  const phase: Phase = wanted && buckets[wanted].length > 0
+    ? wanted
+    : buckets.active.length > 0 ? "active" : "viitoare";
+  // Taburile au sens doar când ambele faze au turnee — altfel sunt „0” pe butoane.
+  const showTabs = buckets.active.length > 0 && buckets.viitoare.length > 0;
 
   const TABS: { id: Phase; label: string; count: number }[] = [
-    { id: "active", label: "Active", count: buckets.active.length },
-    { id: "viitoare", label: "Viitoare", count: buckets.viitoare.length },
-    { id: "incheiate", label: "Încheiate", count: buckets.incheiate.length },
+    { id: "active", label: "În desfășurare", count: buckets.active.length },
+    { id: "viitoare", label: "Înscrieri deschise", count: buckets.viitoare.length },
   ];
   const shown = buckets[phase];
 
@@ -73,6 +74,7 @@ export default async function TurneePage({
       </section>
 
       <div className="ls-wrap">
+        {showTabs && (
         <div className="tnt-tabs" role="tablist" aria-label="Filtrează turneele">
           {TABS.map((tab) => (
             <Link
@@ -91,19 +93,17 @@ export default async function TurneePage({
             </Link>
           ))}
         </div>
+        )}
 
-        {phase === "incheiate" ? (
-          <Winners />
-        ) : shown.length === 0 ? (
+        {shown.length === 0 ? (
           <TournamentEmptyState />
         ) : (
           <section id="inscrieri" className="ls-section">
-            <div className="ls-head">
-              <div>
+            {!showTabs && (
+              <div className="ls-head">
                 <h2 className="ls-title">{phase === "active" ? "În desfășurare" : "Înscrieri deschise"}</h2>
-                <p className="ls-sub">{phase === "active" ? "Meciuri live și brackete." : "Locuri limitate."}</p>
               </div>
-            </div>
+            )}
             {phase === "viitoare" && GAMES[shown[0].gameSlug] && (
               <TournamentFeatured tn={shown[0]} g={GAMES[shown[0].gameSlug]} />
             )}
@@ -193,7 +193,7 @@ export default async function TurneePage({
           </section>
         )}
 
-        {phase !== "incheiate" && <Winners />}
+        <Winners />
       </div>
     </>
   );

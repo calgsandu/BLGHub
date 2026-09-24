@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { signInAction, type AuthFormState } from "../lib/auth/actions";
 import { GoogleAuth } from "./GoogleAuth";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
     signInAction,
     {},
@@ -13,6 +13,7 @@ export function LoginForm() {
   return (
     <form action={formAction} className="form-card">
       {state.error && <div className="form-msg-err">{state.error}</div>}
+      <input type="hidden" name="redirect" value={next} />
       <div className="form-row">
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" required placeholder="tu@example.md" />
@@ -30,7 +31,7 @@ export function LoginForm() {
         {pending ? "Se conectează…" : "Intră în cont →"}
       </button>
 
-      <GoogleAuth />
+      <GoogleAuth next={next} />
 
       <div style={{ display: "flex", justifyContent: "center", marginTop: 20, fontSize: 13, color: "var(--fg-3)" }}>
         <Link href="/autentificare?tab=forgot" style={{ color: "var(--fg-3)" }}>Am uitat parola</Link>

@@ -6,6 +6,9 @@ import { createOrLinkPlayer } from "../../../../../lib/auth/player";
 import { getPlayerByUserId } from "../../../../../lib/db/queries/account";
 import { getEnrollmentByToken } from "../../../../../lib/db/queries/enrollment";
 import { checkEligibility } from "../../../../../lib/tournament/eligibility";
+import { checkinWindow } from "../../../../../lib/tournament/checkin";
+import { TeamBadge } from "../../../../../components/TeamBadge";
+import { EnrollSummary } from "../../EnrollSummary";
 import { JoinConfirm } from "./JoinConfirm";
 
 export const dynamic = "force-dynamic";
@@ -33,43 +36,50 @@ export default async function JoinPage({
   const ineligible = player ? checkEligibility(view.tournament, player) : null;
   const confirmedCount = view.slots.filter((s) => s.confirmedAt).length;
 
+  const teamName = view.registration.teamName ?? "Echipa";
+
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: 20 }}>
-        <h1>Invitație: <span className="accent">{view.registration.teamName ?? view.tournament.name}</span></h1>
+      <section className="page-hero enr-hero">
+        <Link href={`/turnee/${slug}`} className="tdx-back">← {view.tournament.name}</Link>
+        <h1>Invitație</h1>
       </section>
       <div className="ls-wrap">
-        <section className="ls-section">
-          <div className="form-card" style={{ maxWidth: 560 }}>
-            <p style={{ marginTop: 0, fontSize: 14, color: "var(--fg-2)" }}>
-              <strong>{view.registration.captainName}</strong> te invită în rosterul{" "}
-              {view.registration.teamName ? <strong>{view.registration.teamName}</strong> : "echipei"} pentru{" "}
-              <Link href={`/turnee/${slug}`} style={{ color: "var(--blg-purple-300)" }}>
-                {view.tournament.name}
-              </Link>
-              . {confirmedCount} {confirmedCount === 1 ? "loc confirmat" : "locuri confirmate"} până acum.
-            </p>
-            {locked ? (
-              <div className="reg-error">Rosterul a fost trimis deja — nu mai pot intra jucători noi.</div>
-            ) : ineligible ? (
-              <>
-                <div className="reg-error">{ineligible}</div>
-                <Link href="/cont?tab=conturi" className="btn-primary btn-faceit" style={{ display: "inline-flex" }}>
-                  <FaceitMark />
-                  Leagă contul FACEIT
-                </Link>
-              </>
-            ) : (
-              <JoinConfirm
-                token={token}
-                slug={slug}
-                playerLabel={player?.gamertag ?? player?.name ?? user.email}
-                faceitLinked={!!player?.faceitId}
-                discordLinked={!!player?.discord}
-              />
-            )}
+        <div className="enr-layout">
+          <div className="enr-main">
+            <div className="enr-panel enr-join">
+              <div className="enr-team-head">
+                <TeamBadge name={teamName} tag={view.registration.teamTag} logoUrl={view.registration.teamLogoUrl} size={64} />
+                <span className="enr-team-name">
+                  <b>{teamName}</b>
+                  {view.registration.teamTag && <span className="team-tag">[{view.registration.teamTag}]</span>}
+                </span>
+              </div>
+              <p className="enr-join-text">
+                <strong>{view.registration.captainName}</strong> te invită în roster.{" "}
+                {confirmedCount} {confirmedCount === 1 ? "loc confirmat" : "locuri confirmate"} până acum.
+              </p>
+              {locked ? (
+                <div className="reg-error">Rosterul a fost trimis deja, nu mai pot intra jucători noi.</div>
+              ) : ineligible ? (
+                <>
+                  <div className="reg-error">{ineligible}</div>
+                  <Link href="/cont?tab=conturi" className="btn-primary btn-faceit">
+                    <FaceitMark />
+                    Leagă contul FACEIT
+                  </Link>
+                </>
+              ) : (
+                <JoinConfirm
+                  token={token}
+                  slug={slug}
+                  playerLabel={player?.gamertag ?? player?.name ?? user.email}
+                />
+              )}
+            </div>
           </div>
-        </section>
+          <EnrollSummary slug={slug} checkin={checkinWindow(view.tournament)} />
+        </div>
       </div>
     </>
   );

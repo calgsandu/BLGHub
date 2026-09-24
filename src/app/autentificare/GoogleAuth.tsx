@@ -14,14 +14,15 @@ function GoogleMark() {
 }
 
 /** Divider + "Continuă cu Google" button, shared by login and signup. */
-export function GoogleAuth() {
+export function GoogleAuth({ next = "/cont" }: { next?: string }) {
   const [error, setError] = useState<string | null>(null);
 
   async function signInWithGoogle() {
     setError(null);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/cont",
+      // Mereu prin /cont: doar acolo (și /admin) rulează proxy-ul care schimbă tokenul OAuth.
+      callbackURL: next === "/cont" ? "/cont" : `/cont?next=${encodeURIComponent(next)}`,
     });
     if (error) setError(error.message ?? "Conectarea cu Google a eșuat.");
   }

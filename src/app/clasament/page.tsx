@@ -45,7 +45,7 @@ export default async function ClasamentPage({
         </div>
 
         {active?.slug === "cs2" && <BlgIndex />}
-        <PlayerRanking gameSlug={active?.slug} gameName={active?.short} />
+        <PlayerRanking gameSlug={active?.slug} gameName={active?.short} title="Jucători" />
         <Leaderboard />
       </div>
     </>
