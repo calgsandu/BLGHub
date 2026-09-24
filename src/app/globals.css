@@ -4412,9 +4412,8 @@ a.prt-tile:hover {
    ============================================================ */
 
 /* HUD corners pe cardurile noi, același limbaj ca tnt/live/winner. */
-.team-card, .pl-card, .acc-id-band { position: relative; }
+.team-card, .acc-id-band { position: relative; }
 .team-card::after,
-.pl-card::after,
 .acc-id-band::after {
   --hud-c: var(--blg-purple-400);
   content: '';
@@ -4436,14 +4435,13 @@ a.prt-tile:hover {
   transition: opacity 240ms var(--ease-out);
 }
 .acc-id-band::after { opacity: 0.55; }
-.team-card:hover::after,
-.pl-card:hover::after { opacity: 1; }
+.team-card:hover::after { opacity: 1; }
 
-.team-card:hover, .pl-card:hover {
+.team-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 18px 40px -24px rgba(139,92,246,0.6), var(--glow-purple);
 }
-.team-card, .pl-card {
+.team-card {
   transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
 }
 
@@ -4452,14 +4450,14 @@ a.prt-tile:hover {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-.tnt-grid > *, .pl-grid > *, .team-grid > * {
+.tnt-grid > *, .pp-grid > *, .team-grid > * {
   animation: card-rise 420ms var(--ease-out) both;
 }
-.tnt-grid > *:nth-child(2), .pl-grid > *:nth-child(2), .team-grid > *:nth-child(2) { animation-delay: 50ms; }
-.tnt-grid > *:nth-child(3), .pl-grid > *:nth-child(3), .team-grid > *:nth-child(3) { animation-delay: 100ms; }
-.tnt-grid > *:nth-child(4), .pl-grid > *:nth-child(4), .team-grid > *:nth-child(4) { animation-delay: 150ms; }
-.tnt-grid > *:nth-child(5), .pl-grid > *:nth-child(5), .team-grid > *:nth-child(5) { animation-delay: 200ms; }
-.tnt-grid > *:nth-child(n+6), .pl-grid > *:nth-child(n+6), .team-grid > *:nth-child(n+6) { animation-delay: 250ms; }
+.tnt-grid > *:nth-child(2), .pp-grid > *:nth-child(2), .team-grid > *:nth-child(2) { animation-delay: 50ms; }
+.tnt-grid > *:nth-child(3), .pp-grid > *:nth-child(3), .team-grid > *:nth-child(3) { animation-delay: 100ms; }
+.tnt-grid > *:nth-child(4), .pp-grid > *:nth-child(4), .team-grid > *:nth-child(4) { animation-delay: 150ms; }
+.tnt-grid > *:nth-child(5), .pp-grid > *:nth-child(5), .team-grid > *:nth-child(5) { animation-delay: 200ms; }
+.tnt-grid > *:nth-child(n+6), .pp-grid > *:nth-child(n+6), .team-grid > *:nth-child(n+6) { animation-delay: 250ms; }
 
 /* Poster zoom la hover — cardul are colțuri tăiate, poster stă sub ele. */
 .tnt-poster { transition: transform 600ms var(--ease-out); will-change: transform; }
@@ -4505,10 +4503,10 @@ a.prt-tile:hover {
 .acc-id-stat b, .acc-stat-box b { text-shadow: 0 0 14px var(--blg-purple-glow); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tnt-grid > *, .pl-grid > *, .team-grid > *,
+  .tnt-grid > *, .pp-grid > *, .team-grid > *,
   .enr-slots .enr-slot, .pts-bar-fill, .wl-dot { animation: none; }
   .tnt-card:hover .tnt-poster { transform: none; }
-  .team-card:hover, .pl-card:hover, .btn-primary:hover, .acc-btn:hover { transform: none; }
+  .team-card:hover, .btn-primary:hover, .acc-btn:hover { transform: none; }
 }
 
 /* Badge echipă (logo sau tile generat). */
@@ -4762,9 +4760,9 @@ a.prt-tile:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 480px;
-  margin-bottom: 24px;
-  padding: 8px 14px;
+  flex: 1;
+  max-width: 520px;
+  padding: 8px 8px 8px 14px;
   border: 1px solid var(--border-2);
   border-radius: var(--r-sm);
   background: var(--bg-2);
@@ -4779,34 +4777,8 @@ a.prt-tile:hover {
   color: var(--fg-1);
   font-size: 14px;
 }
-.pl-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-.pl-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border-2);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-}
-.pl-card:hover {
-  border-color: var(--blg-purple-400);
-  box-shadow: 0 0 14px rgba(139,92,246,0.22);
-}
-.pl-card-avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; overflow: hidden; }
-.pl-card-avatar .blg-avatar { --blg-av-fit: 44; }
 /* Poza reală a jucătorului umple același cadru ca avatarul generat. */
 .pl-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pl-card-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.pl-card-main b { color: var(--fg-1); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-card-sub { font-family: var(--font-body); font-size: 11px; color: var(--fg-4); }
-.pl-card-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .pl-elo { font-family: var(--font-display); font-size: 15px; color: var(--blg-purple-300); }
 
 
@@ -6775,3 +6747,120 @@ a.enr-me-edit:hover { color: var(--fg-1); }
 /* Login venit din „Înscrie-te”: un rând de context deasupra formularului. */
 .auth-context { max-width: 560px; margin: 0 auto 16px; text-align: center; font-size: 15px; color: var(--fg-3); }
 .auth-context b { color: var(--fg-1); font-weight: 600; }
+
+/* ============================================================
+   JUCĂTORI — listă + profil
+   ============================================================ */
+.pp-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.pp-count { font-size: 14px; color: var(--fg-4); white-space: nowrap; }
+.pp-empty { margin: 0; font-size: 15px; color: var(--fg-3); }
+.pp-muted { font-size: 13px; color: var(--fg-4); }
+
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.pp-card {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: "face id" "stats stats";
+  align-items: center; gap: 14px 14px;
+  padding: 16px; text-decoration: none; color: inherit;
+  background: var(--bg-2); border: 1px solid var(--border-divider); border-radius: var(--r-lg);
+  transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.pp-card:hover { border-color: var(--blg-purple-400); transform: translateY(-3px); }
+.pp-face { grid-area: face; width: 56px; height: 56px; overflow: hidden; border-radius: var(--r-md); }
+.pp-face .blg-avatar { --blg-av-fit: 56; border: 0; border-radius: 0; box-shadow: none; }
+.pp-id { grid-area: id; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pp-id b { font-family: var(--font-display); font-size: 19px; line-height: 1.05; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-card:hover .pp-id b { color: var(--blg-purple-300); }
+.pp-id span { font-size: 13px; color: var(--fg-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-stats {
+  grid-area: stats; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--border-divider);
+}
+.pp-elo { display: inline-flex; align-items: center; gap: 8px; }
+.pp-elo b { font-family: var(--font-data); font-size: 20px; line-height: 1; color: var(--blg-purple-300); font-variant-numeric: tabular-nums; }
+.pp-pts { font-size: 13px; color: var(--fg-4); }
+.pp-pts b { font-family: var(--font-data); font-size: 15px; color: var(--fg-1); font-variant-numeric: tabular-nums; }
+
+/* Profil */
+.pp { max-width: var(--container-max, 1180px); margin: 0 auto; padding: 72px 24px 80px; }
+.pp-hero { display: flex; align-items: flex-end; gap: 32px; }
+.pp-hero-face {
+  flex: none; width: 168px; height: 168px; overflow: hidden;
+  border: 1px solid var(--border-2); border-radius: var(--r-lg);
+}
+.pp-hero-face .blg-avatar { --blg-av-fit: 168; border: 0; border-radius: 0; box-shadow: none; }
+.pp-hero-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pp-hero-main .tdx-back { margin-bottom: 4px; }
+.pp-name { margin: 0; font-size: clamp(40px, 7vw, 84px); line-height: 0.92; overflow-wrap: anywhere; }
+.pp-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--fg-3); }
+.pp-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pp-team { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-2); }
+
+.pp-ribbon {
+  margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px;
+  background: var(--border-divider); border: 1px solid var(--border-divider); border-radius: var(--r-lg); overflow: hidden;
+}
+.pp-ribbon-cell { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; background: var(--bg-1); }
+.pp-ribbon-cell .k { font-size: 13px; color: var(--fg-4); }
+.pp-ribbon-cell .v {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-data); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg-1);
+}
+
+.pp-body { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.pp-body.single { grid-template-columns: minmax(0, 1fr); }
+.pp-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pp-panel {
+  display: flex; flex-direction: column; gap: 16px; padding: 22px 24px;
+  background: var(--bg-2); border: 1px solid var(--border-divider); border-radius: var(--r-lg);
+}
+.pp-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pp-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pp-history li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border-divider); }
+.pp-h-place {
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+  font-family: var(--font-data); font-size: 15px; color: var(--fg-3);
+  background: var(--bg-1); border: 1px solid var(--border-2); border-radius: var(--r-md);
+}
+.pp-history li[data-place] .pp-h-place { font-size: 20px; }
+.pp-history li[data-place="1"] .pp-h-place { border-color: rgba(230,184,78,0.5); }
+.pp-h-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pp-h-main a { font-family: var(--font-display); font-size: 16px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-h-main span { font-size: 13px; color: var(--fg-4); }
+.pp-h-pts { flex: none; font-family: var(--font-data); font-size: 16px; color: var(--blg-purple-300); font-variant-numeric: tabular-nums; }
+.pp-mini { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pp-mini div { display: flex; flex-direction: column; gap: 4px; }
+.pp-mini b { font-family: var(--font-data); font-size: 28px; line-height: 1; }
+.pp-mini span { font-size: 13px; color: var(--fg-4); }
+
+@media (max-width: 900px) {
+  .pp-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pp-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .pl-search { max-width: none; }
+  .pp-grid { gap: 8px; }
+  /* Pe mobil cardul devine un rând: față, nume, ELO — lista rămâne scurtă. */
+  .pp-card { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "face id stats"; padding: 12px 14px; gap: 12px; }
+  .pp-face { width: 44px; height: 44px; }
+  .pp-face .blg-avatar { --blg-av-fit: 44; }
+  .pp-id b { font-size: 16px; }
+  .pp-stats { padding: 0; border: 0; }
+  .pp-stats .lvl-badge, .pp-pts { display: none; }
+  .pp-elo b { font-size: 17px; }
+
+  .pp { padding: 36px 16px 64px; }
+  .pp-hero { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .pp-hero-face { width: 112px; height: 112px; order: 2; }
+  .pp-hero-face .blg-avatar { --blg-av-fit: 112; }
+  .pp-hero-main { display: contents; }
+  .pp-hero-main .tdx-back { order: 1; }
+  .pp-name { order: 3; }
+  .pp-meta { order: 4; }
+  .pp-hero-row { order: 5; }
+  .pp-ribbon { margin-top: 24px; grid-template-columns: repeat(2, 1fr); }
+  .pp-ribbon-cell { padding: 14px 16px; }
+  .pp-ribbon-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pp-ribbon-cell .v { font-size: 24px; }
+  .pp-panel { padding: 18px 16px; }
+}
