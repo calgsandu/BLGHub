@@ -5,20 +5,36 @@ export type FaceitCs2Stats = {
   winRate: number;
   kd: number;
   hsPercent: number;
+  wins?: number;
+  streak?: number;
+  longestStreak?: number;
+  /** Ultimele meciuri, cel mai vechi primul (true = victorie). */
+  recent?: boolean[];
 };
 
-/** Parser pur pentru payload-ul lifetime din /players/{id}/stats/cs2 (valori string). */
+const num = (v: unknown): number | undefined => {
+  const n = Number(v);
+  return v !== undefined && v !== "" && Number.isFinite(n) ? n : undefined;
+};
+
+/** Parser pur pentru payload-ul lifetime din /players/{id}/stats/cs2 (valori string,
+ *  „Recent Results” e un array de "1"/"0", cel mai recent ultimul). */
 export function parseCs2Stats(
-  lifetime: Record<string, string> | undefined,
+  lifetime: Record<string, unknown> | undefined,
 ): FaceitCs2Stats | null {
   if (!lifetime) return null;
   const matches = Number(lifetime["Matches"]);
   if (!Number.isFinite(matches)) return null;
+  const recentRaw = lifetime["Recent Results"];
   return {
     matches,
     winRate: Number(lifetime["Win Rate %"]) || 0,
     kd: Number(lifetime["Average K/D Ratio"]) || 0,
     hsPercent: Number(lifetime["Average Headshots %"]) || 0,
+    wins: num(lifetime["Wins"]),
+    streak: num(lifetime["Current Win Streak"]),
+    longestStreak: num(lifetime["Longest Win Streak"]),
+    recent: Array.isArray(recentRaw) ? recentRaw.map((r) => String(r) === "1") : undefined,
   };
 }
 

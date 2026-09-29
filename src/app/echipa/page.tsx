@@ -1,5 +1,6 @@
 import { TeamReveal } from "../components/TeamReveal";
 import { getRosterPlayers } from "../lib/db/queries/roster";
+import { PosterHero, pageArt } from "../components/PosterHero";
 
 export const revalidate = 300;
 
@@ -9,15 +10,11 @@ export default async function EchipaPage() {
   const roster = await getRosterPlayers();
   return (
     <>
-      <section className="page-hero">
-        <h1>Echipa <span className="accent">BLG Hub</span></h1>
-      </section>
-
-      <div className="ls-wrap">
-        <section className="ls-section">
+      <PosterHero art={pageArt("echipa")} title="Echipa BLG Hub">
+        <div className="ph-content">
           <TeamReveal players={roster} aboveFold />
-        </section>
-      </div>
+        </div>
+      </PosterHero>
     </>
   );
 }

@@ -28,6 +28,7 @@ export type TeamMemberView = {
   name: string;
   gamertag: string | null;
   slug: string | null;
+  avatarUrl: string | null;
   avatarConfig: AvatarConfig | null;
   faceitNickname: string | null;
   faceitElo: number | null;
@@ -41,7 +42,7 @@ export async function getTeamMembersDetailed(teamId: number): Promise<TeamMember
   const rows = await db
     .select({
       id: players.id, name: players.name, gamertag: players.gamertag, slug: players.slug,
-      avatarConfig: players.avatarConfig, faceitNickname: players.faceitNickname,
+      avatarUrl: players.avatarUrl, avatarConfig: players.avatarConfig, faceitNickname: players.faceitNickname,
       faceitElo: players.faceitElo, faceitLevel: players.faceitSkillLevel,
       discord: players.discord, role: teamMembers.role, status: teamMembers.status,
     })

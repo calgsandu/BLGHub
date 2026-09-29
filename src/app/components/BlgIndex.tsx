@@ -1,4 +1,5 @@
 import { RankLadder, type RankItem } from "./RankLadder";
+import { PlayerFace } from "./PlayerFace";
 import { getBlgIndexRanking } from "../lib/db/queries/ranking";
 
 function scaleBars(values: number[]): (v: number) => number {
@@ -15,7 +16,9 @@ export async function BlgIndex({ gameSlug = "cs2", limit = 10 }: { gameSlug?: st
   const items: RankItem[] = rows.map((r) => ({
     key: r.playerId,
     rank: r.rank,
+    href: r.slug ? `/jucatori/${r.slug}` : undefined,
     name: r.gamertag ?? r.name,
+    face: <PlayerFace photo={r.avatarUrl} config={r.avatarConfig} />,
     sub: (
       <>
         {r.events} {r.events === 1 ? "turneu" : "turnee"}
@@ -29,12 +32,10 @@ export async function BlgIndex({ gameSlug = "cs2", limit = 10 }: { gameSlug?: st
   return (
     <section className="ls-section">
       <div className="ls-head">
-        <div>
-          <h2 className="ls-title">BLG Index</h2>
-          <p className="ls-sub">Puncte din turnee + ELO FACEIT (CS2).</p>
-        </div>
+        <h2 className="ls-title">BLG Index</h2>
       </div>
       <RankLadder items={items} primaryLabel="Index" />
+      <p className="rk-note">Puncte din turnee plus ELO FACEIT (CS2).</p>
     </section>
   );
 }

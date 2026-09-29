@@ -1,5 +1,6 @@
 import "server-only";
-import { faceitConfigured, getPlayer } from "./client";
+import { unstable_cache } from "next/cache";
+import { faceitConfigured, getEuRankingPage, getPlayer } from "./client";
 
 /**
  * Curated roster of real Moldovan CS2 players on FACEIT.
@@ -12,7 +13,10 @@ import { faceitConfigured, getPlayer } from "./client";
  *
  * `elo`/`lvl` are last-known snapshots, used only when FACEIT gives us nothing
  * at all (no key / outage / rate limit) so the ladder still renders.
- * Refresh with: `python3 scripts/faceit-md-roster.py`
+ *
+ * Lista de aici e doar plasa de siguranță: `harvestMdRoster` o recalculează singură
+ * o dată pe oră din clasamentul EU, deci jucătorii noi din MD intră fără script.
+ * Intrările cu `display` sunt fixate de mână și rămân mereu în listă.
  */
 export const MD_FACEIT_ROSTER: {
   playerId: string;
@@ -53,6 +57,8 @@ export const MD_FACEIT_ROSTER: {
   { playerId: "418fc810-fdf9-4c0f-82ba-d86c243a53f4", nickname: "Josl1n", elo: 2859, lvl: 10, display: "DARK_lin4k" },
 ];
 
+type RosterEntry = (typeof MD_FACEIT_ROSTER)[number];
+
 export type MoldovaRankRow = {
   rank: number;
   playerId: string;
@@ -61,6 +67,10 @@ export type MoldovaRankRow = {
   elo: number;
   skillLevel: number;
 };
+
+const HARVEST_WANT = 24;
+const HARVEST_CONCURRENCY = 2; // FACEIT dă 429 la rafale; 2 în paralel e sub prag
+const HARVEST_MAX_OFFSET = 30_000; // ~2600 ELO, mult sub top 24 MD
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out: R[] = [];
@@ -71,12 +81,88 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 }
 
 /**
- * Live top-N ladder of Moldovan FACEIT players (cs2 ELO).
+ * Top jucători MD din clasamentul FACEIT EU, cu ELO-ul curent. Se oprește de îndată
+ * ce o pagină e sub ELO-ul celui de-al 24-lea MD găsit (nimeni mai jos nu-l mai poate
+ * depăși) — de obicei ~50–100 de apeluri, nu 700 ca scriptul vechi.
+ * Orice pagină refuzată (429, pană) aruncă: o listă pe jumătate ar scoate jucători
+ * reali din clasament, iar o eroare nu intră în cache.
+ */
+export async function harvestMdRoster(want = HARVEST_WANT): Promise<RosterEntry[]> {
+  const found = new Map<string, RosterEntry>();
+  for (let offset = 0; offset < HARVEST_MAX_OFFSET; offset += HARVEST_CONCURRENCY * 100) {
+    const pages = await Promise.all(
+      Array.from({ length: HARVEST_CONCURRENCY }, (_, i) => getEuRankingPage(offset + i * 100)),
+    );
+    if (pages.some((p) => p === null)) throw new Error(`FACEIT: pagina de clasament de la ${offset} a fost refuzată`);
+    let lowest = Infinity;
+    for (const item of pages.flatMap((p) => p ?? [])) {
+      lowest = Math.min(lowest, item.faceit_elo);
+      if (item.country?.toLowerCase() === "md") {
+        found.set(item.player_id, {
+          playerId: item.player_id,
+          nickname: item.nickname,
+          elo: item.faceit_elo,
+          lvl: item.game_skill_level,
+        });
+      }
+    }
+    const cutoff = [...found.values()].sort((a, b) => b.elo - a.elo)[want - 1]?.elo;
+    const endOfRanking = pages.some((p) => p !== null && p.length < 100);
+    if ((cutoff !== undefined && lowest < cutoff) || endOfRanking) break;
+  }
+  return [...found.values()].sort((a, b) => b.elo - a.elo).slice(0, want);
+}
+
+// ponytail: o singură intrare de cache pentru toată recalcularea, reîmprospătată o dată
+// pe oră; `inflight` unește randările paralele (homepage, /clasament, /jocuri) într-una.
+const cachedHarvest = unstable_cache(() => harvestMdRoster(), ["faceit-md-roster"], { revalidate: 3600 });
+let inflight: Promise<RosterEntry[]> | null = null;
+function sharedHarvest(): Promise<RosterEntry[]> {
+  inflight ??= cachedHarvest().finally(() => { inflight = null; });
+  return inflight;
+}
+
+/**
+ * Clasamentul live al jucătorilor MD (ELO CS2).
+ *
+ * Normal: lista recalculată orar (ELO inclus) + intrările fixate de mână (`display`),
+ * ale căror date vin din profilul lor. Cererile per jucător aduc doar avatarul, iar
+ * un eșec acolo lasă jucătorul în clasament, fără poză.
+ * Fără recalculare (fără cheie, FACEIT picat): lista statică, validată live — profilele
+ * șterse sau mutate din MD ies; snapshot-ul se folosește doar dacă nu răspunde nimic.
  */
 export async function getMoldovaRanking(limit = 10): Promise<MoldovaRankRow[]> {
-  const live = faceitConfigured()
-    ? await mapLimit(MD_FACEIT_ROSTER, 4, (entry) => getPlayer(entry.playerId))
-    : [];
+  const harvested = faceitConfigured() ? await sharedHarvest().catch(() => null) : null;
+  if (harvested?.length) return fromHarvest(harvested, limit);
+  return fromStaticRoster(limit);
+}
+
+async function fromHarvest(harvested: RosterEntry[], limit: number): Promise<MoldovaRankRow[]> {
+  const inHarvest = new Set(harvested.map((e) => e.playerId));
+  const pinned = MD_FACEIT_ROSTER.filter((e) => e.display);
+  const pinnedLive = await mapLimit(pinned.filter((e) => !inHarvest.has(e.playerId)), 2, (e) => getPlayer(e.playerId));
+
+  const rows: Omit<MoldovaRankRow, "rank">[] = harvested.map((e) => ({
+    playerId: e.playerId,
+    nickname: pinned.find((p) => p.playerId === e.playerId)?.display ?? e.nickname,
+    elo: e.elo,
+    skillLevel: e.lvl,
+  }));
+  pinnedLive.forEach((p, i) => {
+    const cs2 = p?.games?.cs2;
+    if (!p || !cs2 || p.country?.toLowerCase() !== "md") return;
+    rows.push({ playerId: p.player_id, nickname: pinned[i].display ?? p.nickname, avatar: p.avatar || undefined, elo: cs2.faceit_elo, skillLevel: cs2.skill_level });
+  });
+
+  rows.sort((a, b) => b.elo - a.elo);
+  const top = rows.slice(0, limit);
+  const avatars = await mapLimit(top, 2, (r) => (r.avatar ? Promise.resolve(null) : getPlayer(r.playerId)));
+  return top.map((r, i) => ({ rank: i + 1, ...r, avatar: r.avatar ?? (avatars[i]?.avatar || undefined) }));
+}
+
+async function fromStaticRoster(limit: number): Promise<MoldovaRankRow[]> {
+  const roster = MD_FACEIT_ROSTER;
+  const live = faceitConfigured() ? await mapLimit(roster, 4, (entry) => getPlayer(entry.playerId)) : [];
 
   // Only accounts that still exist, still play cs2 and are still MD make the
   // ladder — a deleted or moved profile drops out instead of showing its stale
@@ -84,22 +170,20 @@ export async function getMoldovaRanking(limit = 10): Promise<MoldovaRankRow[]> {
   const rows = live.flatMap((p, i) => {
     const cs2 = p?.games?.cs2;
     if (!p || !cs2 || p.country?.toLowerCase() !== "md") return [];
-    return [
-      {
-        playerId: p.player_id,
-        nickname: MD_FACEIT_ROSTER[i]?.display ?? p.nickname,
-        avatar: p.avatar || undefined,
-        elo: cs2.faceit_elo,
-        skillLevel: cs2.skill_level,
-      },
-    ];
+    return [{
+      playerId: p.player_id,
+      nickname: roster[i]?.display ?? p.nickname,
+      avatar: p.avatar || undefined,
+      elo: cs2.faceit_elo,
+      skillLevel: cs2.skill_level,
+    }];
   });
 
   // ponytail: snapshot only when FACEIT gave us nothing at all (no key, outage,
   // rate limit) — never mixed in per player, that is how ghosts got ranked.
   const out = rows.length
     ? rows
-    : MD_FACEIT_ROSTER.map((e) => ({
+    : roster.map((e) => ({
         playerId: e.playerId,
         nickname: e.display ?? e.nickname,
         avatar: undefined,

@@ -20,52 +20,47 @@ export function NotificationsPanel({ items, unreadCount }: { items: Notification
   const readItems = items.filter((item) => !item.unread);
 
   const renderItem = (item: NotificationItem) => (
-    <Link key={item.id} href={item.href} className="acc-notif-row" data-unread={item.unread}>
-      <span className="acc-notif-dot" aria-hidden />
-      <span className="acc-notif-body">
-        <span className="acc-notif-title">{item.title}</span>
-        <span className="acc-notif-detail">{item.detail}</span>
+    <Link key={item.id} href={item.href} className="ac-row ac-notif" data-unread={item.unread || undefined}>
+      <span className="ac-row-main">
+        <b>{item.title}</b>
+        <small>{item.detail}</small>
       </span>
-      <span className="acc-notif-at">{item.at}</span>
+      {item.at && <span className="ac-row-at">{item.at}</span>}
     </Link>
   );
 
   return (
-    <section className="acc-card">
-      <div className="acc-notif-head">
-        <h2 className="acc-card-title">Notificări</h2>
+    <section className="ac-block" aria-labelledby="notifications-title">
+      <div className="ac-block-head">
+        <h2 className="ac-h" id="notifications-title">Notificări{unreadCount > 0 ? ` (${unreadCount})` : ""}</h2>
         {unreadCount > 0 && (
           <button
             type="button"
-            className="acc-btn-ghost acc-btn-sm"
+            className="ac-link"
             disabled={pending}
             onClick={() => startTransition(() => markNotificationsSeen())}
           >
-            {pending ? "Se marchează..." : "Marchează ca citite"}
+            {pending ? "Se marchează…" : "Marchează citite"}
           </button>
         )}
       </div>
 
       {items.length === 0 ? (
-        <p className="acc-empty">Nimic nou momentan — revino după următorul turneu sau meci.</p>
+        <p className="ac-note">Nimic nou. Revino după următorul turneu.</p>
       ) : (
         <>
           {unreadItems.length > 0 ? (
-            <div className="acc-notif-list">{unreadItems.map(renderItem)}</div>
+            <div className="ac-list">{unreadItems.map(renderItem)}</div>
           ) : (
-            <p className="acc-empty">Nu ai notificări noi.</p>
+            <p className="ac-note">Nicio notificare nouă.</p>
           )}
-
           {readItems.length > 0 && (
-            <details className="acc-notif-read">
+            <details className="ac-read">
               <summary>
-                <span>Notificări citite</span>
-                <span className="acc-notif-read-count">{readItems.length}</span>
-                <ChevronDown size={14} className="acc-notif-read-chev" aria-hidden />
+                Citite ({readItems.length})
+                <ChevronDown size={14} aria-hidden />
               </summary>
-              <div className="acc-notif-list acc-notif-list-read">
-                {readItems.map(renderItem)}
-              </div>
+              <div className="ac-list">{readItems.map(renderItem)}</div>
             </details>
           )}
         </>

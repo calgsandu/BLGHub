@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTeams } from "../lib/db/queries/teams";
 
 // Tinted crest per team so the grid reads as distinct badges, not a wall of
@@ -14,23 +15,23 @@ export async function Leaderboard() {
   return (
     <section className="ls-section">
       <div className="ls-head">
-        <div>
-          <h2 className="ls-title">Echipe BLG</h2>
-        </div>
+        <h2 className="ls-title">Echipe</h2>
       </div>
-      <div className="tm-grid">
+      <ol className="rk-list tm-list">
         {teams.map((tm) => (
-          <div className="tm-card" key={tm.id}>
-            <span className="tm-crest" style={crestStyle(tm.name)}>
-              {tm.name.slice(0, 2).toUpperCase()}
-            </span>
-            <span className="tm-id">
-              <span className="tm-name">{tm.name}</span>
-              {tm.tag && <span className="tm-tag">{tm.tag}</span>}
-            </span>
-          </div>
+          <li key={tm.id}>
+            <Link href={`/echipe/${tm.id}`} className="rk-row">
+              <span className="rk-row-av tm-crest" style={crestStyle(tm.name)}>
+                {tm.name.slice(0, 2).toUpperCase()}
+              </span>
+              <span className="rk-row-id">
+                <span className="rk-row-name">{tm.name}</span>
+                {tm.tag && <span className="rk-sub">{tm.tag}</span>}
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

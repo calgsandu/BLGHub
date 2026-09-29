@@ -36,12 +36,12 @@ export function EmailPreferencesForm({ preferences }: { preferences: PlayerEmail
   );
 
   return (
-    <form action={action} className="aw-email-preferences">
-      <div className="aw-email-preference-list">
+    <form action={action} className="ac-prefs">
+      <div className="ac-list">
         {options.map((option) => (
-          <label key={option.key} className="aw-email-preference">
-            <span>
-              <strong>{option.label}</strong>
+          <label key={option.key} className="ac-row ac-pref">
+            <span className="ac-row-main">
+              <b>{option.label}</b>
               <small>{option.description}</small>
             </span>
             <input
@@ -54,7 +54,7 @@ export function EmailPreferencesForm({ preferences }: { preferences: PlayerEmail
       </div>
       {state.error && <p className="acc-msg-err" role="alert">{state.error}</p>}
       {state.ok && <p className="acc-msg-ok" aria-live="polite">Preferințele au fost salvate.</p>}
-      <button type="submit" className="acc-btn" disabled={pending}>
+      <button type="submit" className="btn-primary btn-sm" disabled={pending}>
         {pending ? "Se salvează…" : "Salvează preferințele"}
       </button>
     </form>

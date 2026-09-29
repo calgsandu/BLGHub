@@ -2,6 +2,8 @@ import Link from "next/link";
 import { RankLadder, LevelBadge, type RankItem } from "./RankLadder";
 import { getPlayerRanking } from "../lib/db/queries/ranking";
 import { getMoldovaRanking } from "../lib/faceit/moldova";
+import { getSlugsByFaceit } from "../lib/db/queries/players";
+import { PlayerFace } from "./PlayerFace";
 
 // Maps a set of stat values to bar widths, keeping a 35% floor so the lowest
 // ranked player still reads as a bar rather than an empty track.
@@ -28,15 +30,16 @@ export async function PlayerRanking({
   const faceit = useFaceit ? await getMoldovaRanking(limit ? Math.max(limit, 10) : 10) : [];
 
   const total = useFaceit ? faceit.length : blg.length;
+  // Sursa cifrelor, o dată, sub tabel — nu ca sub-titlu care repetă titlul.
+  const note = (
+    <p className="rk-note">
+      {useFaceit ? "ELO FACEIT live, jucători din Moldova." : `Puncte BLG din turnee ${gameName}, după mărimea turneului.`}
+    </p>
+  );
   const Header = showHeader ? (
     <div className="ls-head">
       <div>
         <h2 className="ls-title">{title}</h2>
-        <p className="ls-sub">
-          {useFaceit
-            ? "Live, după ELO FACEIT (CS2)."
-            : `Puncte din turnee, după mărimea lor. ${gameName}.`}
-        </p>
       </div>
       {limit && total > limit && (
         <Link href={`/clasament?joc=${gameSlug}`} className="ls-ghost-btn">Vezi tot clasamentul →</Link>
@@ -78,7 +81,11 @@ export async function PlayerRanking({
       );
     }
     const bar = scaleBars(rows.map((r) => r.elo));
+    const slugs = await getSlugsByFaceit(rows.map((r) => ({ id: r.playerId, nickname: r.nickname })));
     const items: RankItem[] = rows.map((r) => ({
+      ...(slugs.has(r.playerId)
+        ? { href: `/jucatori/${slugs.get(r.playerId)}` }
+        : { href: `https://www.faceit.com/en/players/${encodeURIComponent(r.nickname)}`, external: true }),
       key: r.playerId,
       rank: r.rank,
       name: r.nickname,
@@ -91,6 +98,7 @@ export async function PlayerRanking({
       <section className="ls-section">
         {Header}
         <RankLadder items={items} primaryLabel="ELO" />
+        {note}
       </section>
     );
   }
@@ -100,8 +108,9 @@ export async function PlayerRanking({
   const items: RankItem[] = rows.map((r) => ({
     key: r.playerId,
     rank: r.rank,
+    href: r.slug ? `/jucatori/${r.slug}` : undefined,
     name: r.gamertag ?? r.name,
-    avatar: r.avatarUrl ?? undefined,
+    face: <PlayerFace photo={r.avatarUrl} config={r.avatarConfig} />,
     sub: <>{r.events} {r.events === 1 ? "turneu" : "turnee"}</>,
     primary: r.totalPoints.toLocaleString("en-US"),
     barPct: bar(r.totalPoints),
@@ -111,6 +120,7 @@ export async function PlayerRanking({
     <section className="ls-section">
       {Header}
       <RankLadder items={items} primaryLabel="Puncte" />
+      {note}
     </section>
   );
 }

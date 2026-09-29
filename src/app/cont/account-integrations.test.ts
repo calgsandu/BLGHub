@@ -32,13 +32,15 @@ describe("account settings integrations", () => {
     expect(faceitCallback).toContain("/cont/setari?faceit=${status}#conexiuni");
   });
 
-  it("renders a useful FACEIT empty state and derives the player region", () => {
+  it("puts FACEIT and Discord first on the account overview, with OAuth when unlinked", () => {
     const overview = read("cont/page.tsx");
-    const css = read("globals.css");
+    const linked = read("cont/LinkedAccounts.tsx");
 
-    expect(overview).toContain('className="aw-faceit-empty"');
-    expect(overview).toContain('href="/cont/setari#conexiuni"');
+    expect(overview).toContain("<LinkedAccounts");
+    expect(overview).toContain("<CsStats");
+    expect(linked).toContain('href="/api/faceit/start"');
+    expect(linked).toContain('href="/api/discord/start"');
+    expect(linked).toContain('href="/cont/setari#conexiuni"');
     expect(overview).not.toContain("Jucător înregistrat / Moldova");
-    expect(css).toContain(".aw-faceit-empty");
   });
 });

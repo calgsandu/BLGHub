@@ -15,7 +15,6 @@ export function ProfileForm({
 
   return (
     <section className="acc-card acc-card-narrow">
-      <h2 className="acc-card-title">Profil</h2>
       <form action={formAction}>
         {state.error && <div className="acc-msg-err">{state.error}</div>}
         {state.ok && <div className="acc-msg-ok">Profil salvat.</div>}

@@ -14,9 +14,9 @@ const IG_BY_GAME: Record<string, string> = {
 };
 const IG_ROTATION = ["/ig/blg-ig-event1.webp", "/ig/blg-ig-event2.webp", "/ig/blg-ig-offline.webp"];
 
-export async function Winners() {
+export async function Winners({ gameSlug, title = "Turnee trecute" }: { gameSlug?: string; title?: string } = {}) {
   const GAMES = await getGamesMap();
-  const past = await getPastTournaments();
+  const past = (await getPastTournaments()).filter((t) => !gameSlug || t.gameSlug === gameSlug);
   // newest first; tournaments with a declared champion lead.
   const ordered = [...past].sort((a, b) => {
     const aw = a.winner ? 1 : 0, bw = b.winner ? 1 : 0;
@@ -28,7 +28,7 @@ export async function Winners() {
     <section className="ls-section winners-archive">
       <div className="ls-head">
         <div>
-          <h2 className="ls-title">Turnee trecute</h2>
+          <h2 className="ls-title">{title}</h2>
         </div>
       </div>
       <div className="winners-grid">

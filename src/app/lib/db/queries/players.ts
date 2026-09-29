@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, isNotNull, or } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { db, safe } from "../index";
 import {
   games, matches, matchParticipants, playerRankingPoints, players, teamMembers,
@@ -23,9 +23,34 @@ export async function getPublicPlayers(search?: string): Promise<Player[]> {
     ? and(base, or(ilike(players.name, `%${q}%`), ilike(players.gamertag, `%${q}%`)))
     : base;
   return safe(
-    db.select().from(players).where(where).orderBy(desc(players.faceitElo), players.name).limit(60),
+    db.select().from(players).where(where).orderBy(desc(players.faceitElo), players.name).limit(300),
     [],
   );
+}
+
+/**
+ * Jucătorii din clasamentul FACEIT care au și profil BLG: potrivire după FACEIT id,
+ * apoi după nickname (conturile importate au adesea doar nickname-ul). Cheia = FACEIT id.
+ */
+export async function getSlugsByFaceit(rows: { id: string; nickname: string }[]): Promise<Map<string, string>> {
+  if (rows.length === 0) return new Map();
+  const nicks = rows.map((r) => r.nickname.toLowerCase());
+  const found = await safe(
+    db
+      .select({ faceitId: players.faceitId, nick: players.faceitNickname, slug: players.slug })
+      .from(players)
+      .where(and(
+        isNotNull(players.slug),
+        or(inArray(players.faceitId, rows.map((r) => r.id)), inArray(sql`lower(${players.faceitNickname})`, nicks)),
+      )),
+    [],
+  );
+  const out = new Map<string, string>();
+  for (const r of rows) {
+    const hit = found.find((f) => f.faceitId === r.id) ?? found.find((f) => f.nick?.toLowerCase() === r.nickname.toLowerCase());
+    if (hit?.slug) out.set(r.id, hit.slug);
+  }
+  return out;
 }
 
 export async function getPlayerBySlug(slug: string): Promise<Player | undefined> {

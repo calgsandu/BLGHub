@@ -3,6 +3,7 @@ import { getPublicBrackets } from "../lib/db/queries/live";
 import { BracketFull } from "../components/BracketFull";
 import { Poller } from "../components/Poller";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
+import { PosterHero, pageArt } from "../components/PosterHero";
 
 export const revalidate = 30;
 
@@ -13,19 +14,19 @@ export default async function BracketPage() {
   return (
     <>
       <Poller />
-      <section className="page-hero">
-        <h1>Bracket-uri <span className="accent">Active</span></h1>
-        <p>Sferturi, semifinale, finale. În timp real.</p>
-      </section>
+      <PosterHero art={pageArt("turnee")} title="Bracket-uri active">
+        {brackets.length === 0 && (
+          <div className="ph-content">
+            <ArcadeEmpty
+              title="Niciun bracket activ"
+              message="Apare când un turneu e generat. Până atunci, un pong."
+              cta={{ href: "/turnee", label: "Vezi turneele" }}
+            />
+          </div>
+        )}
+      </PosterHero>
 
       <div className="ls-wrap">
-        {brackets.length === 0 && (
-          <ArcadeEmpty
-            title="Niciun bracket activ"
-            message="Apare când un turneu e generat. Până atunci, un pong."
-            cta={{ href: "/turnee", label: "Vezi turneele" }}
-          />
-        )}
         {brackets.map((b) => {
           const g = GAMES[b.game];
           return (

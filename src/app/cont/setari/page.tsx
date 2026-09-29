@@ -1,7 +1,6 @@
-import { AtSign, Fingerprint, Link2, Mail } from "lucide-react";
 import { getCurrentUser } from "../../lib/auth/session";
 import { getPlayerByUserId } from "../../lib/db/queries/account";
-import { AccountPageHeader } from "../AccountPageHeader";
+import { AccountHero, AccountTitle } from "../AccountHero";
 import { ConnectionsCard } from "../ConnectionsCard";
 import { ProfileForm } from "../ProfileForm";
 import { SecurityForm } from "../SecurityForm";
@@ -44,72 +43,61 @@ export default async function SettingsPage({
   ].filter((message): message is { text: string; tone: string } => Boolean(message));
 
   return (
-    <div className="aw-page aw-settings-page">
-      <AccountPageHeader
-        title="Setări cont"
-        description="Identitatea, conexiunile și accesul tău într-un singur loc."
-      />
+    <>
+      <AccountHero>
+        <AccountTitle title="Setări" />
+      </AccountHero>
 
-      <div className="aw-settings-layout">
-        <aside className="aw-settings-index" aria-label="Secțiuni setări">
-          <span>Index</span>
-          <a href="#identitate"><AtSign size={15} aria-hidden /> Identitate</a>
-          <a href="#conexiuni"><Link2 size={15} aria-hidden /> Conexiuni</a>
-          <a href="#securitate"><Fingerprint size={15} aria-hidden /> Securitate</a>
-          <a href="#email"><Mail size={15} aria-hidden /> Email</a>
-        </aside>
+      <div className="ac-body ac-settings">
+        <section className="ac-block" id="identitate" aria-labelledby="settings-identity">
+          <div className="ac-block-head">
+            <h2 className="ac-h" id="settings-identity">Profil</h2>
+          </div>
+          <ProfileForm
+            email={user.email}
+            name={player?.name ?? ""}
+            phone={player?.phone ?? null}
+            discord={player?.discord ?? null}
+          />
+        </section>
 
-        <div className="aw-settings-stack">
-          <section className="aw-settings-section" id="identitate" aria-labelledby="settings-identity">
-            <header>
-              <h2 id="settings-identity">Identitate</h2><p>Date folosite în roster și la înscriere.</p>
-            </header>
-            <ProfileForm
-              email={user.email}
-              name={player?.name ?? ""}
-              phone={player?.phone ?? null}
-              discord={player?.discord ?? null}
-            />
-          </section>
-
-          <section className="aw-settings-section" id="conexiuni" aria-labelledby="settings-connections">
-            <header>
-              <h2 id="settings-connections">Conexiuni</h2><p>Conturi verificate pentru turnee și statistici.</p>
-            </header>
-            {feedback.length > 0 && (
-              <div className="aw-settings-feedback" aria-live="polite">
-                {feedback.map((message) => (
-                  <p key={message.text} data-tone={message.tone}>{message.text}</p>
-                ))}
-              </div>
-            )}
-            <ConnectionsCard
-              discordUsername={player?.discord ?? null}
-              faceit={
-                player?.faceitId && player.faceitNickname
-                  ? { nickname: player.faceitNickname, elo: player.faceitElo, level: player.faceitSkillLevel }
-                  : null
-              }
-            />
-          </section>
-
-          <section className="aw-settings-section" id="securitate" aria-labelledby="settings-security">
-            <header>
-              <h2 id="settings-security">Securitate</h2><p>Schimbă parola contului curent.</p>
-            </header>
-            <SecurityForm />
-          </section>
-
-          {emailPreferences && (
-            <section className="aw-settings-section" id="email" aria-labelledby="settings-email">
-              <header>
-              <h2 id="settings-email">Email</h2><p>Alege notificările operaționale pe care vrei să le primești.</p>
-              </header>
-              <EmailPreferencesForm preferences={emailPreferences} />
-            </section>
+        <section className="ac-block" id="conexiuni" aria-labelledby="settings-connections">
+          <div className="ac-block-head">
+            <h2 className="ac-h" id="settings-connections">Conturi conectate</h2>
+          </div>
+          {feedback.length > 0 && (
+            <ul className="ac-notices" aria-live="polite">
+              {feedback.map((message) => (
+                <li key={message.text} data-tone={message.tone}>{message.text}</li>
+              ))}
+            </ul>
           )}
-        </div>
+          <ConnectionsCard
+            discordUsername={player?.discord ?? null}
+            faceit={
+              player?.faceitId && player.faceitNickname
+                ? { nickname: player.faceitNickname, elo: player.faceitElo, level: player.faceitSkillLevel }
+                : null
+            }
+          />
+        </section>
+
+        <section className="ac-block" id="securitate" aria-labelledby="settings-security">
+          <div className="ac-block-head">
+            <h2 className="ac-h" id="settings-security">Parolă</h2>
+          </div>
+          <SecurityForm />
+        </section>
+
+        {emailPreferences && (
+          <section className="ac-block" id="email" aria-labelledby="settings-email">
+            <div className="ac-block-head">
+              <h2 className="ac-h" id="settings-email">Emailuri</h2>
+            </div>
+            <EmailPreferencesForm preferences={emailPreferences} />
+          </section>
+        )}
       </div>
-    </div>
+    </>
   );
 }

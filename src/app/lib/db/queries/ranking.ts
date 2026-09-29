@@ -6,9 +6,11 @@ import { eloBonus } from "../../ranking/points";
 export type PlayerRankingRow = {
   rank: number;
   playerId: number;
+  slug: string | null;
   name: string;
   gamertag: string | null;
   avatarUrl: string | null;
+  avatarConfig: unknown;
   country: string | null;
   faceitElo: number | null;
   faceitSkillLevel: number | null;
@@ -30,9 +32,11 @@ async function fetchPlayerRanking(gameSlug?: string): Promise<PlayerRankingRow[]
   const rows = await db
     .select({
       playerId: players.id,
+      slug: players.slug,
       name: players.name,
       gamertag: players.gamertag,
       avatarUrl: players.avatarUrl,
+      avatarConfig: players.avatarConfig,
       country: players.country,
       faceitElo: players.faceitElo,
       faceitSkillLevel: players.faceitSkillLevel,
@@ -52,6 +56,9 @@ async function fetchPlayerRanking(gameSlug?: string): Promise<PlayerRankingRow[]
 export type BlgIndexRow = {
   rank: number;
   playerId: number;
+  slug: string | null;
+  avatarUrl: string | null;
+  avatarConfig: unknown;
   name: string;
   gamertag: string | null;
   country: string | null;
@@ -76,6 +83,9 @@ async function fetchBlgIndexRanking(gameSlug: string, limit: number): Promise<Bl
   const rows = await db
     .select({
       playerId: players.id,
+      slug: players.slug,
+      avatarUrl: players.avatarUrl,
+      avatarConfig: players.avatarConfig,
       name: players.name,
       gamertag: players.gamertag,
       country: players.country,

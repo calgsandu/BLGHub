@@ -12,19 +12,37 @@ export function faceitConfigured(): boolean {
   return !!key();
 }
 
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(path: string, revalidate = 600): Promise<T | null> {
   const k = key();
   if (!k) return null;
   try {
     const res = await fetch(`${BASE}${path}`, {
       headers: { Authorization: `Bearer ${k}`, Accept: "application/json" },
-      next: { revalidate: 600 },
+      next: { revalidate },
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
   }
+}
+
+export type EuRankingItem = {
+  player_id: string;
+  nickname: string;
+  country?: string;
+  faceit_elo: number;
+  game_skill_level: number;
+};
+
+/** O pagină (max 100) din clasamentul FACEIT CS2 pe Europa. Singura sursă care
+ *  expune țara jucătorului; nu există endpoint „jucători din MD”. */
+export async function getEuRankingPage(offset: number): Promise<EuRankingItem[] | null> {
+  const data = await get<{ items?: EuRankingItem[] }>(
+    `/rankings/games/cs2/regions/EU?offset=${offset}&limit=100`,
+    3600,
+  );
+  return data?.items ?? null;
 }
 
 export async function getPlayer(playerId: string): Promise<FaceitPlayer | null> {
@@ -36,7 +54,7 @@ export async function getPlayerByNickname(nickname: string): Promise<FaceitPlaye
 }
 
 export async function getCs2Stats(faceitId: string): Promise<FaceitCs2Stats | null> {
-  const data = await get<{ lifetime?: Record<string, string> }>(
+  const data = await get<{ lifetime?: Record<string, unknown> }>(
     `/players/${encodeURIComponent(faceitId)}/stats/cs2`,
   );
   return parseCs2Stats(data?.lifetime);

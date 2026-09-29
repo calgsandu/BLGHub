@@ -5,6 +5,7 @@ import {
   getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
 import { PlayerFace } from "../../components/PlayerFace";
+import { PosterHero, PosterFeature, pageArt } from "../../components/PosterHero";
 import { CountUp } from "../../components/CountUp";
 import { RateRing, WinLossStrip } from "../../components/StatViz";
 import { PlaceMedal } from "../../components/Icons";
@@ -51,7 +52,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
     player.country?.toLowerCase() === "md" ? "Moldova" : player.country,
   ].filter(Boolean) as string[];
 
-  const ribbon: { k: string; v: React.ReactNode }[] = [
+  const ribbon: { k: string; v: React.ReactNode; tone?: "prize" }[] = [
     ...(player.faceitElo != null
       ? [{
           k: "ELO FACEIT",
@@ -65,7 +66,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
           ),
         }]
       : []),
-    { k: "Puncte BLG", v: <CountUp value={points} /> },
+    { k: "Puncte BLG", v: <CountUp value={points} />, tone: "prize" },
     { k: "Turnee", v: <CountUp value={history.length} /> },
     { k: "Podiumuri", v: <CountUp value={podiums} /> },
     { k: "Titluri", v: <CountUp value={wins} /> },
@@ -76,39 +77,37 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
   const hasSide = matchStats.played > 0 || showFaceit;
 
   return (
-    <div className="pp">
-      <section className="pp-hero">
-        <div className="pp-hero-face">
-          <PlayerFace photo={player.avatarUrl} config={player.avatarConfig} />
-        </div>
-        <div className="pp-hero-main">
-          <Link href="/jucatori" className="tdx-back">← Toți jucătorii</Link>
-          <h1 className="pp-name">{tag}</h1>
-          {meta.length > 0 && (
-            <p className="pp-meta">{meta.map((m) => <span key={m}>{m}</span>)}</p>
-          )}
-          {(playerTeams.length > 0 || matchStats.form.length > 0) && (
-            <div className="pp-hero-row">
-              {playerTeams.map((t) => (
-                <span key={t.id} className="pp-team">
-                  <TeamBadge name={t.name} tag={t.tag} size={24} />
-                  {t.name}
-                </span>
-              ))}
-              {matchStats.form.length > 0 && <WinLossStrip form={matchStats.form} />}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <div className="pp-ribbon">
-        {ribbon.map((c) => (
-          <div key={c.k} className="pp-ribbon-cell">
-            <span className="k">{c.k}</span>
-            <span className="v">{c.v}</span>
+    <>
+    <PosterHero
+      art={pageArt("jucatori")}
+      title={<Link href="/jucatori">← Jucători</Link>}
+      titleAs="p"
+    >
+      <PosterFeature
+        context={meta.length > 0 ? meta.join(", ") : undefined}
+        headline={tag}
+        headlineAs="h1"
+        stats={ribbon}
+        media={
+          <span className="ph-face">
+            <PlayerFace photo={player.avatarUrl} config={player.avatarConfig} />
+          </span>
+        }
+      >
+        {(playerTeams.length > 0 || matchStats.form.length > 0) && (
+          <div className="pp-hero-row">
+            {playerTeams.map((t) => (
+              <Link key={t.id} href={`/echipe/${t.id}`} className="pp-team">
+                <TeamBadge name={t.name} tag={t.tag} size={24} />
+                {t.name}
+              </Link>
+            ))}
+            {matchStats.form.length > 0 && <WinLossStrip form={matchStats.form} />}
           </div>
-        ))}
-      </div>
+        )}
+      </PosterFeature>
+    </PosterHero>
+    <div className="pp">
 
       <div className={`pp-body${hasSide ? "" : " single"}`}>
         <section className="pp-panel">
@@ -166,5 +165,6 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
         )}
       </div>
     </div>
+    </>
   );
 }

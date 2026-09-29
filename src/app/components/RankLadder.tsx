@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export type RankItem = {
@@ -5,26 +6,39 @@ export type RankItem = {
   rank: number;
   name: string;
   avatar?: string;
+  /** Chipul BLG (poză sau avatar pixel); are prioritate față de `avatar`. */
+  face?: ReactNode;
   sub?: ReactNode;
   primary: number | string;
-  /** 0–100, drives the ladder bar width. Omit to hide the bar. */
+  /** Păstrat pentru compatibilitate cu apelanții; lista nu mai desenează bare. */
   barPct?: number;
   badge?: ReactNode;
+  /** Profilul jucătorului; extern = FACEIT, pentru cei fără cont BLG. */
+  href?: string;
+  external?: boolean;
 };
 
-function Avatar({ name, avatar }: { name: string; avatar?: string }) {
+/** Rândul/cardul devine link când jucătorul are unde să ducă. */
+function Row({ it, className, children }: { it: RankItem; className: string; children: ReactNode }) {
+  if (!it.href) return <div className={className}>{children}</div>;
+  if (it.external) {
+    return <a href={it.href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
+  }
+  return <Link href={it.href} className={className}>{children}</Link>;
+}
+
+function Avatar({ it, className }: { it: RankItem; className: string }) {
   return (
-    <span className="rk-av">
-      {avatar ? <img src={avatar} alt="" loading="lazy" /> : name.slice(0, 2).toUpperCase()}
+    <span className={className}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {it.face ?? (it.avatar ? <img src={it.avatar} alt="" loading="lazy" /> : it.name.slice(0, 2).toUpperCase())}
     </span>
   );
 }
 
-const PLACE = ["is-1", "is-2", "is-3"];
-
 /**
- * Broadcast ladder: top 3 as a raised podium, the rest as a dense list with a
- * normalized stat bar. Shared by the player and BLG-Index clasamente.
+ * Clasamentul: primii trei ca trei carduri pe un rând (locul 1 mai lat), restul
+ * ca un tabel dens. Folosit de clasamentul de jucători, BLG Index și homepage.
  */
 export function RankLadder({
   items,
@@ -33,64 +47,53 @@ export function RankLadder({
   items: RankItem[];
   primaryLabel: string;
 }) {
-  const podium = items.slice(0, 3);
+  const top = items.slice(0, 3);
   const rest = items.slice(3);
 
   return (
-    <div className="rk-block">
-      {podium.length > 0 && (
-        <div className="rk-podium">
-          {podium.map((it) => (
-            <div className={`rk-stand ${PLACE[it.rank - 1] ?? ""}`} key={it.key}>
-              <div className="rk-stand-card">
-                {/* Pe desktop locul se citește din treaptă; cifra din card e pentru mobil. */}
-                <span className="rk-stand-rank">{it.rank}</span>
-                <Avatar name={it.name} avatar={it.avatar} />
-                <div className="rk-stand-mid">
-                  <span className="rk-stand-name">{it.name}</span>
+    <div className="rk">
+      {top.length > 0 && (
+        <ol className="rk-top">
+          {top.map((it) => (
+            <li key={it.key}>
+              <Row it={it} className={`rk-card is-${it.rank}`}>
+                <span className="rk-card-rank" aria-label={`Locul ${it.rank}`}>{it.rank}</span>
+                <Avatar it={it} className="rk-card-av" />
+                <span className="rk-card-id">
+                  <span className="rk-card-name">{it.name}</span>
                   {it.sub && <span className="rk-sub">{it.sub}</span>}
-                </div>
-                <div className="rk-stand-stat">
+                </span>
+                <span className="rk-card-stat">
                   <b>{it.primary}</b>
                   <span>{primaryLabel}</span>
-                </div>
-                {it.badge}
-              </div>
-              <div className="rk-stand-block" aria-hidden><span>{it.rank}</span></div>
-            </div>
+                </span>
+                {it.badge && <span className="rk-card-badge">{it.badge}</span>}
+              </Row>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
 
       {rest.length > 0 && (
-        <div className="rk-ladder">
+        <ol className="rk-list" start={4}>
           {rest.map((it) => (
-            <div className="rk-row" key={it.key}>
-              <span className="rk-row-rank">{it.rank}</span>
-              <span className="rk-row-player">
-                <Avatar name={it.name} avatar={it.avatar} />
+            <li key={it.key}>
+              <Row it={it} className="rk-row">
+                <span className="rk-row-rank">{it.rank}</span>
+                <Avatar it={it} className="rk-row-av" />
                 <span className="rk-row-id">
                   <span className="rk-row-name">{it.name}</span>
                   {it.sub && <span className="rk-sub">{it.sub}</span>}
                 </span>
-              </span>
-              {it.barPct != null ? (
-                <span className="rk-bar-wrap">
-                  <span className="rk-bar">
-                    <i style={{ ["--p" as string]: (it.barPct / 100).toFixed(3) }} />
-                  </span>
+                <span className="rk-row-badge">{it.badge}</span>
+                <span className="rk-row-stat">
+                  <b>{it.primary}</b>
+                  <span>{primaryLabel}</span>
                 </span>
-              ) : (
-                <span />
-              )}
-              <span className="rk-row-primary">
-                {it.badge}
-                <b>{it.primary}</b>
-                <span>{primaryLabel}</span>
-              </span>
-            </div>
+              </Row>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </div>
   );

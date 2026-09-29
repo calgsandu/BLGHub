@@ -29,6 +29,14 @@ export async function FaceitStatsCard({
   }
 
   const stats = await getCs2Stats(faceitId);
+  const cells: ({ k: string; v: string | number } | null)[] = [
+    elo != null ? { k: "ELO", v: elo } : null,
+    stats ? { k: "Meciuri", v: stats.matches } : null,
+    stats ? { k: "Win rate", v: `${stats.winRate}%` } : null,
+    stats ? { k: "K/D", v: stats.kd } : null,
+    stats ? { k: "HS", v: `${stats.hsPercent}%` } : null,
+  ];
+  const shown = cells.filter((c) => c !== null);
 
   return (
     <section className="acc-card">
@@ -50,13 +58,16 @@ export async function FaceitStatsCard({
           )}
         </div>
       </div>
-      <div className="acc-stats-grid">
-        <div className="acc-stat-box"><b>{elo ?? "—"}</b><span>ELO</span></div>
-        <div className="acc-stat-box"><b>{stats?.matches ?? "—"}</b><span>Meciuri</span></div>
-        <div className="acc-stat-box"><b>{stats ? `${stats.winRate}%` : "—"}</b><span>Win rate</span></div>
-        <div className="acc-stat-box"><b>{stats?.kd ?? "—"}</b><span>K/D</span></div>
-        <div className="acc-stat-box"><b>{stats ? `${stats.hsPercent}%` : "—"}</b><span>HS%</span></div>
-      </div>
+      {shown.length > 0 ? (
+        <dl className="fc-stats">
+          {shown.map((c) => (
+            <div key={c.k}><dt>{c.k}</dt><dd>{c.v}</dd></div>
+          ))}
+        </dl>
+      ) : (
+        // Fără date, cinci liniuțe arătau a pagină stricată; o propoziție e mai cinstită.
+        <p className="acc-empty">FACEIT n-a trimis încă statistici. Apasă pe reîmprospătare peste câteva minute.</p>
+      )}
       <Link
         href="https://www.faceit.com/"
         target="_blank"

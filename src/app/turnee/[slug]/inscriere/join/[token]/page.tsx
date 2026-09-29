@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PosterHero, pageArt } from "../../../../../components/PosterHero";
 import { notFound, redirect } from "next/navigation";
 import { FaceitMark } from "../../../../../components/BrandMarks";
 import { getCurrentUser } from "../../../../../lib/auth/session";
@@ -40,10 +41,9 @@ export default async function JoinPage({
 
   return (
     <>
-      <section className="page-hero enr-hero">
-        <Link href={`/turnee/${slug}`} className="tdx-back">← {view.tournament.name}</Link>
-        <h1>Invitație</h1>
-      </section>
+      <PosterHero art={pageArt("turnee")} title={<Link href={`/turnee/${slug}`}>← {view.tournament.name}</Link>} titleAs="p">
+        <h1 className="ph-headline enr-title">Invitație</h1>
+      </PosterHero>
       <div className="ls-wrap">
         <div className="enr-layout">
           <div className="enr-main">

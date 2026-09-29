@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
 import { PlayerFace } from "../components/PlayerFace";
+import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../components/PosterHero";
+import { PlayerDirectory } from "./PlayerDirectory";
 
 export const revalidate = 60;
 export const metadata = { title: "Jucători", alternates: { canonical: "/jucatori" } };
@@ -12,72 +13,59 @@ export default async function JucatoriPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const players = await getPublicPlayers(q);
+  // Toată lista vine o dată; căutarea filtrează în browser, pe loc.
+  const players = await getPublicPlayers();
   const points = await getPointsByPlayer(players.map((p) => p.id));
+
+  // Eroul: liderul la puncte BLG (la egalitate, ELO-ul mai mare).
+  const leader = [...players]
+    .filter((p) => (points.get(p.id) ?? 0) > 0)
+    .sort((a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || (b.faceitElo ?? 0) - (a.faceitElo ?? 0))[0];
+  const leaderStats: PosterStat[] = leader ? [
+    { v: points.get(leader.id) ?? 0, k: "puncte BLG", tone: "prize" },
+    ...(leader.faceitElo != null ? [{ v: leader.faceitElo, k: `ELO FACEIT${leader.faceitSkillLevel != null ? `, nivel ${leader.faceitSkillLevel}` : ""}` }] : []),
+  ] : [];
 
   return (
     <>
-      <section className="page-hero">
-        <h1>Jucătorii <span className="accent">BLG</span></h1>
-        <p>Profiluri, echipe și statistici FACEIT.</p>
-      </section>
+      <PosterHero
+        art={pageArt("jucatori")}
+        title="Jucătorii BLG"
+      >
+        {leader && (
+          <PosterFeature
+            context="Liderul la puncte BLG"
+            headline={leader.gamertag ?? leader.name}
+            href={`/jucatori/${leader.slug}`}
+            stats={leaderStats}
+            actions={<Link href={`/jucatori/${leader.slug}`} className="btn-primary">Vezi profilul<span className="arrow">→</span></Link>}
+            media={
+              <Link href={`/jucatori/${leader.slug}`} className="ph-face" tabIndex={-1} aria-hidden>
+                <PlayerFace photo={leader.avatarUrl} config={leader.avatarConfig} />
+              </Link>
+            }
+          >
+            {leader.gamertag && leader.name !== leader.gamertag && <p className="ph-desc">{leader.name}</p>}
+          </PosterFeature>
+        )}
+      </PosterHero>
 
       <div className="ls-wrap">
-        <section className="ls-section">
-          <div className="pp-toolbar">
-            <form className="pl-search" action="/jucatori" method="GET">
-              <Search size={16} aria-hidden />
-              <input
-                type="search"
-                name="q"
-                defaultValue={q ?? ""}
-                placeholder="Caută după nume sau gamertag…"
-                aria-label="Caută jucători"
-              />
-              <button type="submit" className="acc-btn acc-btn-sm">Caută</button>
-            </form>
-            {players.length > 0 && (
-              <span className="pp-count">{players.length} {players.length === 1 ? "jucător" : "jucători"}</span>
-            )}
-          </div>
-
-          {players.length === 0 ? (
-            <p className="pp-empty">Niciun jucător găsit{q ? ` pentru „${q}”` : ""}.</p>
-          ) : (
-            <div className="pp-grid">
-              {players.map((p) => {
-                const tag = p.gamertag ?? p.name;
-                const pts = points.get(p.id) ?? 0;
-                return (
-                  <Link key={p.id} href={`/jucatori/${p.slug}`} className="pp-card">
-                    <span className="pp-face">
-                      <PlayerFace photo={p.avatarUrl} config={p.avatarConfig} />
-                    </span>
-                    <span className="pp-id">
-                      <b>{tag}</b>
-                      {p.name !== tag && <span>{p.name}</span>}
-                    </span>
-                    <span className="pp-stats">
-                      {p.faceitElo != null ? (
-                        <span className="pp-elo">
-                          {p.faceitSkillLevel != null && (
-                            <span className={`lvl-badge lvl-${p.faceitSkillLevel}`}>LVL {p.faceitSkillLevel}</span>
-                          )}
-                          <b>{p.faceitElo}</b>
-                        </span>
-                      ) : !p.faceitNickname ? (
-                        <span className="pp-muted">Fără FACEIT</span>
-                      ) : (
-                        <span />
-                      )}
-                      {pts > 0 && <span className="pp-pts"><b>{pts}</b> puncte</span>}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        <PlayerDirectory
+          initialQuery={q ?? ""}
+          players={players.filter((p) => p.slug).map((p) => ({
+            id: p.id,
+            slug: p.slug!,
+            tag: p.gamertag ?? p.name,
+            name: p.name,
+            faceitNickname: p.faceitNickname,
+            faceitElo: p.faceitElo,
+            faceitLevel: p.faceitSkillLevel,
+            avatarUrl: p.avatarUrl,
+            avatarConfig: p.avatarConfig,
+            points: points.get(p.id) ?? 0,
+          }))}
+        />
       </div>
     </>
   );

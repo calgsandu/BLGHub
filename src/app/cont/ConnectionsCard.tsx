@@ -12,13 +12,6 @@ type Props = {
 export function ConnectionsCard({ discordUsername, faceit }: Props) {
   return (
     <section className="acc-card">
-      <div className="acc-card-head">
-        <h2 className="acc-card-title">Conturi conectate</h2>
-      </div>
-      <p className="acc-sub" style={{ marginBottom: 12 }}>
-        Conturile legate îți verifică automat datele la înscrierea în turnee.
-      </p>
-
       <div className="acc-conn-row" data-unlinked={!discordUsername || undefined}>
         <div className="acc-conn-info">
           <span className="acc-conn-provider acc-conn-provider-discord">

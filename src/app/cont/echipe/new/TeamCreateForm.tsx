@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ArrowUpRight, ImagePlus, ShieldPlus } from "lucide-react";
 import { TeamBadge } from "../../../components/TeamBadge";
 import { ImageUpload } from "../../../components/ImageUpload";
 import { createTeam, type TeamActionState } from "../actions";
@@ -16,31 +15,12 @@ export function TeamCreateForm() {
   const previewTag = tag.trim().toUpperCase() || "BLG";
 
   return (
-    <div className="aw-team-create">
-      <aside className="aw-team-preview" aria-label="Previzualizare echipă">
-        <div className="aw-team-preview-mark">
-          <TeamBadge name={previewName} tag={previewTag} logoUrl={logoUrl.trim() || null} size={104} />
-        </div>
-        <div className="aw-team-preview-copy">
-          <span>[{previewTag}]</span>
-          <h2>{previewName}</h2>
-          <p>Tu vei fi căpitanul și primul membru activ.</p>
-        </div>
-        <div className="aw-team-preview-slots" aria-hidden>
-          <b>01</b><span /><span /><span /><span />
-        </div>
-      </aside>
-
-      <form action={formAction} className="aw-create-form">
-        <div className="aw-create-form-head">
-          <ShieldPlus size={20} aria-hidden />
-          <div><span>Configurare roster</span><h2>Identitatea echipei</h2></div>
-        </div>
-
+    <form action={formAction} className="ac-create">
+      <div className="ac-create-fields">
         {state.error && <div className="acc-msg-err" role="alert">{state.error}</div>}
 
-        <div className="aw-field">
-          <label htmlFor="team-name"><span>01</span> Nume echipă</label>
+        <div className="ac-field">
+          <label htmlFor="team-name">Nume echipă</label>
           <input
             id="team-name"
             name="name"
@@ -51,11 +31,10 @@ export function TeamCreateForm() {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          <small>Numele public afișat în turnee și roster.</small>
         </div>
 
-        <div className="aw-field">
-          <label htmlFor="team-tag"><span>02</span> Tag</label>
+        <div className="ac-field">
+          <label htmlFor="team-tag">Tag, 3–5 caractere</label>
           <input
             id="team-tag"
             name="tag"
@@ -65,20 +44,24 @@ export function TeamCreateForm() {
             value={tag}
             onChange={(event) => setTag(event.target.value.toUpperCase())}
           />
-          <small>3–5 caractere recomandate.</small>
         </div>
 
-        <div className="aw-field">
-          <label><span>03</span> Logo <ImagePlus size={14} aria-hidden /></label>
+        <div className="ac-field">
+          <label>Logo, opțional</label>
           <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} onChange={setLogoUrl} />
-          <small>Opțional. Fără logo, BLG generează un badge din inițiale.</small>
         </div>
 
-        <button type="submit" className="aw-primary-action aw-create-submit" disabled={pending}>
+        <button type="submit" className="btn-primary" disabled={pending}>
           {pending ? "Se creează…" : "Creează echipa"}
-          {!pending && <ArrowUpRight size={16} aria-hidden />}
+          {!pending && <span className="arrow">→</span>}
         </button>
-      </form>
-    </div>
+      </div>
+
+      <aside className="ac-create-preview" aria-label="Previzualizare echipă">
+        <TeamBadge name={previewName} tag={previewTag} logoUrl={logoUrl.trim() || null} size={104} />
+        <b>{previewName}</b>
+        <small>[{previewTag}], tu ești căpitanul</small>
+      </aside>
+    </form>
   );
 }

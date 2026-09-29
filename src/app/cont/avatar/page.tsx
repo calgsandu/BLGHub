@@ -1,7 +1,7 @@
 import { getCurrentUser } from "../../lib/auth/session";
 import { getPlayerByUserId } from "../../lib/db/queries/account";
 import { toClientAvatarConfig } from "../../lib/avatar";
-import { AccountPageHeader } from "../AccountPageHeader";
+import { AccountHero, AccountTitle } from "../AccountHero";
 import { AvatarEditor } from "../AvatarEditor";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +15,13 @@ export default async function AvatarPage() {
   const avatarConfig = toClientAvatarConfig(player?.avatarConfig);
 
   return (
-    <div className="aw-page aw-avatar-page">
-      <AccountPageHeader
-        title="Avatar studio"
-        description="Reglează semnalul vizual care te reprezintă în BLG Hub."
-      />
-      <AvatarEditor initialConfig={avatarConfig} />
-    </div>
+    <>
+      <AccountHero>
+        <AccountTitle title="Avatarul tău" />
+      </AccountHero>
+      <div className="ac-body">
+        <AvatarEditor initialConfig={avatarConfig} />
+      </div>
+    </>
   );
 }

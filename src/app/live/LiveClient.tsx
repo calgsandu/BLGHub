@@ -5,6 +5,7 @@ import type { GameView } from "../lib/db/transforms";
 import { gameArt } from "../lib/steam";
 import { youtubeIdFromUrl } from "../lib/tournament/live";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
+import { PosterHero, pageArt } from "../components/PosterHero";
 
 export type LiveMatch = {
   matchId: number;
@@ -31,18 +32,15 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
   const [idx, setIdx] = useState(0);
   if (!matches.length) {
     return (
-      <>
-        <section className="page-hero">
-          <h1>Live <span className="accent">Acum</span></h1>
-        </section>
-        <div className="ls-wrap">
+      <PosterHero art={pageArt("live")} title="Live">
+        <div className="ph-content">
           <ArcadeEmpty
             title="Ecranul e gol deocamdată"
             message="Streamul pornește când intră un meci. Până atunci, un pong."
             cta={{ href: "/turnee", label: "Vezi turneele" }}
           />
         </div>
-      </>
+      </PosterHero>
     );
   }
   const m = matches[idx];
@@ -52,12 +50,8 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
 
   return (
     <>
-      <section className="page-hero">
-        <h1>Live <span className="accent">Acum</span></h1>
-        <p>Comentate în română.</p>
-      </section>
-
-      <div className="ls-wrap">
+      <PosterHero art={pageArt("live")} title="Live acum">
+        <div className="ph-content">
         <section className="ls-section">
           <div className="live-stage">
             {ytId ? (
@@ -120,7 +114,8 @@ export default function LiveClient({ GAMES, matches, commentsByMatch }: Props) {
             })}
           </div>
         </section>
-      </div>
+        </div>
+      </PosterHero>
     </>
   );
 }

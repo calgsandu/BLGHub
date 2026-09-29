@@ -2,40 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, LayoutDashboard, Settings2, UsersRound } from "lucide-react";
-import { ACCOUNT_NAV_ITEMS, getAccountNavKey, type AccountNavKey } from "./account-navigation";
+import { LogoutButton } from "../components/LogoutButton";
+import { ACCOUNT_NAV_ITEMS, getAccountNavKey } from "./account-navigation";
 
-const ICONS: Record<AccountNavKey, typeof LayoutDashboard> = {
-  overview: LayoutDashboard,
-  teams: UsersRound,
-  avatar: Gamepad2,
-  settings: Settings2,
-};
-
-export function AccountNav() {
+/** Tab-urile contului, pe rândul de sus al posterului; Admin/Ieșire la capăt. */
+export function AccountNav({ admin = false }: { admin?: boolean }) {
   const pathname = usePathname();
   const activeKey = getAccountNavKey(pathname);
 
   return (
-    <nav className="aw-nav" aria-label="Navigație cont">
-      <span className="aw-nav-signal" aria-hidden>BLG://PLAYER</span>
-      <div className="aw-nav-links">
+    <nav className="ac-nav" aria-label="Navigație cont">
+      <div className="tnt-tabs">
         {ACCOUNT_NAV_ITEMS.map((item) => {
-          const Icon = ICONS[item.key];
           const active = item.key === activeKey;
           return (
             <Link
               key={item.key}
               href={item.href}
-              className="aw-nav-link"
-              data-active={active || undefined}
+              className="tnt-tab"
+              data-active={active}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={16} strokeWidth={1.8} aria-hidden />
-              <span>{item.label}</span>
+              {item.label}
             </Link>
           );
         })}
+      </div>
+      <div className="ac-nav-util">
+        {admin && <Link href="/admin">Admin</Link>}
+        <LogoutButton label="Ieșire" />
       </div>
     </nav>
   );

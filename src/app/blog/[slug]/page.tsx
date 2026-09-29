@@ -4,6 +4,7 @@ import { gameArt } from "../../lib/steam";
 import { bgImage, cdn, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPostViewBySlug } from "../../lib/db/queries/posts";
+import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
 
 export const revalidate = 300;
 
@@ -33,40 +34,21 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="page-hero" style={{ paddingTop: 60, paddingBottom: 40 }}>
-        <div style={{ marginBottom: 16 }}>
-          <span className="tag" style={{ color: "var(--blg-mvp-gold)", marginRight: 14 }}>{post.tag}</span>
-          <span style={{ fontSize: 14, color: "var(--fg-3)" }}>
-            {[post.date, post.read, g?.short ?? post.gameSlug].filter(Boolean).join(", ")}
-          </span>
-        </div>
-        <h1 style={{ maxWidth: 900, margin: "0 auto" }}>{post.title}</h1>
-      </section>
+      <PosterHero art={pageArt("blog")} title={<Link href="/blog">← Blog</Link>} titleAs="p">
+        <PosterFeature
+          context={[post.tag, post.date, post.read, g?.short ?? post.gameSlug].filter(Boolean).join(", ")}
+          headline={post.title}
+          headlineAs="h1"
+          media={bg ? <PosterMedia image={bg} /> : undefined}
+        >
+          {post.excerpt && <p className="ph-desc">{post.excerpt}</p>}
+        </PosterFeature>
+      </PosterHero>
 
       <div className="ls-wrap">
-        <article style={{ maxWidth: 720, margin: "0 auto", padding: "40px 0 80px" }}>
-          {bg && (
-            <div
-              style={{
-                height: 340,
-                borderRadius: 16,
-                backgroundImage: bg,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                marginBottom: 40,
-              }}
-            />
-          )}
-          <p style={{ fontSize: 18, lineHeight: 1.7, marginBottom: 24, color: "var(--fg-2)" }}>
-            {post.excerpt}
-          </p>
-          {post.body.map((para, i) => (
-            <p key={i} style={{ fontSize: 16, lineHeight: 1.75, marginBottom: 20, color: "var(--fg-2)" }}>
-              {para}
-            </p>
-          ))}
-
-          <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
+        <article className="post-body">
+          {post.body.map((para, i) => <p key={i}>{para}</p>)}
+          <div className="post-actions">
             <Link href="/blog" className="btn-ghost">← Înapoi la blog</Link>
             <Link href="/turnee" className="btn-primary">Vezi turneele active</Link>
           </div>

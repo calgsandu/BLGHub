@@ -16,6 +16,16 @@ describe("parseCs2Stats", () => {
       hsPercent: 47,
     });
   });
+  it("citește victoriile, seriile și ultimele rezultate", () => {
+    const s = parseCs2Stats({
+      Matches: "120",
+      Wins: "66",
+      "Current Win Streak": "3",
+      "Longest Win Streak": "9",
+      "Recent Results": ["1", "0", "1", "1", "1"],
+    });
+    expect(s).toMatchObject({ wins: 66, streak: 3, longestStreak: 9, recent: [true, false, true, true, true] });
+  });
   it("null la lifetime lipsă sau nenumeric", () => {
     expect(parseCs2Stats(undefined)).toBeNull();
     expect(parseCs2Stats({ Matches: "abc" })).toBeNull();

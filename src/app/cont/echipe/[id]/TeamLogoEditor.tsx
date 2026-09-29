@@ -49,13 +49,13 @@ export function TeamLogoEditor({
           <form action={formAction} className="aw-logo-edit" onClick={(e) => e.stopPropagation()}>
             <div className="aw-logo-edit-head">
               <span>Logo echipă</span>
-              <button type="button" className="aw-icon-action" aria-label="Închide" onClick={() => setOpen(false)}>
+              <button type="button" className="ac-icon-btn" aria-label="Închide" onClick={() => setOpen(false)}>
                 <X size={14} aria-hidden />
               </button>
             </div>
             <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} />
             {state.error && <div className="acc-msg-err" role="alert">{state.error}</div>}
-            <button type="submit" className="aw-primary-action" disabled={pending}>
+            <button type="submit" className="btn-primary" disabled={pending}>
               {pending ? "Se salvează…" : "Salvează logo"}
             </button>
           </form>

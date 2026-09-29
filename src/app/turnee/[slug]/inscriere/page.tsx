@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PosterHero, pageArt } from "../../../components/PosterHero";
 import { notFound, redirect } from "next/navigation";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
@@ -68,10 +69,9 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <section className="page-hero enr-hero">
-        <Link href={`/turnee/${slug}`} className="tdx-back">← {tournament.name}</Link>
-        <h1>Înscriere</h1>
-      </section>
+      <PosterHero art={pageArt("turnee")} title={<Link href={`/turnee/${slug}`}>← {tournament.name}</Link>} titleAs="p">
+        <h1 className="ph-headline enr-title">Înscriere</h1>
+      </PosterHero>
       <div className="ls-wrap">
         <div className="enr-layout">
           <div className="enr-main">

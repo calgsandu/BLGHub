@@ -3,6 +3,7 @@ import { BlgIndex } from "../components/BlgIndex";
 import { Leaderboard } from "../components/Leaderboard";
 import { PlayerRanking } from "../components/PlayerRanking";
 import { getGames } from "../lib/db/queries/games";
+import { PosterHero, pageArt } from "../components/PosterHero";
 
 export const revalidate = 60;
 
@@ -24,28 +25,33 @@ export default async function ClasamentPage({
 
   return (
     <>
-      <section className="page-hero">
-        <h1>Clasament <span className="accent">Moldova</span></h1>
-      </section>
+      <PosterHero
+        art={pageArt("clasament")}
+        title="Clasament Moldova"
+        tools={
+          <div className="tnt-tabs" role="tablist" aria-label="Alege jocul">
+            {games.map((g) => (
+              <Link
+                key={g.slug}
+                href={`/clasament?joc=${g.slug}`}
+                role="tab"
+                aria-selected={active?.slug === g.slug}
+                className="tnt-tab"
+                data-active={active?.slug === g.slug}
+              >
+                {g.short}
+              </Link>
+            ))}
+          </div>
+        }
+      >
+        <div className="ph-content">
+          {active?.slug === "cs2" && <BlgIndex />}
+          <PlayerRanking gameSlug={active?.slug} gameName={active?.short} showHeader={false} />
+        </div>
+      </PosterHero>
 
       <div className="ls-wrap">
-        <div className="tnt-tabs" role="tablist" aria-label="Alege jocul">
-          {games.map((g) => (
-            <Link
-              key={g.slug}
-              href={`/clasament?joc=${g.slug}`}
-              role="tab"
-              aria-selected={active?.slug === g.slug}
-              className="tnt-tab"
-              data-active={active?.slug === g.slug}
-            >
-              {g.short}
-            </Link>
-          ))}
-        </div>
-
-        {active?.slug === "cs2" && <BlgIndex />}
-        <PlayerRanking gameSlug={active?.slug} gameName={active?.short} title="Jucători" />
         <Leaderboard />
       </div>
     </>

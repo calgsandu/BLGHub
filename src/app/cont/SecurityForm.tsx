@@ -41,7 +41,6 @@ export function SecurityForm() {
 
   return (
     <section className="acc-card acc-card-narrow">
-      <h2 className="acc-card-title">Securitate</h2>
       <form onSubmit={handleSubmit}>
         {error && <div className="acc-msg-err">{error}</div>}
         {ok && <div className="acc-msg-ok">Parola a fost schimbată.</div>}
