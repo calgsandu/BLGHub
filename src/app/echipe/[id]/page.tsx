@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Crown, Trophy } from "lucide-react";
+import { Crown } from "lucide-react";
+import { Trophy } from "../../components/Icons";
 import { getTeamById, getTeamCardStats, getTeamMembersDetailed, getTeamTournaments } from "../../lib/db/queries/teams";
 import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../../components/PosterHero";
 import { PlayerFace } from "../../components/PlayerFace";
@@ -117,7 +118,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                       <span className="rk-row-name">{t.name}</span>
                       <span className="rk-sub">{t.gameShort}</span>
                     </span>
-                    {t.won && <span className="tm-won"><Trophy size={15} aria-hidden /> Campioni</span>}
+                    {t.won && <span className="tm-won"><Trophy size={16} /> Campioni</span>}
                   </Link>
                 </li>
               ))}

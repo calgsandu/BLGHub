@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Crown, RotateCcw, Trophy, UserMinus, UserRound } from "lucide-react";
+import { ArrowUpRight, Crown, RotateCcw, UserMinus, UserRound } from "lucide-react";
+import { Trophy } from "../../../components/Icons";
 import { eq } from "drizzle-orm";
 import { db } from "../../../lib/db/index";
 import { teams } from "../../../lib/db/schema";
@@ -122,7 +123,7 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
                   {tournaments.map((tournament) => (
                     <Link key={tournament.id} href={`/turnee/${tournament.slug}`} className="ac-row">
                       <span className="ac-row-main"><b>{tournament.name}</b><small>{tournament.gameShort}</small></span>
-                      {tournament.won ? <span className="ac-row-prize"><Trophy size={14} aria-hidden /> Victorie</span> : <ArrowUpRight size={15} aria-hidden className="ac-row-go" />}
+                      {tournament.won ? <span className="ac-row-prize"><Trophy size={16} /> Victorie</span> : <ArrowUpRight size={15} aria-hidden className="ac-row-go" />}
                     </Link>
                   ))}
                 </div>

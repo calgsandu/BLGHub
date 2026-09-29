@@ -1,5 +1,5 @@
 "use client";
-import { Trophy } from "lucide-react";
+import { Trophy } from "./Icons";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { PublicMatch } from "../lib/tournament/live";
 
@@ -25,7 +25,7 @@ function MatchCard({ m, accent }: { m: PublicMatch; accent?: "live" | "final" })
         <span className={`bk-score ${m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{bWin && m.sb === "" ? "✓" : m.sb}</span>
       </div>
       {m.live && <span className="bk-live"><span className="pulse" />LIVE</span>}
-      {accent === "final" && <span className="bk-trophy"><Trophy size={20} aria-hidden /></span>}
+      {accent === "final" && <span className="bk-trophy"><Trophy size={24} /></span>}
     </div>
   );
 }
@@ -63,8 +63,17 @@ export function BracketFull({ bundle }: { bundle: BracketRenderData }) {
       });
       setActive(best);
       // Keep the chip for the round you are on reachable — with 5+ rounds the
-      // later chips start off-screen.
-      navRef.current?.children[best]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+      // later chips start off-screen. Scroll only the chip bar: scrollIntoView
+      // also scrolls the page, and this runs on load and on every resize (the
+      // mobile URL bar collapsing mid-scroll), which yanked the page to the bracket.
+      const nav = navRef.current;
+      const chip = nav?.children[best] as HTMLElement | undefined;
+      if (nav && chip) {
+        const n = nav.getBoundingClientRect();
+        const c = chip.getBoundingClientRect();
+        if (c.left < n.left) nav.scrollLeft += c.left - n.left;
+        else if (c.right > n.right) nav.scrollLeft += c.right - n.right;
+      }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();
@@ -78,9 +87,12 @@ export function BracketFull({ bundle }: { bundle: BracketRenderData }) {
   }, [bundle]);
 
   const goTo = (i: number) => {
-    const round = scrollerRef.current?.querySelectorAll<HTMLElement>(".round")[i];
-    // `block: "nearest"` keeps the page from jumping vertically.
-    round?.scrollIntoView({ inline: "start", block: "nearest", behavior: "smooth" });
+    const el = scrollerRef.current;
+    const round = el?.querySelectorAll<HTMLElement>(".round")[i];
+    if (!el || !round) return;
+    // Horizontal only: scrollIntoView would also move the page vertically.
+    const start = el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft || "0");
+    el.scrollBy({ left: round.getBoundingClientRect().left - start, behavior: "smooth" });
   };
 
   return (

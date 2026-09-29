@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Trophy } from "./Icons";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPublicBrackets } from "../lib/db/queries/live";
 
@@ -52,7 +52,7 @@ export async function Bracket() {
               <span className={`bk-name ${f.b === "?" ? "muted" : ""}`}>{f.b}</span>
               <span className={`bk-score ${f.b === "?" ? "muted" : ""}`}>{f.sb}</span>
             </div>
-            <span className="bk-trophy"><Trophy size={20} aria-hidden /></span>
+            <span className="bk-trophy"><Trophy size={24} /></span>
           </div>
         </div>
       </div>

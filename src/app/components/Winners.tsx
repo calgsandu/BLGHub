@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Trophy } from "./Icons";
 import { gameArt } from "../lib/steam";
 import { bgImage, IMG_W } from "../lib/img";
 import { formatPrize } from "../lib/tournament/prize";
@@ -53,7 +53,7 @@ export async function Winners({ gameSlug, title = "Turnee trecute" }: { gameSlug
                 <div className="tnt">{p.name}</div>
                 {p.winner ? (
                   <div className="champ">
-                    <span className="medal"><Trophy size={20} aria-hidden /></span>
+                    <span className="medal"><Trophy size={24} /></span>
                     <span className="who">
                       <span className="name">{p.winner}</span>
                       <span className="role">

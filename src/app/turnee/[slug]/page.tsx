@@ -161,7 +161,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
                         if (!p) return null;
                         return (
                           <li className={`rk-row is-${place}`} key={place}>
-                            <span className="rk-row-rank"><PlaceMedal place={place} size={20} /></span>
+                            <span className="rk-row-rank"><PlaceMedal place={place} size={32} /></span>
                             <span className="rk-row-id">
                               <span className="rk-row-name">{p.name}</span>
                               <span className="rk-sub">{p.detail ?? PLACE_LABEL[place]}</span>

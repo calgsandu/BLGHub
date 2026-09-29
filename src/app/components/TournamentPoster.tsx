@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Trophy } from "./Icons";
 import { tournamentArt } from "../lib/steam";
 import type { GameView } from "../lib/db/transforms";
 import type { TournamentView } from "../lib/db/queries/tournaments";
@@ -79,7 +79,7 @@ export function TournamentPoster({
     >
       {champion && (
         <p className="ph-champ">
-          <Trophy size={22} aria-hidden />
+          <Trophy size={32} />
           <span>
             <b>{champion}</b>
             <span>{tn.mode === "solo" ? "Campion" : "Echipa campioană"}</span>

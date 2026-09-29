@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PixelPlay } from "./Icons";
 
 type Cta = { href: string; label: string; external?: boolean };
 type Props = {
@@ -205,7 +206,7 @@ export function ArcadeEmpty({ title, message, cta, target = 5 }: Props) {
         />
         {!started && (
           <button type="button" className="arcade-start" onClick={startGame}>
-            <span className="arcade-start-blink">▶ Press start</span>
+            <span className="arcade-start-blink"><PixelPlay /> Press start</span>
           </button>
         )}
       </div>

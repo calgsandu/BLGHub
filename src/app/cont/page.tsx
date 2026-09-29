@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Trophy } from "../components/Icons";
 import { getCurrentUser } from "../lib/auth/session";
 import {
   getPlayerByUserId,
@@ -293,7 +294,7 @@ export default async function ContPage({
                 <div className="ac-list">
                   {prizes.map((prize) => (
                     <Link key={prize.id} href={`/turnee/${prize.slug}`} className="ac-row">
-                      <Trophy size={18} aria-hidden className="ac-row-trophy" />
+                      <Trophy size={24} className="ac-row-trophy" />
                       <span className="ac-row-main"><b>{prize.name}</b></span>
                       <span className="ac-row-prize">{prize.prize || "Câștigător"}</span>
                     </Link>

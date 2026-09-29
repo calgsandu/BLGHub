@@ -124,7 +124,7 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
                 return (
                   <li key={h.id} data-place={place != null && place <= 3 ? place : undefined}>
                     <span className="pp-h-place">
-                      {place != null && place <= 3 ? <PlaceMedal place={place} /> : place != null ? `#${place}` : "–"}
+                      {place != null && place <= 3 ? <PlaceMedal place={place} size={24} /> : place != null ? `#${place}` : "–"}
                     </span>
                     <span className="pp-h-main">
                       <Link href={`/turnee/${h.slug}`} className="td-name-link">{h.name}</Link>
