@@ -13,8 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/turnee`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/clasament`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/jucatori`, changeFrequency: "daily", priority: 0.8 },
-    { url: `${SITE_URL}/bracket`, changeFrequency: "daily", priority: 0.7 },
-    { url: `${SITE_URL}/live`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/echipa`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
@@ -37,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts();
   const blogRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
     url: `${SITE_URL}/blog/${p.slug}`,
+    lastModified: p.publishedAt,
     changeFrequency: "monthly",
     priority: 0.6,
   }));

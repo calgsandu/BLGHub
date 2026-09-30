@@ -38,7 +38,9 @@ export function clip(text: string, max = 155): string {
   return `${t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[,.;:–—-]+$/, "")}…`;
 }
 
-export const ORG_REF = { "@id": `${SITE_URL}/#organization` };
+// Nume + url pe lângă @id: validatorul Google nu leagă mereu @id-ul de graful din
+// layout, iar un organizer/author fără nume e raportat ca eroare.
+export const ORG_REF = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
 /** Firimituri pentru Google: Acasă › secțiune › pagină. */

@@ -10,7 +10,7 @@
   --blg-white:        #F4F1FF;
   --blg-white-90:     rgba(244,241,255,0.92);
   --blg-white-60:     rgba(244,241,255,0.62);
-  --blg-white-40:     rgba(244,241,255,0.42);
+  --blg-white-40:     rgba(244,241,255,0.52); /* ≥4.5:1 pe fundal: 0.42 dădea ~3.5:1 */
   --blg-white-08:     rgba(244,241,255,0.08);
   --blg-white-06:     rgba(244,241,255,0.06);
 
@@ -1887,13 +1887,13 @@ a.prt-tile:hover {
   margin-top: 16px;
   max-width: 280px;
 }
-.ls-footer-col h4 {
+.ls-footer-col .ls-footer-h {
   font-family: var(--font-body);
   font-size: 15px;
   letter-spacing: normal;
   text-transform: none;
   color: var(--fg-3);
-  margin-bottom: 14px;
+  margin: 0 0 14px;
   font-weight: 600;
 }
 .ls-footer-col a {

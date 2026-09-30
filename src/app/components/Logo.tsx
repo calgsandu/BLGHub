@@ -8,6 +8,8 @@ export function Logo({ variant = "compact", href = "/" }: Props) {
     <img
       src={cdn("/logo-blghub.png", IMG_W.logo)}
       alt="BLG Hub (blghub) — esports în Moldova"
+      width={451}
+      height={303}
       className={`logo-img logo-img-${variant}`}
     />
   );

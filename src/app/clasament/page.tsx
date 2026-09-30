@@ -9,7 +9,7 @@ import { pageMeta } from "../lib/seo";
 export const revalidate = 60;
 
 export const metadata = pageMeta({
-  title: "Clasament",
+  title: "Clasament FACEIT CS2 Moldova",
   path: "/clasament",
   description: "Clasamentul FACEIT CS2 al jucătorilor din Moldova, actualizat din oră în oră, plus BLG Index și clasamentul echipelor din turneele BLG Hub.",
 });

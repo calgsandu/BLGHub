@@ -19,6 +19,9 @@ import { EnrollSummary } from "./EnrollSummary";
 
 export const dynamic = "force-dynamic";
 
+// Pagina de înscriere e un formular per utilizator: indexată ar dubla pagina turneului.
+export const metadata = { title: "Înscriere", robots: { index: false, follow: true } };
+
 export default async function InscrierePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await getCurrentUser();

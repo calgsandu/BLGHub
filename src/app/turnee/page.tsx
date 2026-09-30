@@ -12,7 +12,7 @@ import { pageMeta } from "../lib/seo";
 export const revalidate = 60;
 
 export const metadata = pageMeta({
-  title: "Turnee",
+  title: "Turnee esports în Moldova",
   path: "/turnee",
   description: "Turnee esports în Moldova: înscrieri deschise, turnee în desfășurare și campionii de până acum. CS2, EA FC 26, UFC și Clash Royale.",
 });

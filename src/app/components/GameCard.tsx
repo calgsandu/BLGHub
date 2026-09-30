@@ -59,7 +59,7 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
       href={`/jocuri/${game.slug}`}
       className="game-card"
       style={style}
-      aria-label={`Turnee ${game.name}`}
+      aria-label={`${game.short}: turnee ${game.name}`}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       onClick={onClick}
@@ -72,7 +72,7 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
         }}
       />
       <div className="tint-overlay" />
-      <div className="corner-tag">{game.tag}</div>
+      <div className="corner-tag" aria-hidden>{game.tag}</div>
       <div className="label">
         <span className="name">{game.short}</span>
       </div>

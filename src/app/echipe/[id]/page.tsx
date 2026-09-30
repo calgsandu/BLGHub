@@ -21,7 +21,7 @@ async function load(idParam: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const team = await load((await params).id);
-  if (!team) return { title: "Echipă" };
+  if (!team) notFound();
   const name = `${team.name}${team.tag ? ` [${team.tag}]` : ""}`;
   return pageMeta({
     title: name,

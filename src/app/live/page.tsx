@@ -7,11 +7,17 @@ import "./live.css";
 import { pageMeta } from "../lib/seo";
 
 export const revalidate = 15;
-export const metadata = pageMeta({
+const LIVE_META = pageMeta({
   title: "Live Acum",
   path: "/live",
   description: "Meciurile turneelor BLG Hub transmise live: stream, scoruri și comentarii în timp real.",
 });
+
+// Fără meciuri, pagina e doar jocul Pong: o ținem afară din index până intră un meci.
+export async function generateMetadata() {
+  const live = await getLiveMatches();
+  return live.length ? LIVE_META : { ...LIVE_META, robots: { index: false, follow: true } };
+}
 
 type Cmt = { id: number; body: string; kind: string };
 

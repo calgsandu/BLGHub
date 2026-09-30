@@ -12,7 +12,7 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await getPostViewBySlug(slug);
-  if (!post) return {};
+  if (!post) notFound(); // în metadata: roboții primesc 404 real, nu 200 + noindex
   return pageMeta({
     title: post.title,
     path: `/blog/${post.slug}`,

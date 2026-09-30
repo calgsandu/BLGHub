@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 
 export type PosterStat = { v: ReactNode; k: ReactNode; tone?: "prize" | "live" };
 
@@ -23,6 +24,10 @@ export function PosterHero({
   children?: ReactNode;
 }) {
   const Title = titleAs;
+  // Arta e un fundal CSS, deci browserul o află abia după stylesheet; e elementul
+  // LCP pe mobil, așa că o cerem din <head>.
+  const src = art.match(/url\(["']?([^"')]+)/)?.[1];
+  if (src) preload(src, { as: "image", fetchPriority: "high" });
   return (
     <header className="ph">
       <div className="ph-art" style={{ backgroundImage: art }} aria-hidden />

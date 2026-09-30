@@ -16,7 +16,7 @@ export function SiteFooter() {
             <p>Casa esportului din Republica Moldova. Turnee reale, premii reale, jucători din Chișinău și de oriunde.</p>
           </div>
           <div className="ls-footer-col">
-            <h4>Competiții</h4>
+            <p className="ls-footer-h">Competiții</p>
             <Link href="/turnee">Turnee</Link>
             <Link href="/clasament">Clasament</Link>
             <Link href="/bracket">Bracket-uri active</Link>
@@ -24,14 +24,14 @@ export function SiteFooter() {
             <Link href="/blog">Recap-uri</Link>
           </div>
           <div className="ls-footer-col">
-            <h4>BLG Hub</h4>
+            <p className="ls-footer-h">BLG Hub</p>
             <Link href="/contact">Contact</Link>
             <Link href="/termeni">Termeni & condiții</Link>
             <Link href="/confidentialitate">Confidențialitate</Link>
             <Link href="/cookies">Cookie-uri</Link>
           </div>
           <div className="ls-footer-col">
-            <h4>Social</h4>
+            <p className="ls-footer-h">Social</p>
             {SOCIALS.map((s) => (
               <a key={s.label} href={s.url} target="_blank" rel="me noreferrer">{s.label}</a>
             ))}

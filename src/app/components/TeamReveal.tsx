@@ -29,7 +29,7 @@ function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
       className="flip-card"
       data-flipped={flipped}
       aria-pressed={flipped}
-      aria-label={`${p.handle} — ${p.role}, ${p.game}`}
+      aria-label={`${p.handle} ${p.role}, ${p.game}`}
       onClick={onClick}
       style={style}
     >
@@ -39,7 +39,7 @@ function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
             <Image
               className="flip-photo"
               src={p.photo}
-              alt={p.handle}
+              alt=""
               width={720}
               height={960}
               sizes="(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 320px"
@@ -53,7 +53,7 @@ function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
             <span className="flip-role">{p.role}</span>
           </span>
         </div>
-        <div className="flip-face flip-back">
+        <div className="flip-face flip-back" aria-hidden>
           <span className="flip-back-glow" aria-hidden />
           <span className="flip-avatar">{p.initials}</span>
           <span className="flip-kicker">{p.role}, {p.game}</span>

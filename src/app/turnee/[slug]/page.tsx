@@ -19,7 +19,7 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tn = await getTournamentDetail(slug);
-  if (!tn) return { title: "Turneu" };
+  if (!tn) notFound(); // în metadata: roboții primesc 404 real, nu 200 + noindex
   const g = (await getGamesMap())[tn.gameSlug];
   return pageMeta({
     title: tn.name,

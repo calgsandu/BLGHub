@@ -23,13 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const GAMES = await getGamesMap();
   const g = GAMES[slug];
   // layout-ul adaugă deja „- BLG Hub” prin `title.template`.
-  return g
-    ? pageMeta({
-        title: `Turnee ${g.name}`,
-        path: `/jocuri/${slug}`,
-        description: `Turnee ${g.name} în Moldova, organizate de BLG Hub: înscrieri deschise, turnee în desfășurare, campioni și clasament.`,
-      })
-    : {};
+  if (!g) notFound();
+  return pageMeta({
+    title: `Turnee ${g.name} în Moldova`,
+    path: `/jocuri/${slug}`,
+    description: `Turnee ${g.name} în Moldova, organizate de BLG Hub: înscrieri deschise, turnee în desfășurare, campioni și clasament.`,
+  });
 }
 
 export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {

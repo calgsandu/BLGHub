@@ -95,6 +95,9 @@ const SITE_JSONLD = {
         addressLocality: "Chișinău",
         addressCountry: "MD",
       },
+      // .md e tratat de Google ca domeniu generic, nu ca țară: Moldova se spune explicit.
+      areaServed: { "@type": "Country", name: "Moldova", identifier: "MD" },
+      knowsAbout: ["esports", "turnee gaming", "Counter-Strike 2", "EA SPORTS FC 26", "EA Sports UFC", "Clash Royale"],
     },
     {
       "@type": "WebSite",
@@ -114,7 +117,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="ro"
+      lang="ro-MD"
       className={`${chakra.variable} ${plex.variable}`}
     >
       <body>

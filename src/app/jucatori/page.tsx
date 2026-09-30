@@ -7,7 +7,7 @@ import { pageMeta } from "../lib/seo";
 
 export const revalidate = 60;
 export const metadata = pageMeta({
-  title: "Jucători",
+  title: "Jucători esports din Moldova",
   path: "/jucatori",
   description: "Jucătorii din comunitatea BLG Hub: profiluri, echipe, nivel FACEIT și turneele jucate în esports-ul din Moldova.",
 });

@@ -8,11 +8,17 @@ import { pageMeta } from "../lib/seo";
 
 export const revalidate = 30;
 
-export const metadata = pageMeta({
+const BRACKET_META = pageMeta({
   title: "Bracket-uri",
   path: "/bracket",
   description: "Bracket-urile turneelor BLG Hub aflate în desfășurare, cu scorurile actualizate pe măsură ce se joacă meciurile.",
 });
+
+// Fără bracket activ, pagina e doar jocul Pong: o ținem afară din index până atunci.
+export async function generateMetadata() {
+  const brackets = await getPublicBrackets();
+  return brackets.length ? BRACKET_META : { ...BRACKET_META, robots: { index: false, follow: true } };
+}
 
 export default async function BracketPage() {
   const [GAMES, brackets] = await Promise.all([getGamesMap(), getPublicBrackets()]);
