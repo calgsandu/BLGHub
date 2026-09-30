@@ -51,6 +51,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Metadata blocantă pentru toți: altfel generateMetadata e trimis prin streaming
+  // în <body> (și în HTML-ul ISR din cache), iar Google ignoră canonical-ul din body.
+  htmlLimitedBots: /.*/,
   /* config options here */
   reactCompiler: true,
   images: {
