@@ -38,7 +38,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="ls-footer-legal">
-          <span>© 2026 BLG Hub, Chișinău, Republica Moldova</span>
+          <span>© 2026 BLG Hub (blghub.md), Chișinău, Republica Moldova</span>
           <a className="ls-credit" href="https://tasta.dev">
             <span>Platformă construită de</span>
             <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true">

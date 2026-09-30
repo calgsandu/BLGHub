@@ -8,6 +8,7 @@ import { SOCIALS } from "./lib/social";
 import { CookieBanner } from "./components/CookieBanner";
 import { RouteProgress } from "./components/RouteProgress";
 import { SITE_NAME, SITE_URL } from "./lib/site";
+import { SITE_DESCRIPTION } from "./lib/seo";
 
 // Display: Chakra Petch — squared tech grotesque, the arcade cabinet voice.
 const chakra = Chakra_Petch({
@@ -28,8 +29,7 @@ const plex = IBM_Plex_Sans({
 });
 // Two faces, no more. Numbers reuse the display face (see --font-data).
 
-const DESCRIPTION =
-  "Platformă de turnee esports din Republica Moldova. Înscrie-te, joacă, urmărește meciuri live și vezi bracket-uri.";
+const DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

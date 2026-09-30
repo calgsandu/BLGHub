@@ -11,13 +11,14 @@ import { PlayerRanking } from "./components/PlayerRanking";
 import { Partners } from "./components/Partners";
 import { DiscordCTA } from "./components/DiscordCTA";
 import { getRosterPlayers } from "./lib/db/queries/roster";
+import { pageMeta, SITE_DESCRIPTION } from "./lib/seo";
 
 // ISR instead of force-dynamic: these pages read no session, so every visitor
 // gets the same HTML. Admin mutations call revalidatePath; this TTL is the
 // backstop. force-dynamic also disabled the fetch cache (FACEIT calls) site-wide.
 export const revalidate = 30;
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMeta({ path: "/", description: SITE_DESCRIPTION });
 
 export default async function Home() {
   const roster = await getRosterPlayers();

@@ -2,21 +2,70 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlaceMedal } from "../../components/Icons";
 import { getGamesMap } from "../../lib/db/queries/games";
-import { getTournamentDetail } from "../../lib/db/queries/tournaments";
+import { getTournamentDetail, type TournamentDetailView } from "../../lib/db/queries/tournaments";
+import { pageMeta, clip, breadcrumbs, abs, ORG_REF, JsonLd } from "../../lib/seo";
+import { roFormat } from "../../lib/datetime";
+import { formatPrize } from "../../lib/tournament/prize";
 import { getBracketForTournament, getLiveMatches } from "../../lib/db/queries/live";
 import { countOccupiedSlots } from "../../lib/db/queries/enrollment";
 import { PosterHero, PosterFeature, pageArt } from "../../components/PosterHero";
 import { TournamentPoster } from "../../components/TournamentPoster";
 import { BracketFull } from "../../components/BracketFull";
 import type { BracketData } from "../../lib/db/schema";
-import { bgImage, IMG_W } from "../../lib/img";
+import { bgImage, cdn, IMG_W } from "../../lib/img";
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tn = await getTournamentDetail(slug);
-  return { title: tn ? tn.name : "Turneu" };
+  if (!tn) return { title: "Turneu" };
+  const g = (await getGamesMap())[tn.gameSlug];
+  return pageMeta({
+    title: tn.name,
+    path: `/turnee/${tn.slug}`,
+    description: tournamentSummary(tn, g?.name),
+    image: tn.imageUrl ? cdn(tn.imageUrl, IMG_W.social) : null,
+  });
+}
+
+// O frază pe care Google o poate afișa ca snippet: joc, format, loc, dată, premiu, campion.
+function tournamentSummary(tn: TournamentDetailView, gameName?: string): string {
+  const when = tn.startsAt ? roFormat(tn.startsAt, { day: "numeric", month: "long", year: "numeric" }) : null;
+  const prize = formatPrize(tn.prize, "");
+  return clip([
+    `Turneu ${gameName ?? "esports"} ${tn.mode === "solo" ? "individual" : "pe echipe"} ${tn.location ? `la ${tn.location}` : "online"}${when ? `, ${when}` : ""}.`,
+    prize && `Fond de premii ${prize}.`,
+    tn.winner ? `Campion: ${tn.winner}.` : tn.status !== "past" ? "Înscrieri pe BLG Hub." : "",
+    tn.description ?? "",
+  ].filter(Boolean).join(" "));
+}
+
+function tournamentJsonLd(tn: TournamentDetailView, gameName?: string) {
+  const path = `/turnee/${tn.slug}`;
+  const crumbs = breadcrumbs([{ name: "Turnee", path: "/turnee" }, { name: tn.name, path }]);
+  // Google cere startDate pentru un eveniment; fără dată rămân doar firimiturile.
+  if (!tn.startsAt) return [crumbs];
+  const fee = Number(tn.entryFee?.replace(/[^\d.]/g, "") || NaN);
+  const event = {
+    "@type": "SportsEvent",
+    name: tn.name,
+    url: abs(path),
+    description: tn.description ?? tournamentSummary(tn, gameName),
+    sport: gameName,
+    startDate: tn.startsAt.toISOString(),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: tn.location ? "https://schema.org/OfflineEventAttendanceMode" : "https://schema.org/OnlineEventAttendanceMode",
+    location: tn.location
+      ? { "@type": "Place", name: tn.location, address: { "@type": "PostalAddress", streetAddress: tn.location, addressCountry: "MD" } }
+      : { "@type": "VirtualLocation", url: abs(path) },
+    ...(tn.imageUrl ? { image: [cdn(tn.imageUrl, IMG_W.social)] } : {}),
+    organizer: ORG_REF,
+    ...(Number.isFinite(fee)
+      ? { offers: { "@type": "Offer", price: fee, priceCurrency: "MDL", url: abs(`${path}/inscriere`), availability: tn.status === "past" || tn.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } }
+      : {}),
+  };
+  return [event, crumbs];
 }
 
 const PLACE_LABEL: Record<number, string> = { 1: "Campion", 2: "Loc 2", 3: "Loc 3" };
@@ -84,6 +133,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
   return (
     <article className="tdx" style={{ ["--card-tint" as string]: g?.tint ?? "#6B5797" } as React.CSSProperties}>
+      <JsonLd data={tournamentJsonLd(tn, g?.name)} />
       <PosterHero
         art={pageArt("turnee")}
         title={<Link href="/turnee">← Turnee</Link>}

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { gameArt } from "../../lib/steam";
 import { getGamesMap } from "../../lib/db/queries/games";
+import { pageMeta } from "../../lib/seo";
 import {
   getActiveTournaments,
   getPastTournaments,
@@ -22,7 +23,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const GAMES = await getGamesMap();
   const g = GAMES[slug];
   // layout-ul adaugă deja „- BLG Hub” prin `title.template`.
-  return g ? { title: `Turnee ${g.name}` } : {};
+  return g
+    ? pageMeta({
+        title: `Turnee ${g.name}`,
+        path: `/jocuri/${slug}`,
+        description: `Turnee ${g.name} în Moldova, organizate de BLG Hub: înscrieri deschise, turnee în desfășurare, campioni și clasament.`,
+      })
+    : {};
 }
 
 export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {

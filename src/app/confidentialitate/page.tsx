@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { pageMeta } from "../lib/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Politica de confidențialitate",
+  path: "/confidentialitate",
   description: "Cum colectează și protejează BLG Hub datele tale personale, conform GDPR și Legii nr. 133/2011 a Republicii Moldova.",
-};
+});
 
 export default function PrivacyPage() {
   return (

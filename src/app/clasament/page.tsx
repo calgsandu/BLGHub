@@ -4,14 +4,15 @@ import { Leaderboard } from "../components/Leaderboard";
 import { PlayerRanking } from "../components/PlayerRanking";
 import { getGames } from "../lib/db/queries/games";
 import { PosterHero, pageArt } from "../components/PosterHero";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 60;
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Clasament",
-  description: "Clasamentul jucătorilor și echipelor din scena esports a Moldovei.",
-  alternates: { canonical: "/clasament" },
-};
+  path: "/clasament",
+  description: "Clasamentul FACEIT CS2 al jucătorilor din Moldova, actualizat din oră în oră, plus BLG Index și clasamentul echipelor din turneele BLG Hub.",
+});
 
 export default async function ClasamentPage({
   searchParams,

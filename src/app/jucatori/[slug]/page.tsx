@@ -5,6 +5,7 @@ import {
   getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
 import { PlayerFace } from "../../components/PlayerFace";
+import { pageMeta, clip, breadcrumbs, abs, JsonLd } from "../../lib/seo";
 import { PosterHero, PosterFeature, pageArt } from "../../components/PosterHero";
 import { CountUp } from "../../components/CountUp";
 import { RateRing, WinLossStrip } from "../../components/StatViz";
@@ -17,7 +18,16 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);
-  return { title: (player?.gamertag ?? player?.name ?? "Jucător") };
+  if (!player?.slug) return { title: "Jucător" };
+  const tag = player.gamertag ?? player.name;
+  const faceit = player.faceitElo != null ? ` FACEIT nivel ${player.faceitSkillLevel ?? "?"}, ${player.faceitElo} ELO.` : "";
+  return pageMeta({
+    title: tag,
+    path: `/jucatori/${player.slug}`,
+    type: "profile",
+    description: clip(`${tag}${player.name !== tag ? ` (${player.name})` : ""}, jucător în comunitatea esports BLG Hub din Moldova.${faceit} Echipe, turnee jucate și rezultate.`),
+    image: player.avatarUrl,
+  });
 }
 
 export default async function JucatorPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -76,8 +86,25 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
   const showFaceit = !!player.faceitId && player.faceitElo != null;
   const hasSide = matchStats.played > 0 || showFaceit;
 
+  const path = `/jucatori/${player.slug}`;
   return (
     <>
+    <JsonLd
+      data={[
+        {
+          "@type": "ProfilePage",
+          url: abs(path),
+          mainEntity: {
+            "@type": "Person",
+            name: player.name,
+            ...(player.gamertag && player.gamertag !== player.name ? { alternateName: player.gamertag } : {}),
+            ...(player.avatarUrl ? { image: player.avatarUrl } : {}),
+            url: abs(path),
+          },
+        },
+        breadcrumbs([{ name: "Jucători", path: "/jucatori" }, { name: tag, path }]),
+      ]}
+    />
     <PosterHero
       art={pageArt("jucatori")}
       title={<Link href="/jucatori">← Jucători</Link>}

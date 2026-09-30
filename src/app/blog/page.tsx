@@ -5,10 +5,15 @@ import { getGamesMap } from "../lib/db/queries/games";
 import { getPosts } from "../lib/db/queries/posts";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
 import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../components/PosterHero";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 300;
 
-export const metadata = { title: "Blog & Recap-uri" };
+export const metadata = pageMeta({
+  title: "Blog & Recap-uri",
+  path: "/blog",
+  description: "Recap-uri de turnee, campioni și știri din esports-ul moldovenesc, scrise de echipa BLG Hub.",
+});
 
 export default async function BlogPage() {
   const [GAMES, posts] = await Promise.all([getGamesMap(), getPosts()]);

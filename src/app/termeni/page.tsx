@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { pageMeta } from "../lib/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Termeni și condiții",
+  path: "/termeni",
   description: "Regulile de utilizare a platformei BLG Hub și de participare la turnee.",
-};
+});
 
 export default function TermsPage() {
   return (

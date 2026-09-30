@@ -7,10 +7,15 @@ import { TournamentEmptyState } from "../components/TournamentEmptyState";
 import { TournamentCard, isRunning } from "../components/TournamentCard";
 import { TournamentPoster } from "../components/TournamentPoster";
 import { PosterHero, pageArt } from "../components/PosterHero";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Turnee", alternates: { canonical: "/turnee" } };
+export const metadata = pageMeta({
+  title: "Turnee",
+  path: "/turnee",
+  description: "Turnee esports în Moldova: înscrieri deschise, turnee în desfășurare și campionii de până acum. CS2, EA FC 26, UFC și Clash Royale.",
+});
 
 type Phase = "active" | "viitoare";
 

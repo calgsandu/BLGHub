@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { pageMeta } from "../lib/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Politica de cookie-uri",
+  path: "/cookies",
   description: "Ce cookie-uri folosește BLG Hub și de ce.",
-};
+});
 
 export default function CookiesPage() {
   return (

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db, safe } from "./lib/db";
-import { tournaments, games } from "./lib/db/schema";
+import { tournaments, games, players, teams, teamMembers } from "./lib/db/schema";
+import { eq, isNotNull } from "drizzle-orm";
 import { getPosts } from "./lib/db/queries/posts";
 import { SITE_URL } from "./lib/site";
 
@@ -47,5 +48,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...tournamentRoutes, ...blogRoutes, ...gameRoutes];
+  // Profilurile și echipele sunt paginile cu nume proprii — exact ce caută lumea.
+  const playerRows = await safe(
+    db.select({ slug: players.slug }).from(players).where(isNotNull(players.slug)),
+    [],
+  );
+  const playerRoutes: MetadataRoute.Sitemap = playerRows.map((p) => ({
+    url: `${SITE_URL}/jucatori/${p.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  }));
+
+  // Doar echipele cu cel puțin un jucător activ; o echipă goală e o pagină subțire.
+  const teamRows = await safe(
+    db.selectDistinct({ id: teams.id })
+      .from(teams)
+      .innerJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+      .where(eq(teamMembers.status, "active")),
+    [],
+  );
+  const teamRoutes: MetadataRoute.Sitemap = teamRows.map((t) => ({
+    url: `${SITE_URL}/echipe/${t.id}`,
+    changeFrequency: "weekly",
+    priority: 0.4,
+  }));
+
+  return [...staticRoutes, ...tournamentRoutes, ...blogRoutes, ...gameRoutes, ...playerRoutes, ...teamRoutes];
 }

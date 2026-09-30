@@ -7,7 +7,7 @@ export function Logo({ variant = "compact", href = "/" }: Props) {
   const inner = (
     <img
       src={cdn("/logo-blghub.png", IMG_W.logo)}
-      alt="BLG Hub — Esports in Moldova"
+      alt="BLG Hub (blghub) — esports în Moldova"
       className={`logo-img logo-img-${variant}`}
     />
   );

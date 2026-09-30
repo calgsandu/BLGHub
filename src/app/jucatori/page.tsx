@@ -3,9 +3,14 @@ import { getPointsByPlayer, getPublicPlayers } from "../lib/db/queries/players";
 import { PlayerFace } from "../components/PlayerFace";
 import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../components/PosterHero";
 import { PlayerDirectory } from "./PlayerDirectory";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 60;
-export const metadata = { title: "Jucători", alternates: { canonical: "/jucatori" } };
+export const metadata = pageMeta({
+  title: "Jucători",
+  path: "/jucatori",
+  description: "Jucătorii din comunitatea BLG Hub: profiluri, echipe, nivel FACEIT și turneele jucate în esports-ul din Moldova.",
+});
 
 export default async function JucatoriPage({
   searchParams,

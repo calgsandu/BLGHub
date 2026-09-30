@@ -13,6 +13,8 @@ export type PostView = {
   excerpt: string;
   body: string[];
   date: string;
+  /** ISO, pentru datele structurate. */
+  publishedAt: string;
   read: string | null;
   imageUrl: string | null;
 };
@@ -27,6 +29,7 @@ function fromDb(p: Post): PostView {
     excerpt: p.excerpt,
     body: p.body.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean),
     date: roFormat(p.publishedAt, { day: "2-digit", month: "short", year: "numeric" }),
+    publishedAt: p.publishedAt.toISOString(),
     read: p.readMinutes ? `${p.readMinutes} min` : null,
     imageUrl: p.imageUrl,
   };

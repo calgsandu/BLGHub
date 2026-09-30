@@ -4,10 +4,15 @@ import { BracketFull } from "../components/BracketFull";
 import { Poller } from "../components/Poller";
 import { ArcadeEmpty } from "../components/ArcadeEmpty";
 import { PosterHero, pageArt } from "../components/PosterHero";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 30;
 
-export const metadata = { title: "Bracket-uri" };
+export const metadata = pageMeta({
+  title: "Bracket-uri",
+  path: "/bracket",
+  description: "Bracket-urile turneelor BLG Hub aflate în desfășurare, cu scorurile actualizate pe măsură ce se joacă meciurile.",
+});
 
 export default async function BracketPage() {
   const [GAMES, brackets] = await Promise.all([getGamesMap(), getPublicBrackets()]);

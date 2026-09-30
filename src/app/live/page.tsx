@@ -4,9 +4,14 @@ import { liveStageLabel } from "../lib/tournament/live";
 import { Poller } from "../components/Poller";
 import LiveClient, { type LiveMatch } from "./LiveClient";
 import "./live.css";
+import { pageMeta } from "../lib/seo";
 
 export const revalidate = 15;
-export const metadata = { title: "Live Acum" };
+export const metadata = pageMeta({
+  title: "Live Acum",
+  path: "/live",
+  description: "Meciurile turneelor BLG Hub transmise live: stream, scoruri și comentarii în timp real.",
+});
 
 type Cmt = { id: number; body: string; kind: string };
 

@@ -4,6 +4,7 @@ import { gameArt } from "../../lib/steam";
 import { bgImage, cdn, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPostViewBySlug } from "../../lib/db/queries/posts";
+import { pageMeta, clip, breadcrumbs, abs, ORG_REF, JsonLd } from "../../lib/seo";
 import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
 
 export const revalidate = 300;
@@ -12,16 +13,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await getPostViewBySlug(slug);
   if (!post) return {};
-  return {
+  return pageMeta({
     title: post.title,
-    description: post.excerpt,
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      ...(post.imageUrl ? { images: [cdn(post.imageUrl, IMG_W.social)] } : {}),
-    },
-  };
+    path: `/blog/${post.slug}`,
+    description: clip(post.excerpt),
+    type: "article",
+    image: post.imageUrl ? cdn(post.imageUrl, IMG_W.social) : null,
+  });
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -32,8 +30,26 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const g = post.gameSlug ? GAMES[post.gameSlug] : undefined;
   const bg = bgImage(post.imageUrl, IMG_W.hero) ?? gameArt(g, "banner");
 
+  const path = `/blog/${post.slug}`;
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: post.publishedAt,
+            url: abs(path),
+            mainEntityOfPage: abs(path),
+            inLanguage: "ro-MD",
+            ...(post.imageUrl ? { image: [cdn(post.imageUrl, IMG_W.social)] } : {}),
+            author: ORG_REF,
+            publisher: ORG_REF,
+          },
+          breadcrumbs([{ name: "Blog", path: "/blog" }, { name: post.title, path }]),
+        ]}
+      />
       <PosterHero art={pageArt("blog")} title={<Link href="/blog">← Blog</Link>} titleAs="p">
         <PosterFeature
           context={[post.tag, post.date, post.read, g?.short ?? post.gameSlug].filter(Boolean).join(", ")}

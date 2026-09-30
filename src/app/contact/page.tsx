@@ -1,8 +1,13 @@
 import { ContactForm } from "./ContactForm";
 import { DISCORD_INVITE } from "../lib/social";
 import { PosterHero, PosterFeature, pageArt } from "../components/PosterHero";
+import { pageMeta } from "../lib/seo";
 
-export const metadata = { title: "Contact" };
+export const metadata = pageMeta({
+  title: "Contact",
+  path: "/contact",
+  description: "Scrie-ne pentru parteneriate, sponsorizări sau întrebări despre turneele BLG Hub. Răspundem în maxim 24 de ore.",
+});
 
 export default function ContactPage() {
   return (

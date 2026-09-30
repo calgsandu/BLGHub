@@ -5,6 +5,7 @@ import { Trophy } from "../../components/Icons";
 import { getTeamById, getTeamCardStats, getTeamMembersDetailed, getTeamTournaments } from "../../lib/db/queries/teams";
 import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../../components/PosterHero";
 import { PlayerFace } from "../../components/PlayerFace";
+import { pageMeta } from "../../lib/seo";
 import { TeamBadge } from "../../components/TeamBadge";
 
 export const revalidate = 60;
@@ -20,9 +21,14 @@ async function load(idParam: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const team = await load((await params).id);
-  return team
-    ? { title: `${team.name}${team.tag ? ` [${team.tag}]` : ""}`, alternates: { canonical: `/echipe/${team.id}` } }
-    : { title: "Echipă" };
+  if (!team) return { title: "Echipă" };
+  const name = `${team.name}${team.tag ? ` [${team.tag}]` : ""}`;
+  return pageMeta({
+    title: name,
+    path: `/echipe/${team.id}`,
+    description: `${name}, echipă esports din comunitatea BLG Hub: jucătorii din roster, ELO-ul FACEIT și turneele jucate în Moldova.`,
+    image: team.logoUrl,
+  });
 }
 
 /** Pagina publică a unei echipe: cine joacă în ea și unde a jucat. */
