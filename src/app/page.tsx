@@ -18,7 +18,11 @@ import { pageMeta, SITE_DESCRIPTION } from "./lib/seo";
 // backstop. force-dynamic also disabled the fetch cache (FACEIT calls) site-wide.
 export const revalidate = 30;
 
-export const metadata = pageMeta({ path: "/", description: SITE_DESCRIPTION });
+// "BLG Hub" singur pierde query-ul "blg hub" in fata BLG (avocati, logistica); doar homepage-ul primeste si nisa.
+export const metadata = {
+  ...pageMeta({ path: "/", description: SITE_DESCRIPTION }),
+  title: { absolute: "BLG Hub — turnee esports în Moldova" },
+};
 
 export default async function Home() {
   const roster = await getRosterPlayers();
