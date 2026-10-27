@@ -5,7 +5,7 @@ import { Trophy } from "../../components/Icons";
 import { getTeamById, getTeamCardStats, getTeamMembersDetailed, getTeamTournaments } from "../../lib/db/queries/teams";
 import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../../components/PosterHero";
 import { PlayerFace } from "../../components/PlayerFace";
-import { pageMeta } from "../../lib/seo";
+import { pageMeta, abs, ORG_REF, JsonLd } from "../../lib/seo";
 import { TeamBadge } from "../../components/TeamBadge";
 
 export const revalidate = 60;
@@ -23,12 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const team = await load((await params).id);
   if (!team) notFound();
   const name = `${team.name}${team.tag ? ` [${team.tag}]` : ""}`;
-  return pageMeta({
-    title: name,
-    path: `/echipe/${team.id}`,
-    description: `${name}, echipă esports din comunitatea BLG Hub: jucătorii din roster, ELO-ul FACEIT și turneele jucate în Moldova.`,
-    image: team.logoUrl,
-  });
+  const members = await getTeamMembersDetailed(team.id);
+  return {
+    ...pageMeta({
+      title: name,
+      path: `/echipe/${team.id}`,
+      description: `${name}, echipă esports din comunitatea BLG Hub: jucătorii din roster, ELO-ul FACEIT și turneele jucate în Moldova.`,
+      image: team.logoUrl,
+    }),
+    // O echipă fără jucători activi e o pagină subțire; sitemap-ul o sare deja, asta o scoate și din index.
+    ...(members.some((m) => m.status === "active") ? {} : { robots: { index: false, follow: true } }),
+  };
 }
 
 /** Pagina publică a unei echipe: cine joacă în ea și unde a jucat. */
@@ -52,6 +57,23 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
+      {roster.length > 0 && (
+        <JsonLd
+          data={{
+            "@type": "SportsTeam",
+            name: team.name,
+            ...(team.tag ? { alternateName: team.tag } : {}),
+            url: abs(`/echipe/${team.id}`),
+            sport: "Esports",
+            memberOf: ORG_REF,
+            athlete: roster.map((m) => ({
+              "@type": "Person",
+              name: m.gamertag ?? m.name,
+              ...(m.slug ? { url: abs(`/jucatori/${m.slug}`) } : {}),
+            })),
+          }}
+        />
+      )}
       <PosterHero art={pageArt("echipa")} title={<Link href="/clasament">← Clasament</Link>} titleAs="p">
         <PosterFeature
           context={team.tag ? `[${team.tag}]` : "Echipă BLG Hub"}

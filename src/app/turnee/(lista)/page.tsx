@@ -1,13 +1,13 @@
-import { getGamesMap } from "../lib/db/queries/games";
-import { getActiveTournaments, type TournamentView } from "../lib/db/queries/tournaments";
-import { getLiveMatches } from "../lib/db/queries/live";
-import { countOccupiedSlots } from "../lib/db/queries/enrollment";
-import { Winners } from "../components/Winners";
-import { TournamentEmptyState } from "../components/TournamentEmptyState";
-import { TournamentCard, isRunning } from "../components/TournamentCard";
-import { TournamentPoster } from "../components/TournamentPoster";
-import { PosterHero, pageArt } from "../components/PosterHero";
-import { pageMeta } from "../lib/seo";
+import { getGamesMap } from "../../lib/db/queries/games";
+import { getActiveTournaments, type TournamentView } from "../../lib/db/queries/tournaments";
+import { getLiveMatches } from "../../lib/db/queries/live";
+import { countOccupiedSlots } from "../../lib/db/queries/enrollment";
+import { Winners } from "../../components/Winners";
+import { TournamentEmptyState } from "../../components/TournamentEmptyState";
+import { TournamentCard, isRunning } from "../../components/TournamentCard";
+import { TournamentPoster } from "../../components/TournamentPoster";
+import { PosterHero, pageArt } from "../../components/PosterHero";
+import { pageMeta } from "../../lib/seo";
 
 export const revalidate = 60;
 

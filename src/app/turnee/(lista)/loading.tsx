@@ -1,4 +1,4 @@
-import { SkeletonHero, SkeletonBlock, SkeletonCards } from "../components/Skeletons";
+import { SkeletonHero, SkeletonBlock, SkeletonCards } from "../../components/Skeletons";
 
 export default function Loading() {
   return (

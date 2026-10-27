@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="ls-footer-grid">
           <div className="ls-footer-brand">
             <Logo variant="stacked" />
-            <p>Casa esportului din Republica Moldova. Turnee reale, premii reale, jucători din Chișinău și de oriunde.</p>
+            <p>BLG Hub (blghub) e casa esportului din Republica Moldova. Turnee reale, premii reale, jucători din Chișinău și de oriunde.</p>
           </div>
           <div className="ls-footer-col">
             <p className="ls-footer-h">Competiții</p>
@@ -25,6 +25,7 @@ export function SiteFooter() {
           </div>
           <div className="ls-footer-col">
             <p className="ls-footer-h">BLG Hub</p>
+            <Link href="/despre">Despre noi</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/termeni">Termeni & condiții</Link>
             <Link href="/confidentialitate">Confidențialitate</Link>

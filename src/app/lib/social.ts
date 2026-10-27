@@ -8,7 +8,7 @@ export const DISCORD_GUILD_ID = "1363987351717679170";
 
 export const SOCIALS = [
   { label: "Twitch", url: "https://www.twitch.tv/blghub" },
-  { label: "YouTube", url: "https://youtube.com/@blghubmd" },
+  { label: "YouTube", url: "https://www.youtube.com/@blghubmd" },
   { label: "Discord", url: DISCORD_INVITE },
   { label: "Instagram", url: "https://www.instagram.com/blghub.md" },
   { label: "TikTok", url: "https://www.tiktok.com/@blghub.md" },

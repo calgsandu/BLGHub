@@ -18,10 +18,16 @@ import { pageMeta, SITE_DESCRIPTION } from "./lib/seo";
 // backstop. force-dynamic also disabled the fetch cache (FACEIT calls) site-wide.
 export const revalidate = 30;
 
-// "BLG Hub" singur pierde query-ul "blg hub" in fata BLG (avocati, logistica); doar homepage-ul primeste si nisa.
+// "BLG Hub" singur pierde query-ul "blg hub" in fata BLG (avocati, logistica) si
+// blghub.app; doar homepage-ul primeste ambele scrieri + nisa.
+const HOME_TITLE = "BLG Hub (blghub) — turnee esports în Moldova | CS2, EA FC 26";
+const HOME_SHARE_TITLE = "BLG Hub (blghub) — esports în Moldova";
+const base = pageMeta({ path: "/", description: SITE_DESCRIPTION });
 export const metadata = {
-  ...pageMeta({ path: "/", description: SITE_DESCRIPTION }),
-  title: { absolute: "BLG Hub — turnee esports în Moldova" },
+  ...base,
+  title: { absolute: HOME_TITLE },
+  openGraph: { ...base.openGraph, title: HOME_SHARE_TITLE },
+  twitter: { ...base.twitter, title: HOME_SHARE_TITLE },
 };
 
 export default async function Home() {

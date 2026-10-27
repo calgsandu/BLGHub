@@ -38,6 +38,8 @@ export async function Hero() {
       </div>
       <div className="hero-headline">
         <h1 className="hero-h1">
+          {/* Brandul în H1 pentru Google, fără să rupă sloganul vizual; logo-ul din nav îl arată deja. */}
+          <span className="sr-only">BLG Hub: </span>
           <span>Aici se joacă </span>
           <GlitchText speed={0.75} enableOnHover={false} className="accent">
             esportul

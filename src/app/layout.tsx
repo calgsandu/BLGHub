@@ -7,7 +7,7 @@ import { CardHoverGlow } from "./components/CardHoverGlow";
 import { SOCIALS } from "./lib/social";
 import { CookieBanner } from "./components/CookieBanner";
 import { RouteProgress } from "./components/RouteProgress";
-import { SITE_NAME, SITE_URL } from "./lib/site";
+import { BRAND_DISAMBIGUATION, FOUNDER, SITE_NAME, SITE_URL } from "./lib/site";
 import { SITE_DESCRIPTION } from "./lib/seo";
 
 // Display: Chakra Petch — squared tech grotesque, the arcade cabinet voice.
@@ -40,7 +40,6 @@ export const metadata: Metadata = {
     template: `%s - ${SITE_NAME}`,
   },
   description: DESCRIPTION,
-  keywords: ["esports", "turnee", "Moldova", "CS2", "EA FC", "gaming", "Chișinău", "bracket", "clasament"],
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -69,19 +68,25 @@ const ORG_ID = `${SITE_URL}/#organization`;
 // Un singur graf, Organization + WebSite legate prin @id. `alternateName` acopera
 // scrierile pe care le tasteaza lumea in Google (BLG HUB, BLGHUB, blghub) fara sa
 // atinga <title>, ca sa lege query-ul "blghub" de noi si nu de omonimul de pe .app.
-const BRAND_ALIASES = ["BLG HUB", "BLGHUB", "BLGHub", "blghub", "blghub.md"];
+const BRAND_ALIASES = ["BLG Hub Moldova", "BLG HUB", "BLGHUB", "BLGHub", "blghub", "blghub.md"];
 
 const SITE_JSONLD = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "SportsOrganization"],
       "@id": ORG_ID,
       name: SITE_NAME,
       alternateName: BRAND_ALIASES,
       description: DESCRIPTION,
+      // Ce ne desparte de celelalte „BLG”: Bilibili Gaming și blghub.app.
+      disambiguatingDescription: BRAND_DISAMBIGUATION,
+      // ponytail: foundingDate lipsește intenționat până dă owner-ul data reală.
+      foundingLocation: { "@type": "Place", name: "Chișinău, Moldova" },
+      founder: { "@type": "Person", name: FOUNDER },
+      sport: "Esports",
       url: SITE_URL,
-      logo: `${SITE_URL}/logo-blghub.png`,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-blghub.png`, width: 451, height: 303 },
       // `logo` e doar pentru knowledge panel. `image` e ce citeste Google cand isi
       // alege thumbnail-ul din SERP, si vrea patrat/mare - de aia icon-512, nu
       // logo-blghub.png (451x303, servit la w=256 in navbar).
@@ -98,6 +103,7 @@ const SITE_JSONLD = {
       // .md e tratat de Google ca domeniu generic, nu ca țară: Moldova se spune explicit.
       areaServed: { "@type": "Country", name: "Moldova", identifier: "MD" },
       knowsAbout: ["esports", "turnee gaming", "Counter-Strike 2", "EA SPORTS FC 26", "EA Sports UFC", "Clash Royale"],
+      subjectOf: { "@id": `${SITE_URL}/despre` },
     },
     {
       "@type": "WebSite",

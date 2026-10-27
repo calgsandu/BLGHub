@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "./site";
+import { cdn, IMG_W } from "./img";
 
 export const SITE_DESCRIPTION =
   "BLG Hub (blghub.md) organizează turnee esports în Moldova: CS2, EA FC 26, UFC și Clash Royale. Înscrie-te, joacă și urmărește meciurile live.";
@@ -42,6 +43,8 @@ export function clip(text: string, max = 155): string {
 // layout, iar un organizer/author fără nume e raportat ca eroare.
 export const ORG_REF = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
 export const abs = (path: string) => `${SITE_URL}${path}`;
+/** Imagine pentru JSON-LD: fișierul local original pe URL absolut, nu un /_next/image relativ. */
+export const ldImage = (url: string) => (url.startsWith("/") ? abs(url) : cdn(url, IMG_W.social));
 
 /** Firimituri pentru Google: Acasă › secțiune › pagină. */
 export function breadcrumbs(items: { name: string; path: string }[]) {

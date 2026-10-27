@@ -39,7 +39,7 @@ function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
             <Image
               className="flip-photo"
               src={p.photo}
-              alt=""
+              alt={`${p.handle}, jucător ${p.game} BLG Hub`}
               width={720}
               height={960}
               sizes="(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 320px"

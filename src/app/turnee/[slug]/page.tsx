@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PlaceMedal } from "../../components/Icons";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getTournamentDetail, type TournamentDetailView } from "../../lib/db/queries/tournaments";
-import { pageMeta, clip, breadcrumbs, abs, ORG_REF, JsonLd } from "../../lib/seo";
+import { pageMeta, clip, breadcrumbs, abs, ldImage, ORG_REF, JsonLd } from "../../lib/seo";
 import { roFormat } from "../../lib/datetime";
 import { formatPrize } from "../../lib/tournament/prize";
 import { getBracketForTournament, getLiveMatches } from "../../lib/db/queries/live";
@@ -59,7 +59,7 @@ function tournamentJsonLd(tn: TournamentDetailView, gameName?: string) {
     location: tn.location
       ? { "@type": "Place", name: tn.location, address: { "@type": "PostalAddress", streetAddress: tn.location, addressCountry: "MD" } }
       : { "@type": "VirtualLocation", url: abs(path) },
-    ...(tn.imageUrl ? { image: [cdn(tn.imageUrl, IMG_W.social)] } : {}),
+    ...(tn.imageUrl ? { image: [ldImage(tn.imageUrl)] } : {}),
     organizer: ORG_REF,
     ...(Number.isFinite(fee)
       ? { offers: { "@type": "Offer", price: fee, priceCurrency: "MDL", url: abs(`${path}/inscriere`), availability: tn.status === "past" || tn.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } }

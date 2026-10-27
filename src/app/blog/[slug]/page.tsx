@@ -4,7 +4,7 @@ import { gameArt } from "../../lib/steam";
 import { bgImage, cdn, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPostViewBySlug } from "../../lib/db/queries/posts";
-import { pageMeta, clip, breadcrumbs, abs, ORG_REF, JsonLd } from "../../lib/seo";
+import { pageMeta, clip, breadcrumbs, abs, ldImage, ORG_REF, JsonLd } from "../../lib/seo";
 import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
 
 export const revalidate = 300;
@@ -43,7 +43,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             url: abs(path),
             mainEntityOfPage: abs(path),
             inLanguage: "ro-MD",
-            ...(post.imageUrl ? { image: [cdn(post.imageUrl, IMG_W.social)] } : {}),
+            ...(post.imageUrl ? { image: [ldImage(post.imageUrl)] } : {}),
             author: ORG_REF,
             publisher: ORG_REF,
           },

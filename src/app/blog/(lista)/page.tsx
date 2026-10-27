@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { gameArt } from "../lib/steam";
-import { bgImage, IMG_W } from "../lib/img";
-import { getGamesMap } from "../lib/db/queries/games";
-import { getPosts } from "../lib/db/queries/posts";
-import { ArcadeEmpty } from "../components/ArcadeEmpty";
-import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../components/PosterHero";
-import { pageMeta } from "../lib/seo";
+import { gameArt } from "../../lib/steam";
+import { bgImage, IMG_W } from "../../lib/img";
+import { getGamesMap } from "../../lib/db/queries/games";
+import { getPosts } from "../../lib/db/queries/posts";
+import { ArcadeEmpty } from "../../components/ArcadeEmpty";
+import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
+import { pageMeta } from "../../lib/seo";
 
 export const revalidate = 300;
 
