@@ -68,6 +68,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/inregistrare", destination: "/turnee", permanent: true },
+      // Domeniul Vercel implicit servea o copie 200 a site-ului (vechiul URL de prod din august).
+      // Doar acest host fix: preview-urile au alte hosturi și trebuie să rămână accesibile.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "blghub-nine.vercel.app" }],
+        destination: "https://blghub.md/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {
