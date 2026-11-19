@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);
   if (!player?.slug) return { title: "Jucător" };
+  const played = await getPlayerTournaments(player.id);
   const tag = player.gamertag ?? player.name;
   const faceit = player.faceitElo != null ? ` FACEIT nivel ${player.faceitSkillLevel ?? "?"}, ${player.faceitElo} ELO.` : "";
   return pageMeta({
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     type: "profile",
     description: clip(`${tag}${player.name !== tag ? ` (${player.name})` : ""}, jucător în comunitatea esports BLG Hub din Moldova.${faceit} Echipe, turnee jucate și rezultate.`),
     image: player.avatarUrl,
+    // Profil fără niciun turneu = pagină subțire.
+    noindex: played.length === 0,
   });
 }
 

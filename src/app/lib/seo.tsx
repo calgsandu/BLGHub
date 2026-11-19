@@ -11,7 +11,7 @@ export const SITE_DESCRIPTION =
  * descrierea homepage-ului, iar Google vedea 20+ pagini cu aceeași descriere.
  */
 export function pageMeta({
-  title, description, path, image, type = "website",
+  title, description, path, image, type = "website", noindex = false,
 }: {
   /** Fără „- BLG Hub”: îl adaugă `title.template` din layout. */
   title?: string;
@@ -19,6 +19,8 @@ export function pageMeta({
   path: string;
   image?: string | null;
   type?: "website" | "article" | "profile";
+  /** Pagină subțire (fără turnee/conținut): Google o refuză oricum și trage în jos restul site-ului. */
+  noindex?: boolean;
 }): Metadata {
   const full = title ? `${title} - ${SITE_NAME}` : SITE_NAME;
   // Un `openGraph` definit pe pagină anulează imaginea moștenită din
@@ -29,6 +31,7 @@ export function pageMeta({
     alternates: { canonical: path },
     openGraph: { type, siteName: SITE_NAME, locale: "ro_RO", url: path, title: full, description, images: [image ?? "/opengraph-image"] },
     twitter: { card: "summary_large_image", title: full, description, images: [image ?? "/twitter-image"] },
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db, safe } from "./lib/db";
 import { tournaments, games, players, teams, teamMembers } from "./lib/db/schema";
-import { eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { getPosts } from "./lib/db/queries/posts";
 import { SITE_URL } from "./lib/site";
 
@@ -48,7 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const gameRows = await safe(db.select({ id: games.id, slug: games.slug }).from(games), []);
-  const gameRoutes: MetadataRoute.Sitemap = gameRows.map((g) => ({
+  // Doar jocurile cu cel puțin un turneu; restul sunt pagini goale (noindex).
+  const gameRoutes: MetadataRoute.Sitemap = gameRows.filter((g) => rows.some((t) => t.gameId === g.id)).map((g) => ({
     url: `${SITE_URL}/jocuri/${g.slug}`,
     lastModified: latest(rows.filter((t) => t.gameId === g.id).map((t) => t.createdAt)),
     changeFrequency: "weekly",
@@ -57,7 +58,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Profilurile și echipele sunt paginile cu nume proprii — exact ce caută lumea.
   const playerRows = await safe(
-    db.select({ slug: players.slug, createdAt: players.createdAt }).from(players).where(isNotNull(players.slug)),
+    db.select({ slug: players.slug, createdAt: players.createdAt }).from(players).where(and(
+      isNotNull(players.slug),
+      // Doar profilurile cu cel puțin un turneu (solo sau prin echipă) — restul sunt noindex.
+      sql`(exists (select 1 from tournament_entries te where te.player_id = ${players.id})
+        or exists (select 1 from team_members tm join tournament_entries te on te.team_id = tm.team_id
+                   where tm.player_id = ${players.id} and tm.status = 'active'))`,
+    )),
     [],
   );
   const playerRoutes: MetadataRoute.Sitemap = playerRows.map((p) => ({

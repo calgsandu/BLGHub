@@ -20,7 +20,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const GAMES = await getGamesMap();
+  const [GAMES, current, past] = await Promise.all([getGamesMap(), getActiveTournaments(), getPastTournaments()]);
   const g = GAMES[slug];
   // layout-ul adaugă deja „- BLG Hub” prin `title.template`.
   if (!g) notFound();
@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `Turnee ${g.name} în Moldova`,
     path: `/jocuri/${slug}`,
     description: `Turnee ${g.name} în Moldova, organizate de BLG Hub: înscrieri deschise, turnee în desfășurare, campioni și clasament.`,
+    // Joc fără niciun turneu = pagină goală; sitemap-ul o sare, asta o scoate și din index.
+    noindex: ![...current, ...past].some((t) => t.gameSlug === slug),
   });
 }
 
