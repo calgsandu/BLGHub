@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BlgIndex } from "../components/BlgIndex";
 import { Leaderboard } from "../components/Leaderboard";
 import { PlayerRanking } from "../components/PlayerRanking";
-import { getGames } from "../lib/db/queries/games";
+import { getGames, getGameSlugsWithTournaments } from "../lib/db/queries/games";
 import { PosterHero, pageArt } from "../components/PosterHero";
 import { pageMeta } from "../lib/seo";
 
@@ -20,7 +20,9 @@ export default async function ClasamentPage({
   searchParams: Promise<{ joc?: string }>;
 }) {
   const { joc } = await searchParams;
-  const games = await getGames();
+  // Tab-uri doar pentru jocurile cu turnee; restul ar arăta un clasament gol.
+  const [all, played] = await Promise.all([getGames(), getGameSlugsWithTournaments()]);
+  const games = all.filter((g) => played.has(g.slug) || g.slug === "cs2");
   const active =
     games.find((g) => g.slug === joc) ?? games.find((g) => g.slug === "cs2") ?? games[0];
 

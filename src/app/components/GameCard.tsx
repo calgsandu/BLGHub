@@ -6,14 +6,16 @@ import { gameArt } from "../lib/steam";
 
 type Props = {
   game: Game;
+  /** Fals pentru jocurile fără turnee: card decorativ, fără link spre o pagină goală. */
+  linked: boolean;
   tx: number;
   ty: number;
   rot: number;
   z: number;
 };
 
-export function GameCard({ game, tx, ty, rot, z }: Props) {
-  const ref = useRef<HTMLAnchorElement | null>(null);
+export function GameCard({ game, linked, tx, ty, rot, z }: Props) {
+  const ref = useRef<HTMLAnchorElement & HTMLDivElement>(null);
   const [tilt, setTilt] = useState<{ x: number; y: number } | null>(null);
 
   const onMove = (e: React.MouseEvent) => {
@@ -53,17 +55,8 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
     "--card-tint": game.tint,
   } as unknown as CSSProperties;
 
-  return (
-    <Link
-      ref={ref}
-      href={`/jocuri/${game.slug}`}
-      className="game-card"
-      style={style}
-      aria-label={`${game.short}: turnee ${game.name}`}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      onClick={onClick}
-    >
+  const inner = (
+    <>
       <div
         className="poster"
         style={{
@@ -76,6 +69,29 @@ export function GameCard({ game, tx, ty, rot, z }: Props) {
       <div className="label">
         <span className="name">{game.short}</span>
       </div>
+    </>
+  );
+
+  if (!linked) {
+    return (
+      <div ref={ref} className="game-card" style={style} aria-hidden onMouseMove={onMove} onMouseLeave={onLeave} onClick={onClick}>
+        {inner}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      ref={ref}
+      href={`/jocuri/${game.slug}`}
+      className="game-card"
+      style={style}
+      aria-label={`${game.short}: turnee ${game.name}`}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      onClick={onClick}
+    >
+      {inner}
     </Link>
   );
 }

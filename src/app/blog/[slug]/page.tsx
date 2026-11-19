@@ -9,6 +9,13 @@ import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../component
 
 export const revalidate = 300;
 
+// Lista goală = nimic la build, fiecare URL se cache-uiește ISR la prima vizită.
+// Fără funcția asta Next 16 randează ruta dinamic la FIECARE cerere (no-store), deci
+// `revalidate` de mai sus era ignorat și Googlebot aștepta după Neon de fiecare dată.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await getPostViewBySlug(slug);

@@ -15,6 +15,13 @@ import { FaceitStatsCard } from "../../cont/FaceitStatsCard";
 
 export const revalidate = 60;
 
+// Lista goală = nimic la build, fiecare URL se cache-uiește ISR la prima vizită.
+// Fără funcția asta Next 16 randează ruta dinamic la FIECARE cerere (no-store), deci
+// `revalidate` de mai sus era ignorat și Googlebot aștepta după Neon de fiecare dată.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);

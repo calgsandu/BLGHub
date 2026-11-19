@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HOME_LINEUP } from "../lib/steam";
-import { getGamesMap } from "../lib/db/queries/games";
+import { getGamesMap, getGameSlugsWithTournaments } from "../lib/db/queries/games";
 import { GamesStage } from "./GamesStage";
 import { HeroVeil } from "./HeroVeil";
 import GlitchText from "./GlitchText";
@@ -21,13 +21,14 @@ const LAYOUT = [
 ];
 
 export async function Hero() {
-  const GAMES = await getGamesMap();
+  const [GAMES, played] = await Promise.all([getGamesMap(), getGameSlugsWithTournaments()]);
   const offset = Math.max(0, Math.floor((LAYOUT.length - HOME_LINEUP.length) / 2));
   const items = HOME_LINEUP.map((id, i) => {
     const cfg = LAYOUT[i + offset];
     const game = GAMES[id];
-    return game && cfg ? { id, game, cfg } : null;
-  }).filter((x): x is { id: string; game: (typeof GAMES)[string]; cfg: (typeof LAYOUT)[number] } => x !== null);
+    // Cardurile fără turnee rămân în evantai (decor), dar nu mai trimit link spre o pagină goală.
+    return game && cfg ? { id, game, cfg, linked: played.has(id) } : null;
+  }).filter((x): x is { id: string; game: (typeof GAMES)[string]; cfg: (typeof LAYOUT)[number]; linked: boolean } => x !== null);
   return (
     <section className="hero-stage">
       {/* Hoisted into <head> by React: .hero-stage::before is the LCP element and
