@@ -76,6 +76,13 @@ const nextConfig: NextConfig = {
         destination: "https://blghub.md/:path*",
         permanent: true,
       },
+      // Idem pentru subdomeniul Netlify (din 2026-12-08 site-ul e pe Netlify).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "blghub.netlify.app" }],
+        destination: "https://blghub.md/:path*",
+        permanent: true,
+      },
     ];
   },
   async headers() {
