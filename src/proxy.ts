@@ -11,7 +11,10 @@ import { auth } from "./app/lib/auth/server";
  *
  * Scoped to /admin (the OAuth callbackURL) so public pages are untouched.
  */
-const neonAuthMiddleware = auth.middleware({ loginUrl: "/autentificare" });
+// Lazy: Netlify evaluates this bundle at deploy time without env vars.
+let neonAuthMiddlewareInstance: ReturnType<typeof auth.middleware> | undefined;
+const neonAuthMiddleware = (request: NextRequest) =>
+  (neonAuthMiddlewareInstance ??= auth.middleware({ loginUrl: "/autentificare" }))(request);
 
 /**
  * Server Actions (e.g. saving the avatar, admin mutations) POST to the same
