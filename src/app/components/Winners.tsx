@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Trophy } from "./Icons";
 import { gameArt } from "../lib/steam";
-import { bgImage, IMG_W } from "../lib/img";
+import { bgImage, bgUrl, IMG_W } from "../lib/img";
 import { formatPrize } from "../lib/tournament/prize";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getPastTournaments } from "../lib/db/queries/tournaments";
@@ -39,12 +39,18 @@ export async function Winners({ gameSlug, title = "Turnee trecute" }: { gameSlug
           // schimbă imaginea și cardul rămâne cu aceeași fotografie generică.
           const poster =
             bgImage(p.imageUrl, IMG_W.poster) ?? bgImage(igSrc, IMG_W.poster) ?? gameArt(g, "poster");
+          const posterSrc = bgUrl(poster);
           const dateStr = p.startsAt
             ? roFormat(p.startsAt, { day: "2-digit", month: "short", year: "numeric" })
             : "—";
+          const alt = `${p.name}${p.winner ? ` — campion ${p.winner}` : ""} (${g?.name ?? p.gameSlug}, BLG Hub Moldova)`;
           return (
             <Link href={`/turnee/${p.slug}`} className="winner-card" key={p.id} style={{ ["--card-tint" as string]: g?.tint } as React.CSSProperties}>
-              <div className="winner-poster" style={{ backgroundImage: poster }} />
+              <div className="winner-poster" style={posterSrc ? undefined : { backgroundImage: poster }}>
+                {posterSrc && (
+                  <img className="card-cover-img" src={posterSrc} alt={alt} loading="lazy" decoding="async" />
+                )}
+              </div>
               <div className="winner-content">
                 <div className="game-row">
                   <span>{g?.short ?? p.gameSlug}</span>

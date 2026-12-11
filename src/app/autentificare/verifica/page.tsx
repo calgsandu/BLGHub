@@ -12,13 +12,13 @@ export default async function VerifyEmailPage({
   const email = Array.isArray(params.email) ? params.email[0] : params.email;
 
   return (
-    <main className="email-status-page">
+    <div className="email-status-page">
       <section className="email-status-card" aria-live="polite">
         <h1>Verifică-ți emailul</h1>
         <p>Ți-am trimis un link de confirmare. Deschide-l pentru a activa accesul complet la cont.</p>
         {email ? <VerificationForm email={email} /> : null}
         <Link href="/autentificare?tab=login">Înapoi la autentificare</Link>
       </section>
-    </main>
+    </div>
   );
 }

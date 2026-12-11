@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { tournamentArt } from "../lib/steam";
+import { bgUrl } from "../lib/img";
 import type { GameView } from "../lib/db/transforms";
 import type { TournamentView } from "../lib/db/queries/tournaments";
 import type { LiveMatchView } from "../lib/db/queries/live";
@@ -32,11 +33,25 @@ export function TournamentCard({
 }) {
   const unit = tn.mode === "solo" ? "jucători" : "echipe";
   const isLive = live.length > 0;
+  const liveHref = live.length === 1 ? `/live/${live[0].matchId}` : "/live";
   const win = checkinWindow({ startsAt: tn.startsAt, checkinOpensAt: null, checkinClosesAt: null });
   const checkinSoon = win && now < win.opensAt && !running;
+  const posterBg = tournamentArt(tn, g, "poster");
+  const posterSrc = bgUrl(posterBg);
+
   return (
     <article className="tnt-card" style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}>
-      <div className="tnt-poster" style={{ backgroundImage: tournamentArt(tn, g, "poster") }} />
+      <div className="tnt-poster" style={posterSrc ? undefined : { backgroundImage: posterBg }}>
+        {posterSrc && (
+          <img
+            className="card-cover-img"
+            src={posterSrc}
+            alt={`${tn.name} — turneu ${g.name} Moldova`}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
       <div className="tnt-top">
         <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
         {isLive && <span className="tnt-pill live">LIVE</span>}
@@ -60,10 +75,10 @@ export function TournamentCard({
         {isLive && (
           <div className="tnt-live-matches">
             {live.slice(0, 2).map((m) => (
-              <div key={m.matchId} className="tnt-live-row">
+              <Link key={m.matchId} href={`/live/${m.matchId}`} className="tnt-live-row">
                 <span className="tnt-live-teams">{m.a} <b>{m.sa}:{m.sb}</b> {m.b}</span>
                 {m.roundLabel && <span className="tnt-live-round">{m.roundLabel}</span>}
-              </div>
+              </Link>
             ))}
           </div>
         )}
@@ -83,7 +98,7 @@ export function TournamentCard({
         )}
 
         {isLive ? (
-          <Link href={`/live/${tn.id}`} className="tnt-cta">Urmărește live →</Link>
+          <Link href={liveHref} className="tnt-cta">Urmărește live →</Link>
         ) : running ? (
           <Link href={`/turnee/${tn.slug}`} className="tnt-cta">Vezi turneul →</Link>
         ) : (

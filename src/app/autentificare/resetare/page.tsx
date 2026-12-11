@@ -12,7 +12,7 @@ export default async function ResetPasswordPage({
   const token = Array.isArray(params.token) ? params.token[0] : params.token;
 
   return (
-    <main className="email-status-page">
+    <div className="email-status-page">
       <section className="email-status-card">
         <h1>Setează o parolă nouă</h1>
         {token ? (
@@ -23,6 +23,6 @@ export default async function ResetPasswordPage({
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

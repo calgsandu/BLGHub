@@ -5,7 +5,8 @@ import {
   getPlayerTeams, getPlayerTournaments,
 } from "../../lib/db/queries/players";
 import { PlayerFace } from "../../components/PlayerFace";
-import { pageMeta, clip, breadcrumbs, abs, JsonLd } from "../../lib/seo";
+import { pageMeta, clip, breadcrumbs, abs, ldImage, JsonLd } from "../../lib/seo";
+import { cdn, IMG_W } from "../../lib/img";
 import { PosterHero, PosterFeature, pageArt } from "../../components/PosterHero";
 import { CountUp } from "../../components/CountUp";
 import { RateRing, WinLossStrip } from "../../components/StatViz";
@@ -25,16 +26,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const player = await getPlayerBySlug(slug);
-  if (!player?.slug) return { title: "Jucător" };
+  if (!player?.slug) notFound();
   const played = await getPlayerTournaments(player.id);
   const tag = player.gamertag ?? player.name;
   const faceit = player.faceitElo != null ? ` FACEIT nivel ${player.faceitSkillLevel ?? "?"}, ${player.faceitElo} ELO.` : "";
   return pageMeta({
-    title: tag,
+    title: `${tag} — profil jucător esports Moldova`,
     path: `/jucatori/${player.slug}`,
     type: "profile",
     description: clip(`${tag}${player.name !== tag ? ` (${player.name})` : ""}, jucător în comunitatea esports BLG Hub din Moldova.${faceit} Echipe, turnee jucate și rezultate.`),
-    image: player.avatarUrl,
+    image: player.avatarUrl ? cdn(player.avatarUrl, IMG_W.social) : null,
     // Profil fără niciun turneu = pagină subțire.
     noindex: played.length === 0,
   });
@@ -108,7 +109,19 @@ export default async function JucatorPage({ params }: { params: Promise<{ slug: 
             "@type": "Person",
             name: player.name,
             ...(player.gamertag && player.gamertag !== player.name ? { alternateName: player.gamertag } : {}),
-            ...(player.avatarUrl ? { image: player.avatarUrl } : {}),
+            ...(player.avatarUrl ? { image: ldImage(player.avatarUrl) } : {}),
+            ...(player.country?.toLowerCase() === "md"
+              ? { nationality: { "@type": "Country", name: "Moldova" } }
+              : {}),
+            ...(playerTeams.length > 0
+              ? {
+                  memberOf: playerTeams.map((t) => ({
+                    "@type": "SportsTeam",
+                    name: t.name,
+                    url: abs(`/echipe/${t.id}`),
+                  })),
+                }
+              : {}),
             url: abs(path),
           },
         },

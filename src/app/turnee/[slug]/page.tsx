@@ -3,7 +3,19 @@ import { notFound } from "next/navigation";
 import { PlaceMedal } from "../../components/Icons";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getTournamentDetail, type TournamentDetailView } from "../../lib/db/queries/tournaments";
-import { pageMeta, clip, breadcrumbs, abs, ldImage, ORG_REF, JsonLd } from "../../lib/seo";
+import { getIndexablePlayerLinks } from "../../lib/db/queries/players";
+import { getIndexableTeamLinks } from "../../lib/db/queries/teams";
+import {
+  pageMeta,
+  clip,
+  breadcrumbs,
+  abs,
+  ldImage,
+  parseOfferFee,
+  resolveEntrantHref,
+  ORG_REF,
+  JsonLd,
+} from "../../lib/seo";
 import { roFormat } from "../../lib/datetime";
 import { formatPrize } from "../../lib/tournament/prize";
 import { getBracketForTournament, getLiveMatches } from "../../lib/db/queries/live";
@@ -12,7 +24,7 @@ import { PosterHero, PosterFeature, pageArt } from "../../components/PosterHero"
 import { TournamentPoster } from "../../components/TournamentPoster";
 import { BracketFull } from "../../components/BracketFull";
 import type { BracketData } from "../../lib/db/schema";
-import { bgImage, cdn, IMG_W } from "../../lib/img";
+import { cdn, IMG_W } from "../../lib/img";
 
 export const revalidate = 60;
 
@@ -29,11 +41,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!tn) notFound(); // în metadata: roboții primesc 404 real, nu 200 + noindex
   const g = (await getGamesMap())[tn.gameSlug];
   return pageMeta({
-    title: tn.name,
+    title: tournamentTitle(tn, g?.name),
     path: `/turnee/${tn.slug}`,
     description: tournamentSummary(tn, g?.name),
-    image: tn.imageUrl ? cdn(tn.imageUrl, IMG_W.social) : null,
+    image: tn.imageUrl ? cdn(tn.imageUrl, IMG_W.social) : `/turnee/${tn.slug}/opengraph-image`,
   });
+}
+
+// „BLG CS2 Cup #1” singur nu spune jocul întreg și nici anul, adică exact ce caută lumea
+// („turneu counter-strike 2 moldova”). Descriptorul intră doar dacă titlul complet,
+// cu „ - BLG Hub”, rămâne sub ~60 de caractere; altfel Google îl taie oricum.
+function tournamentTitle(tn: TournamentDetailView, gameName?: string): string {
+  if (!gameName) return tn.name;
+  const year = tn.startsAt ? `, ${roFormat(tn.startsAt, { year: "numeric" })}` : "";
+  const t = `${tn.name} — turneu ${gameName}${year}`;
+  return t.length <= 54 ? t : tn.name;
 }
 
 // O frază pe care Google o poate afișa ca snippet: joc, format, loc, dată, premiu, campion.
@@ -41,35 +63,97 @@ function tournamentSummary(tn: TournamentDetailView, gameName?: string): string 
   const when = tn.startsAt ? roFormat(tn.startsAt, { day: "numeric", month: "long", year: "numeric" }) : null;
   const prize = formatPrize(tn.prize, "");
   return clip([
-    `Turneu ${gameName ?? "esports"} ${tn.mode === "solo" ? "individual" : "pe echipe"} ${tn.location ? `la ${tn.location}` : "online"}${when ? `, ${when}` : ""}.`,
+    `Turneu ${gameName ?? "esports"} ${tn.mode === "solo" ? "individual" : "pe echipe"} ${tn.location ? `la ${tn.location}` : "online în Moldova"}${when ? `, ${when}` : ""}.`,
     prize && `Fond de premii ${prize}.`,
     tn.winner ? `Campion: ${tn.winner}.` : tn.status !== "past" ? "Înscrieri pe BLG Hub." : "",
     tn.description ?? "",
   ].filter(Boolean).join(" "));
 }
 
-function tournamentJsonLd(tn: TournamentDetailView, gameName?: string) {
+function tournamentJsonLd(
+  tn: TournamentDetailView,
+  gameName: string | undefined,
+  linkOf: (name: string | null | undefined) => string | undefined,
+) {
   const path = `/turnee/${tn.slug}`;
-  const crumbs = breadcrumbs([{ name: "Turnee", path: "/turnee" }, { name: tn.name, path }]);
+  const crumbs = breadcrumbs([
+    { name: "Turnee", path: "/turnee" },
+    ...(gameName ? [{ name: gameName, path: `/jocuri/${tn.gameSlug}` }] : []),
+    { name: tn.name, path },
+  ]);
   // Google cere startDate pentru un eveniment; fără dată rămân doar firimiturile.
   if (!tn.startsAt) return [crumbs];
-  const fee = Number(tn.entryFee?.replace(/[^\d.]/g, "") || NaN);
-  const event = {
+
+  const offerFee = parseOfferFee(tn.entryFee);
+  // Google Events validează mai curat când există și endDate (fereastră de 6h în ziua turneului).
+  const endDate = new Date(tn.startsAt.getTime() + 6 * 3600_000).toISOString();
+  const isChisinau = tn.location ? /chi[șs]in[ăa]u|iziplay/i.test(tn.location) : false;
+
+  const entrantType = tn.mode === "solo" ? "Person" : "SportsTeam";
+  const competitorNames =
+    tn.podium.length > 0
+      ? tn.podium.map((p) => p.name)
+      : tn.winner
+        ? [tn.winner]
+        : [];
+  const competitors = competitorNames.map((name) => {
+    const href = linkOf(name);
+    return {
+      "@type": entrantType,
+      name,
+      ...(href ? { url: abs(href) } : {}),
+    };
+  });
+
+  const images = [
+    ldImage(tn.imageUrl ?? `/turnee/${tn.slug}/opengraph-image`),
+    ...tn.gallery.map((img) => ldImage(img.url)),
+  ];
+
+  const event: Record<string, unknown> = {
     "@type": "SportsEvent",
+    "@id": abs(`${path}#event`),
     name: tn.name,
     url: abs(path),
     description: tn.description ?? tournamentSummary(tn, gameName),
-    sport: gameName,
+    inLanguage: "ro-MD",
+    sport: gameName ?? "Esports",
     startDate: tn.startsAt.toISOString(),
+    endDate,
     eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: tn.location ? "https://schema.org/OfflineEventAttendanceMode" : "https://schema.org/OnlineEventAttendanceMode",
+    eventAttendanceMode: tn.location
+      ? "https://schema.org/OfflineEventAttendanceMode"
+      : "https://schema.org/OnlineEventAttendanceMode",
     location: tn.location
-      ? { "@type": "Place", name: tn.location, address: { "@type": "PostalAddress", streetAddress: tn.location, addressCountry: "MD" } }
+      ? {
+          "@type": "Place",
+          name: tn.location,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: tn.location,
+            ...(isChisinau ? { addressLocality: "Chișinău" } : {}),
+            addressCountry: "MD",
+          },
+        }
       : { "@type": "VirtualLocation", url: abs(path) },
-    ...(tn.imageUrl ? { image: [ldImage(tn.imageUrl)] } : {}),
+    image: [...new Set(images)],
     organizer: ORG_REF,
-    ...(Number.isFinite(fee)
-      ? { offers: { "@type": "Offer", price: fee, priceCurrency: "MDL", url: abs(`${path}/inscriere`), availability: tn.status === "past" || tn.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } }
+    ...(tn.maxSlots ? { maximumAttendeeCapacity: tn.maxSlots } : {}),
+    ...(competitors.length > 0 ? { competitor: competitors } : {}),
+    ...(offerFee?.isFree ? { isAccessibleForFree: true } : {}),
+    ...(offerFee
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: offerFee.price,
+            priceCurrency: offerFee.priceCurrency,
+            url: abs(tn.status === "past" ? path : `${path}/inscriere`),
+            availability:
+              tn.status === "past" || tn.status === "full"
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+          },
+        }
       : {}),
   };
   return [event, crumbs];
@@ -110,20 +194,28 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const tn = await getTournamentDetail(slug);
   if (!tn) notFound();
 
-  const GAMES = await getGamesMap();
+  const [GAMES, dbBracket, liveMatches, playerLinks, teamLinks] = await Promise.all([
+    getGamesMap(),
+    getBracketForTournament(tn.id),
+    getLiveMatches(),
+    getIndexablePlayerLinks(),
+    getIndexableTeamLinks(),
+  ]);
   const g = GAMES[tn.gameSlug];
-  const dbBracket = await getBracketForTournament(tn.id);
   const bracket = tn.bracketData ?? (dbBracket ? { rounds: dbBracket.rounds } : null);
+  const linkOf = (name: string | null | undefined) =>
+    resolveEntrantHref(name, tn.mode, playerLinks, teamLinks);
 
   const unit = tn.mode === "solo" ? "jucători" : "echipe";
   const now = new Date();
-  const liveMatches = await getLiveMatches();
-  const isLive = liveMatches.some((m) => m.tournamentId === tn.id);
+  const tnLive = liveMatches.filter((m) => m.tournamentId === tn.id);
+  const isLive = tnLive.length > 0;
   const running = tn.status !== "past" && (isLive || tn.status === "full" || (tn.startsAt !== null && tn.startsAt <= now));
   const statusLabel = tn.status === "past" ? "încheiat" : isLive ? "live acum" : running ? "în desfășurare" : "înscrieri deschise";
   const occupied = tn.maxSlots && tn.status !== "past" ? await countOccupiedSlots(tn.id) : undefined;
   const podiumByPlace = new Map(tn.podium.map((p) => [p.place, p]));
   const champ = podiumByPlace.get(1);
+  const champName = tn.status === "past" ? champ?.name ?? tn.winner ?? undefined : undefined;
   const run = championRun(tn.bracketData ?? null, tn.winner);
   const showScore = tn.scoreMode !== "winner_only";
   const recapParas = (tn.recap ?? "").split("\n").map((p) => p.trim()).filter(Boolean);
@@ -131,7 +223,9 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const hasAside = tn.podium.length > 0 || (run.length > 0 && !!champ);
 
   // Data, premiul și locurile stau pe poster; aici doar restul, fără celule goale.
-  const facts: { k: string; v: string }[] = [
+  const facts: { k: string; v: string; href?: string }[] = [
+    { k: "Joc", v: g?.name ?? "", href: `/jocuri/${tn.gameSlug}` },
+    { k: "Clasament", v: g ? `Top ${g.short} Moldova` : "", href: tn.gameSlug === "cs2" ? "/clasament" : `/clasament/${tn.gameSlug}` },
     { k: "Format", v: tn.format ?? "" },
     { k: "Taxă", v: tn.entryFee ?? "" },
     { k: "Locație", v: tn.location ?? "" },
@@ -140,7 +234,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
 
   return (
     <article className="tdx" style={{ ["--card-tint" as string]: g?.tint ?? "#6B5797" } as React.CSSProperties}>
-      <JsonLd data={tournamentJsonLd(tn, g?.name)} />
+      <JsonLd data={tournamentJsonLd(tn, g?.name, linkOf)} />
       <PosterHero
         art={pageArt("turnee")}
         title={<Link href="/turnee">← Turnee</Link>}
@@ -153,10 +247,12 @@ export default async function TournamentDetailPage({ params }: { params: Promise
             now={now}
             running={running}
             live={isLive}
+            liveMatchId={tnLive.length === 1 ? tnLive[0].matchId : undefined}
             occupied={occupied}
             headlineAs="h1"
             desc={tn.description}
-            champion={tn.status === "past" ? champ?.name ?? tn.winner ?? undefined : undefined}
+            champion={champName}
+            championHref={linkOf(champName)}
             context={`${g.short}, ${tn.mode === "solo" ? "solo" : "pe echipe"}, ${statusLabel}`}
           />
         ) : (
@@ -172,7 +268,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
             {facts.map((m) => (
               <div key={m.k}>
                 <dt>{m.k}</dt>
-                <dd>{m.v}</dd>
+                <dd>{m.href ? <Link href={m.href}>{m.v}</Link> : m.v}</dd>
               </div>
             ))}
           </dl>
@@ -197,7 +293,16 @@ export default async function TournamentDetailPage({ params }: { params: Promise
                     <div className="tdx-gallery">
                       {tn.gallery.map((img, i) => (
                         <figure className="tdx-shot" key={i}>
-                          <div className="tdx-shot-img" style={{ backgroundImage: bgImage(img.url, IMG_W.poster) }} />
+                          <img
+                            className="tdx-shot-img"
+                            src={cdn(img.url, IMG_W.poster)}
+                            alt={
+                              img.caption ??
+                              `${tn.name} — fotografie din turneul ${g?.name ?? "esports"} BLG Hub Moldova (${i + 1})`
+                            }
+                            loading="lazy"
+                            decoding="async"
+                          />
                           {img.caption && <figcaption>{img.caption}</figcaption>}
                         </figure>
                       ))}
@@ -216,13 +321,25 @@ export default async function TournamentDetailPage({ params }: { params: Promise
                       {[1, 2, 3].map((place) => {
                         const p = podiumByPlace.get(place);
                         if (!p) return null;
-                        return (
-                          <li className={`rk-row is-${place}`} key={place}>
+                        const href = linkOf(p.name);
+                        const rowBody = (
+                          <>
                             <span className="rk-row-rank"><PlaceMedal place={place} size={32} /></span>
                             <span className="rk-row-id">
                               <span className="rk-row-name">{p.name}</span>
                               <span className="rk-sub">{p.detail ?? PLACE_LABEL[place]}</span>
                             </span>
+                          </>
+                        );
+                        return (
+                          <li key={place}>
+                            {href ? (
+                              <Link href={href} className={`rk-row is-${place}`}>
+                                {rowBody}
+                              </Link>
+                            ) : (
+                              <div className={`rk-row is-${place}`}>{rowBody}</div>
+                            )}
                           </li>
                         );
                       })}
@@ -261,7 +378,6 @@ export default async function TournamentDetailPage({ params }: { params: Promise
           <BracketFull bundle={bracket} />
         </section>
       )}
-
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
+import { bgUrl } from "../lib/img";
 
 export type PosterStat = { v: ReactNode; k: ReactNode; tone?: "prize" | "live" };
 
@@ -86,10 +87,15 @@ export function PosterFeature({
   );
 }
 
-/** Cover-ul din dreapta posterului (imagine de fundal, ca restul cardurilor). */
-export function PosterMedia({ image, href }: { image: string; href?: string }) {
-  const el = <span className="ph-cover" style={{ backgroundImage: image }} />;
-  return href ? <Link href={href} tabIndex={-1} aria-hidden>{el}</Link> : el;
+/** Cover-ul din dreapta posterului: `<img>` real cu `alt` pentru Google Images și cititoare. */
+export function PosterMedia({ image, href, alt = "" }: { image: string; href?: string; alt?: string }) {
+  const src = bgUrl(image);
+  const el = src ? (
+    <img className="ph-cover" src={src} alt={alt} decoding="async" />
+  ) : (
+    <span className="ph-cover" style={{ backgroundImage: image }} />
+  );
+  return href ? <Link href={href} tabIndex={-1} aria-hidden={!alt}>{el}</Link> : el;
 }
 
 export const pageArt = (name: string) => `url(/art/page-${name}.webp)`;

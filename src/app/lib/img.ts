@@ -47,6 +47,11 @@ export function bgImage(url: string | null | undefined, width: number): string |
   return url ? `url('${cdn(url, width)}')` : undefined;
 }
 
+/** Extracts the plain URL back out of a `url('...')` CSS string so cards can render real `<img>` tags with `alt`. */
+export function bgUrl(bg: string | undefined): string | undefined {
+  return bg?.match(/^url\(['"]?([^'"]+)['"]?\)$/)?.[1];
+}
+
 /** Rendered widths of the places these images land in, in CSS pixels. */
 export const IMG_W = {
   /** 3:4 card art — tournament cards, game posters. */

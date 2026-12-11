@@ -5,7 +5,8 @@ import { Trophy } from "../../components/Icons";
 import { getTeamById, getTeamCardStats, getTeamMembersDetailed, getTeamTournaments } from "../../lib/db/queries/teams";
 import { PosterHero, PosterFeature, pageArt, type PosterStat } from "../../components/PosterHero";
 import { PlayerFace } from "../../components/PlayerFace";
-import { pageMeta, abs, ORG_REF, JsonLd } from "../../lib/seo";
+import { pageMeta, abs, breadcrumbs, ldImage, ORG_REF, JsonLd } from "../../lib/seo";
+import { cdn, IMG_W } from "../../lib/img";
 import { TeamBadge } from "../../components/TeamBadge";
 
 export const revalidate = 60;
@@ -31,16 +32,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!team) notFound();
   const name = `${team.name}${team.tag ? ` [${team.tag}]` : ""}`;
   const members = await getTeamMembersDetailed(team.id);
-  return {
-    ...pageMeta({
-      title: name,
-      path: `/echipe/${team.id}`,
-      description: `${name}, echipă esports din comunitatea BLG Hub: jucătorii din roster, ELO-ul FACEIT și turneele jucate în Moldova.`,
-      image: team.logoUrl,
-    }),
+  return pageMeta({
+    title: `${name} — echipă esports Moldova`,
+    path: `/echipe/${team.id}`,
+    description: `${name}, echipă esports din comunitatea BLG Hub: jucătorii din roster, ELO-ul FACEIT și turneele jucate în Moldova.`,
+    image: team.logoUrl ? cdn(team.logoUrl, IMG_W.social) : null,
     // O echipă fără jucători activi e o pagină subțire; sitemap-ul o sare deja, asta o scoate și din index.
-    ...(members.some((m) => m.status === "active") ? {} : { robots: { index: false, follow: true } }),
-  };
+    noindex: !members.some((m) => m.status === "active"),
+  });
 }
 
 /** Pagina publică a unei echipe: cine joacă în ea și unde a jucat. */
@@ -66,19 +65,26 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
     <>
       {roster.length > 0 && (
         <JsonLd
-          data={{
-            "@type": "SportsTeam",
-            name: team.name,
-            ...(team.tag ? { alternateName: team.tag } : {}),
-            url: abs(`/echipe/${team.id}`),
-            sport: "Esports",
-            memberOf: ORG_REF,
-            athlete: roster.map((m) => ({
-              "@type": "Person",
-              name: m.gamertag ?? m.name,
-              ...(m.slug ? { url: abs(`/jucatori/${m.slug}`) } : {}),
-            })),
-          }}
+          data={[
+            {
+              "@type": "SportsTeam",
+              name: team.name,
+              ...(team.tag ? { alternateName: team.tag } : {}),
+              ...(team.logoUrl ? { logo: ldImage(team.logoUrl), image: ldImage(team.logoUrl) } : {}),
+              url: abs(`/echipe/${team.id}`),
+              sport: "Esports",
+              memberOf: ORG_REF,
+              athlete: roster.map((m) => ({
+                "@type": "Person",
+                name: m.gamertag ?? m.name,
+                ...(m.slug ? { url: abs(`/jucatori/${m.slug}`) } : {}),
+              })),
+            },
+            breadcrumbs([
+              { name: "Clasament Moldova", path: "/clasament" },
+              { name: team.name, path: `/echipe/${team.id}` },
+            ]),
+          ]}
         />
       )}
       <PosterHero art={pageArt("echipa")} title={<Link href="/clasament">← Clasament</Link>} titleAs="p">

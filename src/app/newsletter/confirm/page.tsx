@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { confirmNewsletterSubscription } from "../../lib/email/newsletter";
 
+export const metadata = {
+  title: "Confirmare abonare",
+  robots: { index: false, follow: false },
+};
+
 type ConfirmationStatus = "confirmed" | "already-confirmed" | "invalid" | "expired" | "unavailable";
 
 const copy: Record<ConfirmationStatus, { title: string; body: string }> = {
@@ -46,12 +51,12 @@ export default async function NewsletterConfirmationPage({
   const message = copy[status];
 
   return (
-    <main className="email-status-page">
+    <div className="email-status-page">
       <section className="email-status-card" aria-live="polite">
         <h1>{message.title}</h1>
         <p>{message.body}</p>
         <Link href="/" className="btn-primary">Înapoi la pagina principală</Link>
       </section>
-    </main>
+    </div>
   );
 }

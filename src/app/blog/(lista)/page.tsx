@@ -1,31 +1,60 @@
 import Link from "next/link";
 import { gameArt } from "../../lib/steam";
-import { bgImage, IMG_W } from "../../lib/img";
+import { bgImage, bgUrl, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPosts } from "../../lib/db/queries/posts";
 import { ArcadeEmpty } from "../../components/ArcadeEmpty";
 import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
-import { pageMeta } from "../../lib/seo";
+import { abs, breadcrumbs, JsonLd, ORG_REF, pageMeta } from "../../lib/seo";
+import { SITE_NAME, SITE_URL } from "../../lib/site";
 
 export const revalidate = 300;
 
 export const metadata = pageMeta({
-  title: "Blog & Recap-uri",
+  title: "Blog & Recap-uri Esports Moldova",
   path: "/blog",
-  description: "Recap-uri de turnee, campioni și știri din esports-ul moldovenesc, scrise de echipa BLG Hub.",
+  description:
+    "Recap-uri de turnee, campioni, interviuri și știri din esports-ul moldovenesc (CS2, EA FC 26, UFC, Clash Royale), scrise de echipa BLG Hub.",
 });
 
 export default async function BlogPage() {
   const [GAMES, posts] = await Promise.all([getGamesMap(), getPosts()]);
   const cover = (p: (typeof posts)[number]) => {
     const g = p.gameSlug ? GAMES[p.gameSlug] : undefined;
-    return { g, bg: bgImage(p.imageUrl, IMG_W.banner) ?? gameArt(g, "banner") };
+    const bg = bgImage(p.imageUrl, IMG_W.banner) ?? gameArt(g, "banner");
+    return { g, bg, src: bgUrl(bg) };
   };
   const [lead, ...rest] = posts;
   const leadCover = lead ? cover(lead) : undefined;
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@type": "Blog",
+            "@id": abs("/blog#blog"),
+            url: abs("/blog"),
+            name: `Blog & Recap-uri — ${SITE_NAME}`,
+            description: "Recap-uri de turnee, campioni și știri din esports-ul din Republica Moldova.",
+            inLanguage: "ro-MD",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            publisher: ORG_REF,
+            ...(posts.length > 0
+              ? {
+                  blogPost: posts.slice(0, 15).map((p) => ({
+                    "@type": "BlogPosting",
+                    headline: p.title,
+                    url: abs(`/blog/${p.slug}`),
+                    datePublished: p.publishedAt,
+                    description: p.excerpt,
+                  })),
+                }
+              : {}),
+          },
+          breadcrumbs([{ name: "Blog", path: "/blog" }]),
+        ]}
+      />
       <PosterHero art={pageArt("blog")} title="Recap-uri & știri">
         {lead && leadCover && (
           <PosterFeature
@@ -33,7 +62,11 @@ export default async function BlogPage() {
             headline={lead.title}
             href={`/blog/${lead.slug}`}
             actions={<Link href={`/blog/${lead.slug}`} className="btn-primary">Citește recap-ul<span className="arrow">→</span></Link>}
-            media={leadCover.bg ? <PosterMedia image={leadCover.bg} href={`/blog/${lead.slug}`} /> : undefined}
+            media={
+              leadCover.bg ? (
+                <PosterMedia image={leadCover.bg} href={`/blog/${lead.slug}`} alt={lead.title} />
+              ) : undefined
+            }
           >
             {lead.excerpt && <p className="ph-desc">{lead.excerpt}</p>}
           </PosterFeature>
@@ -57,10 +90,13 @@ export default async function BlogPage() {
             </div>
             <div className="blog-grid">
               {rest.map((p) => {
-                const { g, bg } = cover(p);
+                const { g, bg, src } = cover(p);
                 return (
                   <Link href={`/blog/${p.slug}`} key={p.id} className="blog-card">
-                    <div className="blog-img" style={{ backgroundImage: bg }}>
+                    <div className="blog-img" style={src ? undefined : { backgroundImage: bg }}>
+                      {src && (
+                        <img className="card-cover-img" src={src} alt={p.title} loading="lazy" decoding="async" />
+                      )}
                       <span className="blog-tag">{p.tag}</span>
                     </div>
                     <div className="blog-body">

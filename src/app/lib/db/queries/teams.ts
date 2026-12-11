@@ -10,6 +10,20 @@ export async function getTeams(): Promise<Team[]> {
   return safe(db.select().from(teams).orderBy(teams.name), []);
 }
 
+export type IndexableTeamLink = { id: number; name: string; tag: string | null };
+
+/** Doar echipele cu cel puțin un membru activ (la fel ca în sitemap.ts). */
+export async function getIndexableTeamLinks(): Promise<IndexableTeamLink[]> {
+  return safe(
+    db
+      .selectDistinct({ id: teams.id, name: teams.name, tag: teams.tag })
+      .from(teams)
+      .innerJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+      .where(eq(teamMembers.status, "active")),
+    [],
+  );
+}
+
 export async function getTeamById(id: number): Promise<Team | undefined> {
   const [row] = await db.select().from(teams).where(eq(teams.id, id));
   return row;

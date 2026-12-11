@@ -68,6 +68,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/inregistrare", destination: "/turnee", permanent: true },
+      // Vechile tab-uri /clasament?joc=<slug> devin rute statice indexabile /clasament/<slug>.
+      {
+        source: "/clasament",
+        has: [{ type: "query", key: "joc", value: "(?<joc>(?!cs2$)[a-z0-9-]+)" }],
+        destination: "/clasament/:joc",
+        permanent: true,
+      },
       // Domeniul Vercel implicit servea o copie 200 a site-ului (vechiul URL de prod din august).
       // Doar acest host fix: preview-urile au alte hosturi și trebuie să rămână accesibile.
       {

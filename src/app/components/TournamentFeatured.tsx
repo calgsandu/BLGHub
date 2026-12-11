@@ -23,7 +23,7 @@ export function TournamentFeatured({ tn, g, badge }: { tn: TournamentView; g: Ga
           {g.short} {tn.mode === "solo" ? "1v1 solo" : "echipe"}
         </span>
         <Link href={`/turnee/${tn.slug}`} className="td-name-link" style={{ textDecoration: "none" }}>
-          <h2>{tn.name}</h2>
+          <h3>{tn.name}</h3>
         </Link>
         {tn.description && <p className="tnt-featured-desc">{tn.description}</p>}
         <div className="tnt-featured-stats">

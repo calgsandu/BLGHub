@@ -58,6 +58,37 @@ export async function getPlayerBySlug(slug: string): Promise<Player | undefined>
   return row;
 }
 
+export type IndexablePlayerLink = {
+  slug: string;
+  name: string;
+  gamertag: string | null;
+  faceitNickname: string | null;
+};
+
+/** Doar jucătorii indexabili (cu cel puțin un turneu jucat, la fel ca în sitemap.ts). */
+export async function getIndexablePlayerLinks(): Promise<IndexablePlayerLink[]> {
+  const rows = await safe(
+    db
+      .select({
+        slug: players.slug,
+        name: players.name,
+        gamertag: players.gamertag,
+        faceitNickname: players.faceitNickname,
+      })
+      .from(players)
+      .where(
+        and(
+          isNotNull(players.slug),
+          sql`(exists (select 1 from tournament_entries te where te.player_id = ${players.id})
+            or exists (select 1 from team_members tm join tournament_entries te on te.team_id = tm.team_id
+                       where tm.player_id = ${players.id} and tm.status = 'active'))`,
+        ),
+      ),
+    [],
+  );
+  return rows.filter((r): r is IndexablePlayerLink => !!r.slug);
+}
+
 export type PlayerTeamView = { id: number; name: string; tag: string | null; role: string };
 
 export async function getPlayerTeams(playerId: number): Promise<PlayerTeamView[]> {

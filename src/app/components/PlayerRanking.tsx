@@ -42,7 +42,9 @@ export async function PlayerRanking({
         <h2 className="ls-title">{title}</h2>
       </div>
       {limit && total > limit && (
-        <Link href={`/clasament?joc=${gameSlug}`} className="ls-ghost-btn">Vezi tot clasamentul →</Link>
+        <Link href={gameSlug === "cs2" ? "/clasament" : `/clasament/${gameSlug}`} className="ls-ghost-btn">
+          Vezi tot clasamentul →
+        </Link>
       )}
     </div>
   ) : null;

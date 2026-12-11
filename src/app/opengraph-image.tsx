@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "BLG Hub";
+export const alt = "BLG Hub (blghub.md) — Turnee Esports în Republica Moldova";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,12 +17,15 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           background: "#07060C",
           backgroundImage:
-            "radial-gradient(ellipse 900px 500px at 50% 50%, rgba(124,58,237,0.35), rgba(7,6,12,0) 70%)",
+            "radial-gradient(ellipse 920px 520px at 50% 45%, rgba(124,58,237,0.38), rgba(7,6,12,0) 72%)",
           position: "relative",
+          color: "#F3F0FF",
+          padding: "56px 72px",
         }}
       >
         {/* scanlines */}
@@ -44,8 +47,42 @@ export default async function Image() {
           <div key={i} style={{ position: "absolute", width: 56, height: 56, ...s }} />
         ))}
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoSrc} alt="" width={620} height={416} />
+        <img src={logoSrc} alt="" width={440} height={296} />
+
+        <div
+          style={{
+            marginTop: 22,
+            fontSize: 38,
+            fontWeight: 700,
+            letterSpacing: "0.04em",
+            textAlign: "center",
+            display: "flex",
+          }}
+        >
+          TURNEE ESPORTS ÎN REPUBLICA MOLDOVA
+        </div>
+
+        <div
+          style={{
+            marginTop: 14,
+            display: "flex",
+            alignItems: "center",
+            gap: 18,
+            fontSize: 22,
+            color: "#C4B5FD",
+            letterSpacing: "0.06em",
+          }}
+        >
+          <span>CS2</span>
+          <span>•</span>
+          <span>EA FC 26</span>
+          <span>•</span>
+          <span>UFC</span>
+          <span>•</span>
+          <span>CLASH ROYALE</span>
+          <span>•</span>
+          <span style={{ color: "#E6B84E" }}>BLGHUB.MD</span>
+        </div>
       </div>
     ),
     size,

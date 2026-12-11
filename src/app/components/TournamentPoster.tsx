@@ -21,7 +21,7 @@ export function untilLabel(start: Date, now: Date): string {
 
 /** Turneul ca erou al posterului: pe /turnee, /jocuri/[slug] și pe pagina lui. */
 export function TournamentPoster({
-  tn, g, now, running, occupied, context, headlineAs = "h2", live = false, desc, champion,
+  tn, g, now, running, occupied, context, headlineAs = "h2", live = false, liveMatchId, desc, champion, championHref,
 }: {
   tn: TournamentView & { imageUrl?: string | null };
   g: GameView;
@@ -31,9 +31,12 @@ export function TournamentPoster({
   context?: string;
   headlineAs?: "h1" | "h2";
   live?: boolean;
+  /** ID-ul meciului live (când există un singur meci activ); altfel trimite la /live, NU la /live/<tournamentId>. */
+  liveMatchId?: number;
   desc?: string | null;
   /** Doar pe turneele încheiate: campionul stă pe poster, nu pierdut mai jos. */
   champion?: string;
+  championHref?: string;
 }) {
   const done = tn.status === "past";
   const unit = tn.mode === "solo" ? "jucători" : "echipe";
@@ -56,8 +59,9 @@ export function TournamentPoster({
   }
 
   const detail = `/turnee/${tn.slug}`;
+  const liveHref = liveMatchId ? `/live/${liveMatchId}` : "/live";
   const cta = done ? null : live ? (
-    <Link href={`/live/${tn.id}`} className="btn-primary">Urmărește live<span className="arrow">→</span></Link>
+    <Link href={liveHref} className="btn-primary">Urmărește live<span className="arrow">→</span></Link>
   ) : running ? (
     headlineAs === "h1" ? null : <Link href={detail} className="btn-primary">Vezi turneul<span className="arrow">→</span></Link>
   ) : (
@@ -75,13 +79,21 @@ export function TournamentPoster({
       href={headlineAs === "h1" ? undefined : detail}
       stats={stats}
       actions={cta}
-      media={art ? <PosterMedia image={art} href={headlineAs === "h1" ? undefined : detail} /> : undefined}
+      media={
+        art ? (
+          <PosterMedia
+            image={art}
+            href={headlineAs === "h1" ? undefined : detail}
+            alt={`${tn.name} — turneu ${g.name} organizat de BLG Hub în Moldova`}
+          />
+        ) : undefined
+      }
     >
       {champion && (
         <p className="ph-champ">
           <Trophy size={32} />
           <span>
-            <b>{champion}</b>
+            <b>{championHref ? <Link href={championHref}>{champion}</Link> : champion}</b>
             <span>{tn.mode === "solo" ? "Campion" : "Echipa campioană"}</span>
           </span>
         </p>

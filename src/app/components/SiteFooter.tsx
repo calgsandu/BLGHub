@@ -4,7 +4,9 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { SOCIALS } from "../lib/social";
 
-export function SiteFooter() {
+export type FooterGameLink = { slug: string; short: string; name: string };
+
+export function SiteFooter({ games = [] }: { games?: FooterGameLink[] }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
   return (
@@ -13,19 +15,26 @@ export function SiteFooter() {
         <div className="ls-footer-grid">
           <div className="ls-footer-brand">
             <Logo variant="stacked" />
-            <p>BLG Hub (blghub) e casa esportului din Republica Moldova. Turnee reale, premii reale, jucători din Chișinău și de oriunde.</p>
+            <p>BLG Hub (blghub.md) e casa esportului din Republica Moldova. Turnee LAN în Chișinău și online, premii reale, clasament FACEIT și comunitate.</p>
           </div>
           <div className="ls-footer-col">
             <p className="ls-footer-h">Competiții</p>
-            <Link href="/turnee">Turnee</Link>
-            <Link href="/clasament">Clasament</Link>
+            <Link href="/turnee">Turnee esports</Link>
+            {games.map((g) => (
+              <Link key={g.slug} href={`/jocuri/${g.slug}`}>
+                Turnee {g.short}
+              </Link>
+            ))}
+            <Link href="/clasament">Clasament Moldova</Link>
+            <Link href="/jucatori">Jucători</Link>
             <Link href="/bracket">Bracket-uri active</Link>
             <Link href="/live">Streamuri live</Link>
-            <Link href="/blog">Recap-uri</Link>
           </div>
           <div className="ls-footer-col">
             <p className="ls-footer-h">BLG Hub</p>
             <Link href="/despre">Despre noi</Link>
+            <Link href="/echipa">Echipa CS2</Link>
+            <Link href="/blog">Recap-uri & blog</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/termeni">Termeni & condiții</Link>
             <Link href="/confidentialitate">Confidențialitate</Link>
@@ -36,6 +45,7 @@ export function SiteFooter() {
             {SOCIALS.map((s) => (
               <a key={s.label} href={s.url} target="_blank" rel="me noreferrer">{s.label}</a>
             ))}
+            <a href="/feed.xml">Flux RSS</a>
           </div>
         </div>
         <div className="ls-footer-legal">

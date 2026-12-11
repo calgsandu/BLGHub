@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+export const metadata = {
+  title: "Pagina nu există (404)",
+  robots: { index: false, follow: true },
+};
+
 export default function NotFound() {
   return (
     <section className="nf-wrap">

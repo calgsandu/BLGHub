@@ -1,5 +1,10 @@
-import { getGamesMap } from "../../lib/db/queries/games";
-import { getActiveTournaments, type TournamentView } from "../../lib/db/queries/tournaments";
+import Link from "next/link";
+import { getGamesMap, getGameSlugsWithTournaments } from "../../lib/db/queries/games";
+import {
+  getActiveTournaments,
+  getPastTournaments,
+  type TournamentView,
+} from "../../lib/db/queries/tournaments";
 import { getLiveMatches } from "../../lib/db/queries/live";
 import { countOccupiedSlots } from "../../lib/db/queries/enrollment";
 import { Winners } from "../../components/Winners";
@@ -7,14 +12,16 @@ import { TournamentEmptyState } from "../../components/TournamentEmptyState";
 import { TournamentCard, isRunning } from "../../components/TournamentCard";
 import { TournamentPoster } from "../../components/TournamentPoster";
 import { PosterHero, pageArt } from "../../components/PosterHero";
-import { pageMeta } from "../../lib/seo";
+import { abs, breadcrumbs, JsonLd, ORG_REF, pageMeta } from "../../lib/seo";
+import { SITE_URL } from "../../lib/site";
 
 export const revalidate = 60;
 
 export const metadata = pageMeta({
-  title: "Turnee esports în Moldova",
+  title: "Turnee esports în Moldova — CS2, EA FC 26, UFC, Clash Royale",
   path: "/turnee",
-  description: "Turnee esports în Moldova: înscrieri deschise, turnee în desfășurare și campionii de până acum. CS2, EA FC 26, UFC și Clash Royale.",
+  description:
+    "Turnee esports LAN în Chișinău și online în Republica Moldova: înscrieri deschise, competiții în desfășurare și arhiva campionilor la CS2, EA FC 26 (FIFA), UFC și Clash Royale.",
 });
 
 type Phase = "active" | "viitoare";
@@ -24,8 +31,12 @@ const phaseOf = (t: TournamentView, liveIds: Set<number>, now: Date): Phase =>
 
 export default async function TurneePage() {
   const now = new Date();
-  const [GAMES, current, liveMatches] = await Promise.all([
-    getGamesMap(), getActiveTournaments(), getLiveMatches(),
+  const [GAMES, playedSlugs, current, past, liveMatches] = await Promise.all([
+    getGamesMap(),
+    getGameSlugsWithTournaments(),
+    getActiveTournaments(),
+    getPastTournaments(),
+    getLiveMatches(),
   ]);
   const liveIds = new Set(liveMatches.map((m) => m.tournamentId));
 
@@ -41,27 +52,79 @@ export default async function TurneePage() {
   }
   const live = (id: number) => liveMatches.filter((m) => m.tournamentId === id);
 
-  // ponytail: cu câteva turnee pe sezon, filtrele de fază ascundeau jumătate din
-  // listă; acum totul e pe o pagină: erou, deschise, în desfășurare, trecute.
-  // Eroul: următorul turneu cu înscrieri deschise; altfel unul care rulează acum.
   const hero = buckets.viitoare[0] ?? buckets.active[0];
   const heroGame = hero ? GAMES[hero.gameSlug] : undefined;
   const heroRunning = hero ? phaseOf(hero, liveIds, now) === "active" : false;
+  const heroLive = hero ? live(hero.id) : [];
   const sections: { phase: Phase; title: string; list: TournamentView[] }[] = [
     { phase: "viitoare", title: "Înscrieri deschise", list: buckets.viitoare.filter((t) => t.id !== hero?.id) },
     { phase: "active", title: "În desfășurare", list: buckets.active.filter((t) => t.id !== hero?.id) },
   ];
 
+  const activeGameHubs = Object.values(GAMES).filter((g) => playedSlugs.has(g.slug));
+  const allListed = [...buckets.viitoare, ...buckets.active, ...past.slice().reverse()].slice(0, 20);
+
   return (
     <>
-      <PosterHero art={pageArt("turnee")} title="Turnee">
+      <JsonLd
+        data={[
+          {
+            "@type": "CollectionPage",
+            "@id": abs("/turnee#page"),
+            url: abs("/turnee"),
+            name: "Turnee esports în Republica Moldova — BLG Hub",
+            inLanguage: "ro-MD",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            ...(allListed.length > 0 ? { mainEntity: { "@id": abs("/turnee#list") } } : {}),
+          },
+          ...(allListed.length > 0
+            ? [
+                {
+                  "@type": "ItemList",
+                  "@id": abs("/turnee#list"),
+                  name: "Turnee esports organizate de BLG Hub în Moldova",
+                  numberOfItems: allListed.length,
+                  itemListElement: allListed.map((t, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    item: {
+                      "@type": "SportsEvent",
+                      name: t.name,
+                      url: abs(`/turnee/${t.slug}`),
+                      sport: GAMES[t.gameSlug]?.name ?? "Esports",
+                      ...(t.startsAt ? { startDate: t.startsAt.toISOString() } : {}),
+                      organizer: ORG_REF,
+                    },
+                  })),
+                },
+              ]
+            : []),
+          breadcrumbs([{ name: "Turnee", path: "/turnee" }]),
+        ]}
+      />
+      <PosterHero
+        art={pageArt("turnee")}
+        title="Turnee"
+        tools={
+          activeGameHubs.length > 0 ? (
+            <nav className="tnt-tabs" aria-label="Turnee pe jocuri">
+              {activeGameHubs.map((g) => (
+                <Link key={g.slug} href={`/jocuri/${g.slug}`} className="tnt-tab">
+                  {g.short}
+                </Link>
+              ))}
+            </nav>
+          ) : undefined
+        }
+      >
         {hero && heroGame && (
           <TournamentPoster
             tn={hero}
             g={heroGame}
             now={now}
             running={heroRunning}
-            live={liveIds.has(hero.id)}
+            live={heroLive.length > 0}
+            liveMatchId={heroLive.length === 1 ? heroLive[0].matchId : undefined}
             occupied={occupied.get(hero.id)}
             context={heroRunning ? undefined : `Următorul turneu, ${heroGame.short} ${hero.mode === "solo" ? "solo" : "pe echipe"}`}
           />
@@ -96,6 +159,30 @@ export default async function TurneePage() {
         ))}
 
         <Winners />
+
+        <section className="ls-section">
+          <div className="ls-head">
+            <h2 className="ls-title">Competiții LAN în Chișinău și online</h2>
+          </div>
+          <div className="post-body">
+            <p>
+              BLG Hub organizează turnee esports în Republica Moldova
+              {past.length > 0 && <> ({past.length} {past.length === 1 ? "ediție încheiată" : "ediții încheiate"}{current.length > 0 ? ` și ${current.length} active` : ""})</>}:
+              competiții offline (LAN) la iziPlay Gaming Club în Chișinău și turnee online pe FACEIT.
+              Rezultatele fiecărui turneu alimentează <Link href="/clasament">clasamentul național</Link> și{" "}
+              <Link href="/jucatori">profilurile jucătorilor</Link>.
+            </p>
+            {activeGameHubs.length > 0 && (
+              <div className="seo-hub-pills">
+                {activeGameHubs.map((g) => (
+                  <Link key={g.slug} href={`/jocuri/${g.slug}`} className="seo-hub-pill">
+                    Turnee {g.name} →
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </>
   );

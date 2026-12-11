@@ -7,8 +7,9 @@ import { CardHoverGlow } from "./components/CardHoverGlow";
 import { SOCIALS } from "./lib/social";
 import { CookieBanner } from "./components/CookieBanner";
 import { RouteProgress } from "./components/RouteProgress";
-import { BRAND_DISAMBIGUATION, FOUNDER, SITE_NAME, SITE_URL } from "./lib/site";
+import { BRAND_DISAMBIGUATION, FOUNDER, FOUNDING_DATE, SITE_NAME, SITE_URL } from "./lib/site";
 import { SITE_DESCRIPTION } from "./lib/seo";
+import { getGames, getGameSlugsWithTournaments } from "./lib/db/queries/games";
 
 // Display: Chakra Petch — squared tech grotesque, the arcade cabinet voice.
 const chakra = Chakra_Petch({
@@ -33,6 +34,8 @@ const DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  category: "esports",
   title: {
     // Just the brand: link previews already print the tagline as the description,
     // so a strapline in the title only repeated it.
@@ -40,6 +43,11 @@ export const metadata: Metadata = {
     template: `%s - ${SITE_NAME}`,
   },
   description: DESCRIPTION,
+  alternates: {
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+    },
+  },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -65,10 +73,18 @@ export const viewport: Viewport = {
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
-// Un singur graf, Organization + WebSite legate prin @id. `alternateName` acopera
-// scrierile pe care le tasteaza lumea in Google (BLG HUB, BLGHUB, blghub) fara sa
-// atinga <title>, ca sa lege query-ul "blghub" de noi si nu de omonimul de pe .app.
-const BRAND_ALIASES = ["BLG Hub Moldova", "BLG HUB", "BLGHUB", "BLGHub", "blghub", "blghub.md"];
+// Un singur graf, Organization + WebSite legate prin @id. `alternateName` acoperă
+// scrierile pe care le tastează lumea în Google și motoarele AI (BLG HUB, BLGHUB, blghub)
+// fără să atingă <title>, ca să lege query-ul „blghub” de noi și nu de omonimul de pe .app.
+const BRAND_ALIASES = [
+  "BLG Hub Moldova",
+  "BLG HUB",
+  "BLGHUB",
+  "BLGHub",
+  "blghub",
+  "blghub.md",
+  "BLG Esports Moldova",
+];
 
 const SITE_JSONLD = {
   "@context": "https://schema.org",
@@ -81,19 +97,40 @@ const SITE_JSONLD = {
       description: DESCRIPTION,
       // Ce ne desparte de celelalte „BLG”: Bilibili Gaming și blghub.app.
       disambiguatingDescription: BRAND_DISAMBIGUATION,
-      // ponytail: foundingDate lipsește intenționat până dă owner-ul data reală.
-      foundingLocation: { "@type": "Place", name: "Chișinău, Moldova" },
+      foundingDate: FOUNDING_DATE,
+      foundingLocation: {
+        "@type": "Place",
+        name: "Chișinău, Republica Moldova",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Chișinău",
+          addressCountry: "MD",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 47.0105,
+          longitude: 28.8638,
+        },
+      },
       founder: { "@type": "Person", name: FOUNDER },
       sport: "Esports",
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-blghub.png`, width: 451, height: 303 },
-      // `logo` e doar pentru knowledge panel. `image` e ce citeste Google cand isi
-      // alege thumbnail-ul din SERP, si vrea patrat/mare - de aia icon-512, nu
-      // logo-blghub.png (451x303, servit la w=256 in navbar).
+      // `logo` e doar pentru knowledge panel. `image` e ce citește Google când își
+      // alege thumbnail-ul din SERP, și vrea pătrat/mare - de aia icon-512, nu
+      // logo-blghub.png (451x303, servit la w=256 în navbar).
       image: `${SITE_URL}/icon-512.png`,
       email: "hello@blghub.md",
-      // Reciproc: fiecare profil de aici trebuie sa aiba blghub.md in bio, altfel
-      // Google nu valideaza legatura si sameAs nu conteaza.
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "hello@blghub.md",
+        url: `${SITE_URL}/contact`,
+        areaServed: "MD",
+        availableLanguage: ["ro", "ru", "en"],
+      },
+      // Reciproc: fiecare profil de aici trebuie să aibă blghub.md în bio, altfel
+      // Google nu validează legătura și sameAs nu contează.
       sameAs: SOCIALS.map((s) => s.url),
       address: {
         "@type": "PostalAddress",
@@ -102,7 +139,24 @@ const SITE_JSONLD = {
       },
       // .md e tratat de Google ca domeniu generic, nu ca țară: Moldova se spune explicit.
       areaServed: { "@type": "Country", name: "Moldova", identifier: "MD" },
-      knowsAbout: ["esports", "turnee gaming", "Counter-Strike 2", "EA SPORTS FC 26", "EA Sports UFC", "Clash Royale"],
+      knowsAbout: [
+        "esports",
+        "esports Moldova",
+        "turnee gaming Chișinău",
+        "Counter-Strike 2",
+        "FACEIT CS2 Moldova",
+        "EA SPORTS FC 26",
+        "FIFA Moldova",
+        "EA Sports UFC",
+        "Clash Royale",
+      ],
+      subOrganization: {
+        "@type": "SportsTeam",
+        "@id": `${SITE_URL}/echipa#team`,
+        name: "BLG Hub CS2",
+        sport: "Counter-Strike 2",
+        url: `${SITE_URL}/echipa`,
+      },
       subjectOf: { "@id": `${SITE_URL}/despre` },
     },
     {
@@ -113,14 +167,26 @@ const SITE_JSONLD = {
       url: SITE_URL,
       inLanguage: "ro-MD",
       publisher: { "@id": ORG_ID },
-      // ponytail: fara SearchAction - nu exista ruta de cautare pe site.
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/jucatori?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
     },
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [allGames, playedSlugs] = await Promise.all([getGames(), getGameSlugsWithTournaments()]);
+  const footerGames = allGames
+    .filter((g) => playedSlugs.has(g.slug))
+    .map((g) => ({ slug: g.slug, short: g.short, name: g.name }));
+
   return (
     <html
       lang="ro-MD"
@@ -135,7 +201,7 @@ export default function RootLayout({
         <CardHoverGlow />
         <SiteNav />
         <main>{children}</main>
-        <SiteFooter />
+        <SiteFooter games={footerGames} />
         <CookieBanner />
       </body>
     </html>

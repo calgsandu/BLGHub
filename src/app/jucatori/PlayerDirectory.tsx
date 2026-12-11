@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
 import { PlayerFace } from "../components/PlayerFace";
 
@@ -21,9 +21,24 @@ export type DirectoryPlayer = {
 // „Stângaciu” găsit și cu „stangaciu”: fără diacritice, fără majuscule.
 const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** Lista de jucători cu căutare pe loc (gamertag, nume, FACEIT) — fără reîncărcarea paginii. */
+/** Lista de jucători cu căutare pe loc (gamertag, nume, FACEIT) — fără a dezactiva ISR-ul paginii pe server. */
 export function PlayerDirectory({ players, initialQuery = "" }: { players: DirectoryPlayer[]; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
+
+  useEffect(() => {
+    if (initialQuery) return;
+    const syncFromUrl = () => {
+      const urlQ = new URLSearchParams(window.location.search).get("q") ?? "";
+      setQuery((prev) => (prev === urlQ ? prev : urlQ));
+    };
+    const id = window.setTimeout(syncFromUrl, 0);
+    window.addEventListener("popstate", syncFromUrl);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("popstate", syncFromUrl);
+    };
+  }, [initialQuery]);
+
   const q = norm(useDeferredValue(query).trim());
   const shown = q
     ? players.filter((p) => [p.tag, p.name, p.faceitNickname ?? ""].some((f) => norm(f).includes(q)))

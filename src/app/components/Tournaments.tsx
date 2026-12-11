@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { tournamentArt } from "../lib/steam";
+import { bgUrl } from "../lib/img";
 import { getGamesMap } from "../lib/db/queries/games";
 import { getActiveTournaments } from "../lib/db/queries/tournaments";
 import { tournamentEnrollmentPath } from "../lib/tournament/registration";
@@ -34,13 +35,25 @@ export async function Tournaments({ limit }: { limit?: number }) {
           const dateStr = tn.startsAt
             ? roFormat(tn.startsAt, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
             : "—";
+          const posterBg = tournamentArt(tn, g, "poster");
+          const posterSrc = bgUrl(posterBg);
           return (
             <article
               key={tn.id}
               className="tnt-card"
               style={{ ["--card-tint" as string]: g.tint } as React.CSSProperties}
             >
-              <div className="tnt-poster" style={{ backgroundImage: tournamentArt(tn, g, "poster") }} />
+              <div className="tnt-poster" style={posterSrc ? undefined : { backgroundImage: posterBg }}>
+                {posterSrc && (
+                  <img
+                    className="card-cover-img"
+                    src={posterSrc}
+                    alt={`${tn.name} — turneu ${g.name} Moldova`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </div>
               <div className="tnt-top">
                 <span className="tnt-game-tag">{g.short} {tn.mode === "solo" ? "solo" : "echipe"}</span>
                 {tn.status === "closing" && <span className="tnt-pill closing">Se închide curând</span>}
