@@ -8,10 +8,10 @@ const TRANSITIONS: Record<RegState, RegState[]> = {
   complete: ["draft", "pending"],
   pending: ["approved", "rejected", "waitlisted"],
   waitlisted: ["approved", "rejected"],
-  approved: ["checked_in", "no_show"],
-  checked_in: [],
+  approved: ["checked_in", "no_show", "rejected"],
+  checked_in: ["rejected"], // a făcut check-in, dar pleacă înainte de start
   no_show: [],
-  rejected: [],
+  rejected: ["approved", "waitlisted"], // adminul se poate răzgândi
 };
 
 export function canTransition(from: RegState, to: RegState): boolean {

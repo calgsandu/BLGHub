@@ -12,13 +12,13 @@ import { TournamentEmptyState } from "../../components/TournamentEmptyState";
 import { TournamentCard, isRunning } from "../../components/TournamentCard";
 import { TournamentPoster } from "../../components/TournamentPoster";
 import { PosterHero, pageArt } from "../../components/PosterHero";
-import { abs, breadcrumbs, JsonLd, ORG_REF, pageMeta } from "../../lib/seo";
+import { abs, breadcrumbs, JsonLd, pageMeta } from "../../lib/seo";
 import { SITE_URL } from "../../lib/site";
 
 export const revalidate = 60;
 
 export const metadata = pageMeta({
-  title: "Turnee esports în Moldova — CS2, EA FC 26, UFC, Clash Royale",
+  title: "Turnee esports în Moldova: CS2, EA FC 26, UFC",
   path: "/turnee",
   description:
     "Turnee esports LAN în Chișinău și online în Republica Moldova: înscrieri deschise, competiții în desfășurare și arhiva campionilor la CS2, EA FC 26 (FIFA), UFC și Clash Royale.",
@@ -87,14 +87,9 @@ export default async function TurneePage() {
                   itemListElement: allListed.map((t, i) => ({
                     "@type": "ListItem",
                     position: i + 1,
-                    item: {
-                      "@type": "SportsEvent",
-                      name: t.name,
-                      url: abs(`/turnee/${t.slug}`),
-                      sport: GAMES[t.gameSlug]?.name ?? "Esports",
-                      ...(t.startsAt ? { startDate: t.startsAt.toISOString() } : {}),
-                      organizer: ORG_REF,
-                    },
+                    // Doar link: un SportsEvent fără `location` e eroare în Search Console.
+                    name: t.name,
+                    url: abs(`/turnee/${t.slug}`),
                   })),
                 },
               ]
@@ -104,7 +99,7 @@ export default async function TurneePage() {
       />
       <PosterHero
         art={pageArt("turnee")}
-        title="Turnee"
+        title="Turnee esports în Moldova"
         tools={
           activeGameHubs.length > 0 ? (
             <nav className="tnt-tabs" aria-label="Turnee pe jocuri">

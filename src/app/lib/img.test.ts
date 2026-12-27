@@ -47,4 +47,9 @@ describe("cdn", () => {
     expect(bgImage(null, 340)).toBeUndefined();
     expect(bgImage("/games/cs2.jpg", 340)).toBe("url('/_next/image?url=%2Fgames%2Fcs2.jpg&w=750&q=75')");
   });
+
+  it("keeps a quote in the url from ending the css string", () => {
+    const css = bgImage("https://x.test/a'); color:red; b\\.jpg", 340)!;
+    expect(css).toBe("url('https://x.test/a%27); color:red; b%5c.jpg')");
+  });
 });

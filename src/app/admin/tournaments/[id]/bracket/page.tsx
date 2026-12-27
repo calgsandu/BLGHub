@@ -23,6 +23,7 @@ import {
   seedByEloAction,
 } from "./actions";
 import { BracketView } from "./BracketView";
+import { requireAdmin } from "../../../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export default async function BracketTab({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; recalc?: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
   const tournamentId = Number(id);
@@ -50,6 +52,10 @@ export default async function BracketTab({
   const shape = fmt && supported ? getEngineShape(fmt.kind) : "tree";
   const champion = deriveStandings(allMatches).champion;
   const hasBracket = allMatches.length > 0;
+  // Un meci trecut automat (un singur participant) nu înseamnă că turneul a început.
+  const started = allMatches.some((m) => (
+    m.status === "live" || (m.status === "done" && m.participants.filter((p) => p.entryId).length > 1)
+  ));
   const entryOptions = entries.map((entry) => ({ id: entry.id, displayName: entry.displayName }));
 
   const ORDER = { live: 0, pending: 1, done: 2 } as const;
@@ -70,7 +76,13 @@ export default async function BracketTab({
           </p>
         </div>
         <div className="adm-actions">
-          {hasBracket && (
+          {started && (
+            <>
+              <DeleteButton action={generateEmptyBracketAction.bind(null, tournamentId, true)} label="Regenerează gol" confirmLabel="Ștergi toate rezultatele?" />
+              <DeleteButton action={generateBracketAction.bind(null, tournamentId, true)} label="Generează automat" confirmLabel="Ștergi toate rezultatele?" />
+            </>
+          )}
+          {hasBracket && !started && (
             <>
               <form action={randomizeBracketSlotsAction.bind(null, tournamentId)}>
                 <button type="submit" className="adm-btn adm-btn-primary">Randomizează sloturile</button>
@@ -114,7 +126,7 @@ export default async function BracketTab({
                       <tr key={entry.id}>
                         <td>{entry.displayName}</td>
                         <td className="col-actions">
-                          <DeleteButton action={removeEntry.bind(null, entry.id, tournamentId)} label="Elimină" />
+                          {!started && <DeleteButton action={removeEntry.bind(null, entry.id, tournamentId)} label="Elimină" confirmLabel="Îl scoți din turneu?" />}
                         </td>
                       </tr>
                     ))}
@@ -202,8 +214,7 @@ export default async function BracketTab({
                 Punctele de clasament se calculează din rezultatele turneului și se scalează după mărimea lui.
                 Recalcularea înlocuiește punctele anterioare.
               </p>
-              {sp.recalc === "err" && <div className="adm-msg adm-msg-err">Recalcularea a eșuat (turneu inexistent).</div>}
-              {sp.recalc && sp.recalc !== "err" && (
+              {sp.recalc && (
                 <div className="adm-msg adm-msg-ok">Ranking recalculat — {sp.recalc} înregistrări jucător actualizate.</div>
               )}
               <form action={recalcRanking.bind(null, t.id)} style={{ margin: "12px 0 24px" }}>

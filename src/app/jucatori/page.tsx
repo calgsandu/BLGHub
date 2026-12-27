@@ -70,7 +70,7 @@ export default async function JucatoriPage() {
       />
       <PosterHero
         art={pageArt("jucatori")}
-        title="Jucătorii BLG"
+        title="Jucători esports din Moldova"
       >
         {leader && (
           <PosterFeature
@@ -105,6 +105,22 @@ export default async function JucatoriPage() {
             points: points.get(p.id) ?? 0,
           }))}
         />
+
+        <section className="ls-section">
+          <div className="ls-head">
+            <h2 className="ls-title">Cum apari în listă</h2>
+          </div>
+          <div className="post-body">
+            <p>
+              Aici sunt jucătorii din Republica Moldova cu profil public pe BLG Hub. Îți faci cont pe blghub.md,
+              îți legi contul FACEIT și te înscrii la un <Link href="/turnee">turneu</Link>, singur sau cu echipa.
+            </p>
+            <p>
+              Profilul arată turneele jucate, echipa, punctele BLG și, pentru CS2, ELO-ul și nivelul FACEIT. Punctele
+              vin din locul ocupat la turnee și intră în <Link href="/clasament">clasamentul Moldovei</Link>.
+            </p>
+          </div>
+        </section>
       </div>
     </>
   );

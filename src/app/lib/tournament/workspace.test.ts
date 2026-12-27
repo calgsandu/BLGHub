@@ -62,10 +62,19 @@ describe("bracket slot assignment helpers", () => {
 
     expect(out).toEqual([
       { matchId: 10, slot: 1, entryId: 1 },
-      { matchId: 10, slot: 2, entryId: 2 },
-      { matchId: 11, slot: 1, entryId: 3 },
+      { matchId: 10, slot: 2, entryId: 3 },
+      { matchId: 11, slot: 1, entryId: 2 },
       { matchId: 11, slot: 2, entryId: null },
     ]);
+  });
+
+  it("never leaves a match empty while another one is full", () => {
+    const slots = [1, 2, 3, 4].flatMap((matchId) => [1, 2].map((slot) => ({ matchId, slot })));
+    for (let i = 0; i < 50; i++) {
+      const out = computeRandomSlotAssignments([1, 2, 3, 4, 5], slots);
+      expect(new Set(out.filter((a) => a.entryId).map((a) => a.matchId)).size).toBe(4);
+      expect(new Set(out.flatMap((a) => a.entryId ?? [])).size).toBe(5);
+    }
   });
 });
 

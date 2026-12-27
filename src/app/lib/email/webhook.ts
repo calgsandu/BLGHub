@@ -1,4 +1,4 @@
-import { eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, lte, or } from "drizzle-orm";
 import { Resend, type WebhookEventPayload } from "resend";
 import {
   emailOutbox,
@@ -10,27 +10,33 @@ import { getEmailConfig } from "./config";
 type ContactProjection = { id: string; email: string; unsubscribed: boolean };
 
 export type WebhookRepository = {
+  isProcessed(svixId: string): Promise<boolean>;
   insertWebhookEvent(input: {
     svixId: string;
     type: string;
     resendEmailId: string | null;
     resendContactId: string | null;
     providerCreatedAt: Date;
-  }): Promise<boolean>;
+  }): Promise<void>;
   updateDelivery(event: WebhookEventPayload): Promise<void>;
   suppressRecipients(emails: string[]): Promise<void>;
   updateContactSubscription(contact: ContactProjection): Promise<void>;
 };
 
 export const databaseWebhookRepository: WebhookRepository = {
+  async isProcessed(svixId) {
+    const { db } = await import("../db");
+    const [row] = await db
+      .select({ id: emailWebhookEvents.id })
+      .from(emailWebhookEvents)
+      .where(eq(emailWebhookEvents.svixId, svixId))
+      .limit(1);
+    return Boolean(row);
+  },
+
   async insertWebhookEvent(input) {
     const { db } = await import("../db");
-    const [inserted] = await db
-      .insert(emailWebhookEvents)
-      .values(input)
-      .onConflictDoNothing({ target: emailWebhookEvents.svixId })
-      .returning({ id: emailWebhookEvents.id });
-    return Boolean(inserted);
+    await db.insert(emailWebhookEvents).values(input).onConflictDoNothing({ target: emailWebhookEvents.svixId });
   },
 
   async updateDelivery(event) {
@@ -50,7 +56,8 @@ export const databaseWebhookRepository: WebhookRepository = {
             : null,
         updatedAt: new Date(event.created_at),
       })
-      .where(eq(emailOutbox.resendEmailId, event.data.email_id));
+      // Evenimentele pot sosi pe sărite: un „sent” întârziat nu acoperă un „bounced”.
+      .where(and(eq(emailOutbox.resendEmailId, event.data.email_id), lte(emailOutbox.updatedAt, new Date(event.created_at))));
   },
 
   async suppressRecipients(emails) {
@@ -87,14 +94,7 @@ export async function projectResendEvent(
   const repo = dependencies.repo ?? databaseWebhookRepository;
   const resendEmailId = "email_id" in event.data ? event.data.email_id : null;
   const resendContactId = "id" in event.data && event.type.startsWith("contact.") ? event.data.id : null;
-  const inserted = await repo.insertWebhookEvent({
-    svixId: metadata.svixId,
-    type: event.type,
-    resendEmailId,
-    resendContactId,
-    providerCreatedAt: new Date(event.created_at),
-  });
-  if (!inserted) return { duplicate: true };
+  if (await repo.isProcessed(metadata.svixId)) return { duplicate: true };
 
   if (event.type.startsWith("email.")) {
     await repo.updateDelivery(event);
@@ -117,6 +117,15 @@ export async function projectResendEvent(
     });
   }
 
+  // Abia la urmă: dacă o scriere de mai sus pică, Resend retrimite evenimentul și
+  // nu trebuie să-l găsească deja bifat. Scrierile se pot repeta fără efect.
+  await repo.insertWebhookEvent({
+    svixId: metadata.svixId,
+    type: event.type,
+    resendEmailId,
+    resendContactId,
+    providerCreatedAt: new Date(event.created_at),
+  });
   return { duplicate: false };
 }
 

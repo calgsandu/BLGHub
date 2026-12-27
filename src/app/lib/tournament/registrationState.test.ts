@@ -13,6 +13,10 @@ describe("canTransition", () => {
     ["waitlisted", "rejected"],
     ["approved", "checked_in"],
     ["approved", "no_show"],
+    ["approved", "rejected"], // retras din turneu de admin
+    ["checked_in", "rejected"], // idem, după check-in
+    ["rejected", "approved"], // adminul s-a răzgândit
+    ["rejected", "waitlisted"], // idem, dar turneul s-a umplut
   ];
   it.each(valid)("permite %s → %s", (from, to) => {
     expect(canTransition(from, to)).toBe(true);
@@ -24,7 +28,8 @@ describe("canTransition", () => {
     ["checked_in", "draft"],
     ["checked_in", "no_show"],
     ["rejected", "pending"],
-    ["rejected", "approved"],
+    ["draft", "rejected"], // netrimisă: nu e nimic de respins
+    ["waitlisted", "waitlisted"], // re-aprobarea nu o mută la coadă
     ["no_show", "checked_in"],
     ["approved", "draft"],
   ];

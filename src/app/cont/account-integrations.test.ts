@@ -43,4 +43,10 @@ describe("account settings integrations", () => {
     expect(linked).toContain('href="/cont/setari#conexiuni"');
     expect(overview).not.toContain("Jucător înregistrat / Moldova");
   });
+
+  it("sends a player without FACEIT from the enrollment to the connections section", () => {
+    for (const page of ["EnrollmentClient.tsx", "join/[token]/page.tsx"]) {
+      expect(read(`turnee/[slug]/inscriere/${page}`)).toContain('href="/cont/setari#conexiuni"');
+    }
+  });
 });

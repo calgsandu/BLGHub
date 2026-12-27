@@ -19,12 +19,12 @@ export function GoogleAuth({ next = "/cont" }: { next?: string }) {
 
   async function signInWithGoogle() {
     setError(null);
-    const { error } = await authClient.signIn.social({
+    const failed = await authClient.signIn.social({
       provider: "google",
       // Mereu prin /cont: doar acolo (și /admin) rulează proxy-ul care schimbă tokenul OAuth.
       callbackURL: next === "/cont" ? "/cont" : `/cont?next=${encodeURIComponent(next)}`,
-    });
-    if (error) setError(error.message ?? "Conectarea cu Google a eșuat.");
+    }).then(({ error }) => Boolean(error), () => true); // refuzurile vin ca excepții
+    if (failed) setError("Conectarea cu Google a eșuat. Încearcă din nou.");
   }
 
   return (

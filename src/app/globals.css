@@ -4542,12 +4542,6 @@ a.prt-tile:hover {
   gap: 20px;
   padding: 32px 0 80px;
 }
-.skel-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 32px 0 80px;
-}
 
 /* ── Route progress bar ────────────────────────────────────── */
 .route-progress {
@@ -5126,7 +5120,7 @@ img.tdx-shot-img { display: block; width: 100%; object-fit: cover; }
 /* Articolul de blog: o singură coloană, aliniată cu titlul din poster. */
 .post-body { max-width: 720px; padding: 8px 0 80px; }
 .post-body p { font-size: 17px; line-height: 1.75; margin: 0 0 20px; color: var(--fg-2); }
-.post-body h3 { font-size: 18px; line-height: 1.4; margin: 32px 0 8px; color: var(--fg-1); }
+.post-body h2, .post-body h3 { font-size: 18px; line-height: 1.4; margin: 32px 0 8px; color: var(--fg-1); }
 .post-body p a { color: var(--fg-1); text-decoration: underline; text-underline-offset: 3px; }
 .post-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 

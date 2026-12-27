@@ -28,12 +28,11 @@ export function eloBonus(elo: number): number {
   return Math.round(elo / 40);
 }
 
-type ElimEntry = { entryId: number; lost: boolean; lastLossRound: number; lastRound: number; wins: number; name: string };
-
 /**
  * Placement (1 = champion) per entryId, derived from finished matches.
  * Table formats use standings rank; elimination formats order by how late an
- * entry was eliminated (champion never loses, so ranks first).
+ * entry was eliminated. Entries knocked out in the same round share a placement:
+ * the two losing semifinalists are both 3rd, not 3rd and 4th by alphabet.
  */
 export function computePlacements(matches: MatchView[], kind: string): Map<number, number> {
   const out = new Map<number, number>();
@@ -53,34 +52,23 @@ export function computePlacements(matches: MatchView[], kind: string): Map<numbe
     return out;
   }
 
-  // Elimination: rank by elimination round (later = better), champion first.
-  const byEntry = new Map<number, ElimEntry>();
-  const ensure = (entryId: number, name: string) => {
-    let e = byEntry.get(entryId);
-    if (!e) {
-      e = { entryId, lost: false, lastLossRound: 0, lastRound: 0, wins: 0, name };
-      byEntry.set(entryId, e);
-    }
-    return e;
-  };
+  // The champion is whoever won the final, not whoever never lost: in double
+  // elimination they may come up from the losers bracket with a loss of their own.
+  const champion = matches.find((m) => m.bracket === "final" && m.status === "done")
+    ?.participants.find((p) => p.isWinner)?.entryId;
+
+  // entryId → last round lost; Infinity = still standing
+  const outIn = new Map<number, number>();
   for (const m of matches) {
     for (const p of m.participants) {
       if (p.entryId == null) continue;
-      const e = ensure(p.entryId, p.name ?? "—");
-      if (m.status === "done") {
-        e.lastRound = Math.max(e.lastRound, m.round);
-        if (p.isWinner) e.wins++;
-        else { e.lost = true; e.lastLossRound = Math.max(e.lastLossRound, m.round); }
-      }
+      const known = outIn.get(p.entryId) ?? Infinity;
+      const lost = m.status === "done" && !p.isWinner && p.entryId !== champion;
+      outIn.set(p.entryId, lost ? Math.max(known === Infinity ? 0 : known, m.round) : known);
     }
   }
-  const ordered = [...byEntry.values()].sort((a, b) => {
-    if (a.lost !== b.lost) return a.lost ? 1 : -1;        // survivors (champion) first
-    if (b.lastLossRound !== a.lastLossRound) return b.lastLossRound - a.lastLossRound; // lost later = better
-    if (b.lastRound !== a.lastRound) return b.lastRound - a.lastRound;
-    if (b.wins !== a.wins) return b.wins - a.wins;
-    return a.name.localeCompare(b.name);
-  });
-  ordered.forEach((e, i) => out.set(e.entryId, i + 1));
+  for (const [entryId, round] of outIn) {
+    out.set(entryId, 1 + [...outIn.values()].filter((other) => other > round).length);
+  }
   return out;
 }

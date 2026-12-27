@@ -6,7 +6,7 @@ import {
   createResendNewsletterContacts,
   type NewsletterContacts,
 } from "./provider";
-import { checkPublicRateLimit } from "./rate-limit";
+import { checkEmailAndIpLimit } from "./rate-limit";
 import { createOpaqueToken, hashOpaqueToken } from "./token";
 import type { EmailKind, EmailQueueInput } from "./types";
 
@@ -117,7 +117,7 @@ export const databaseNewsletterRepository: NewsletterRepository = {
 };
 
 type QueueEmail = <K extends EmailKind>(input: EmailQueueInput<K>) => Promise<{ id: number; inserted: boolean }>;
-type RateLimit = typeof checkPublicRateLimit;
+type RateLimit = typeof checkEmailAndIpLimit;
 
 type NewsletterDependencies = {
   repo?: NewsletterRepository;
@@ -137,17 +137,19 @@ export async function requestNewsletterSubscription(
   if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 320) return { ok: true };
 
   const repo = dependencies.repo ?? databaseNewsletterRepository;
-  const rateLimit = dependencies.rateLimit ?? checkPublicRateLimit;
+  const rateLimit = dependencies.rateLimit ?? checkEmailAndIpLimit;
   const now = dependencies.now ?? new Date();
   const allowed = await rateLimit({
     scope: "newsletter",
-    identifiers: [email, context.ip ?? "unknown"],
+    email,
+    ip: context.ip ?? "unknown",
     now,
   });
   if (!allowed) return { ok: true };
 
   const existing = await repo.findByEmail(email);
-  if (existing?.status === "active") return { ok: true };
+  // „suppressed”: adresa a respins un email sau ne-a raportat ca spam. Nu-i mai scriem.
+  if (existing?.status === "active" || existing?.status === "suppressed") return { ok: true };
 
   const token = (dependencies.createToken ?? createOpaqueToken)();
   const tokenHash = hashOpaqueToken(token);

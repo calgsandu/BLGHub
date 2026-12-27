@@ -9,6 +9,8 @@ const THIRD_PLACE = "Finala mică";
 // or a tournament's stored bracketData.
 type BracketRenderData = { rounds: { label: string; matches: PublicMatch[] }[] };
 
+const isEmpty = (name: string) => name === "?" || name === "TBD" || name === "BYE";
+
 function MatchCard({ m, accent }: { m: PublicMatch; accent?: "live" | "final" }) {
   const numA = typeof m.sa === "number";
   const numB = typeof m.sb === "number";
@@ -17,12 +19,12 @@ function MatchCard({ m, accent }: { m: PublicMatch; accent?: "live" | "final" })
   return (
     <div className={`bk-match ${accent ?? ""}`} style={{ position: "relative" }}>
       <div className="bk-row">
-        <span className={`bk-name ${aWin ? "win" : m.a === "?" || m.a === "TBD" ? "muted" : ""}`}>{m.a}</span>
-        <span className={`bk-score ${m.a === "?" || m.a === "TBD" ? "muted" : ""}`}>{aWin && m.sa === "" ? "✓" : m.sa}</span>
+        <span className={`bk-name ${aWin ? "win" : isEmpty(m.a) ? "muted" : ""}`}>{m.a}</span>
+        <span className={`bk-score ${isEmpty(m.a) ? "muted" : ""}`}>{aWin && m.sa === "" ? "✓" : m.sa}</span>
       </div>
       <div className="bk-row">
-        <span className={`bk-name ${bWin ? "win" : m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{m.b}</span>
-        <span className={`bk-score ${m.b === "?" || m.b === "TBD" ? "muted" : ""}`}>{bWin && m.sb === "" ? "✓" : m.sb}</span>
+        <span className={`bk-name ${bWin ? "win" : isEmpty(m.b) ? "muted" : ""}`}>{m.b}</span>
+        <span className={`bk-score ${isEmpty(m.b) ? "muted" : ""}`}>{bWin && m.sb === "" ? "✓" : m.sb}</span>
       </div>
       {m.live && <span className="bk-live"><span className="pulse" />LIVE</span>}
       {accent === "final" && <span className="bk-trophy"><Trophy size={24} /></span>}

@@ -17,7 +17,6 @@ type SlotView = {
   faceitNickname: string | null;
   faceitElo: number | null;
   faceitLevel: number | null;
-  discord: string | null;
   confirmed: boolean;
   isMe: boolean;
   avatarConfig: unknown;
@@ -99,7 +98,7 @@ export function StartEnrollment({
         <span className="enr-blocked-ico" aria-hidden><ShieldAlert size={22} /></span>
         <h2 className="enr-h">Nu te poți înscrie încă</h2>
         <p>{ineligible}</p>
-        <Link href="/cont?tab=conturi" className="btn-primary btn-faceit">
+        <Link href="/cont/setari#conexiuni" className="btn-primary btn-faceit">
           <FaceitMark />
           Leagă contul FACEIT
         </Link>

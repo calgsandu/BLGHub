@@ -44,7 +44,8 @@ export function createResendEmailProvider(config: EmailConfig = getEmailConfig()
       );
 
       if (response.error || !response.data?.id) {
-        throw new Error("Resend rejected the email request");
+        // Doar codul: mesajul poate conține adrese de email.
+        throw new Error(`Resend rejected the email request (${response.error?.name ?? "no id"})`);
       }
 
       return { id: response.data.id };

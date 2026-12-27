@@ -1,11 +1,11 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import { galleryToText } from "../../lib/admin/gallery";
 import type { Game, TournamentFormat, Player, Team, Tournament } from "../../lib/db/schema";
 import { toLocalInput } from "../../lib/datetime";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function TournamentForm({
   action,
@@ -22,12 +22,12 @@ export function TournamentForm({
   teams: Team[];
   tournament?: Tournament;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
 
   const startsAtDefault = toLocalInput(tournament?.startsAt) || undefined;
 
   return (
-    <form action={formAction} className="adm-form wide adm-card adm-card-pad">
+    <form {...form} className="adm-form wide adm-card adm-card-pad">
       <ErrorMsg state={state} />
 
       <Field label="Nume" name="name" required defaultValue={tournament?.name} />
@@ -160,7 +160,7 @@ export function TournamentForm({
         </div>
       </details>
 
-      <div className="adm-form-actions"><SubmitButton>{tournament ? "Salvează" : "Adaugă turneu"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{tournament ? "Salvează" : "Adaugă turneu"}</SubmitButton></div>
     </form>
   );
 }

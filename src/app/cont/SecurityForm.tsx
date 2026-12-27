@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { authClient } from "../lib/auth/client";
+import { passwordErrorText } from "../lib/auth/password-error";
 
 export function SecurityForm() {
   const [pending, setPending] = useState(false);
@@ -13,7 +14,9 @@ export function SecurityForm() {
     setError(null);
     setOk(false);
 
-    const form = new FormData(e.currentTarget);
+    // React clears e.currentTarget once the handler awaits, so keep the element.
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
     const currentPassword = String(form.get("currentPassword") ?? "");
     const newPassword = String(form.get("newPassword") ?? "");
     const confirmPassword = String(form.get("confirmPassword") ?? "");
@@ -28,22 +31,25 @@ export function SecurityForm() {
     }
 
     setPending(true);
-    const { error: authError } = await authClient.changePassword({ currentPassword, newPassword });
+    // The client throws on a refusal instead of returning it: uncaught, the button would spin forever.
+    const authError = await authClient
+      .changePassword({ currentPassword, newPassword, revokeOtherSessions: true })
+      .then(({ error }) => error, (error: unknown) => error ?? new Error());
     setPending(false);
 
     if (authError) {
-      setError(authError.message ?? "Parola nu a putut fi schimbată.");
+      setError(passwordErrorText(authError));
       return;
     }
     setOk(true);
-    e.currentTarget.reset();
+    formElement.reset();
   }
 
   return (
     <section className="acc-card acc-card-narrow">
       <form onSubmit={handleSubmit}>
         {error && <div className="acc-msg-err">{error}</div>}
-        {ok && <div className="acc-msg-ok">Parola a fost schimbată.</div>}
+        {ok && <div className="acc-msg-ok">Parola a fost schimbată. Celelalte dispozitive au fost deconectate.</div>}
         <div className="form-row">
           <label htmlFor="currentPassword">Parola curentă</label>
           <input id="currentPassword" name="currentPassword" type="password" required placeholder="••••••••" />

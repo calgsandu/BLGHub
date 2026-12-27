@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "./server";
 import { createOrLinkPlayer } from "./player";
 import { getEmailConfig } from "../email/config";
-import { checkPublicRateLimit, type PublicRateLimitScope } from "../email/rate-limit";
+import { logEmailFailure } from "../email/events";
+import { checkEmailAndIpLimit, type PublicRateLimitScope } from "../email/rate-limit";
 import { requestIp } from "../request-ip";
 import { safeNext } from "./next";
 
@@ -12,6 +13,7 @@ export type AuthFormState = { error?: string };
 export type AuthEmailActionState = { error?: string; ok?: true };
 
 const THROTTLED = "Prea multe încercări. Așteaptă câteva minute și reîncearcă.";
+const AUTH_DOWN = "Serviciul de autentificare nu răspunde. Încearcă din nou peste un minut.";
 
 /**
  * Throttles credential endpoints on email + client IP.
@@ -20,14 +22,14 @@ const THROTTLED = "Prea multe încercări. Așteaptă câteva minute și reînce
  * become a site-wide lockout. The trade is a rate limit that lapses exactly while
  * the DB is down; the alternative locks every user out of a working auth service.
  */
-async function allowAuthAttempt(scope: PublicRateLimitScope, email: string): Promise<boolean> {
+async function allowAuthAttempt(
+  scope: PublicRateLimitScope,
+  email: string,
+  perEmail = 8,
+  windowMs = 15 * 60_000,
+): Promise<boolean> {
   try {
-    return await checkPublicRateLimit({
-      scope,
-      identifiers: [email, await requestIp()],
-      limit: 8,
-      windowMs: 15 * 60_000,
-    });
+    return await checkEmailAndIpLimit({ scope, email, ip: await requestIp(), limit: perEmail, windowMs });
   } catch {
     return true;
   }
@@ -48,7 +50,7 @@ export async function signInAction(
 
   const { error } = await auth.signIn.email({ email, password });
   if (error) {
-    return { error: error.message ?? "Email sau parolă greșite." };
+    return { error: (error.status ?? 0) >= 500 ? AUTH_DOWN : "Email sau parolă greșite." };
   }
 
   redirect(safeNext(formData.get("redirect")));
@@ -58,7 +60,7 @@ export async function signUpAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const name = String(formData.get("name") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
@@ -78,16 +80,21 @@ export async function signUpAction(
 
   const { data, error } = await auth.signUp.email({ email, password, name });
   if (error) {
-    return { error: error.message ?? "Înregistrarea a eșuat." };
+    // Does not say which: confirming that an address has an account is a leak.
+    return {
+      error: (error.status ?? 0) >= 500
+        ? AUTH_DOWN
+        : "Contul nu a putut fi creat. Dacă ai deja unul, autentifică-te sau resetează parola.",
+    };
   }
 
-  await createOrLinkPlayer(data.user.id, email, name);
+  await createOrLinkPlayer({ id: data.user.id, email, name });
   const next = safeNext(formData.get("redirect"));
   await auth.sendVerificationEmail({
     email,
     // Prin /cont, ca la Google: acolo proxy-ul Neon Auth pune sesiunea, apoi ?next duce mai departe.
     callbackURL: `${getEmailConfig().siteUrl}/cont${next === "/cont" ? "" : `?next=${encodeURIComponent(next)}`}`,
-  }).catch(() => undefined);
+  }).catch(logEmailFailure);
   redirect(`/autentificare/verifica?email=${encodeURIComponent(email)}`);
 }
 
@@ -99,13 +106,7 @@ export async function requestPasswordResetAction(
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: true };
 
   try {
-    const allowed = await checkPublicRateLimit({
-      scope: "auth-reset",
-      identifiers: [email, await requestIp()],
-      limit: 3,
-      windowMs: 30 * 60_000,
-    });
-    if (allowed) {
+    if (await allowAuthAttempt("auth-reset", email, 3, 30 * 60_000)) {
       await auth.requestPasswordReset({
         email,
         redirectTo: `${getEmailConfig().siteUrl}/autentificare/resetare`,
@@ -145,13 +146,7 @@ export async function resendVerificationAction(
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: true };
 
   try {
-    const allowed = await checkPublicRateLimit({
-      scope: "auth-verification",
-      identifiers: [email, await requestIp()],
-      limit: 3,
-      windowMs: 30 * 60_000,
-    });
-    if (allowed) {
+    if (await allowAuthAttempt("auth-verification", email, 3, 30 * 60_000)) {
       await auth.sendVerificationEmail({
         email,
         callbackURL: `${getEmailConfig().siteUrl}/cont`,

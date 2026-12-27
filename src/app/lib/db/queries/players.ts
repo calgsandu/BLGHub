@@ -23,7 +23,8 @@ export async function getPublicPlayers(search?: string): Promise<Player[]> {
     ? and(base, or(ilike(players.name, `%${q}%`), ilike(players.gamertag, `%${q}%`)))
     : base;
   return safe(
-    db.select().from(players).where(where).orderBy(desc(players.faceitElo), players.name).limit(300),
+    // Postgres pune NULL primul la DESC: fără NULLS LAST, lista începea cu jucătorii fără FACEIT.
+    db.select().from(players).where(where).orderBy(sql`${players.faceitElo} desc nulls last`, players.name).limit(300),
     [],
   );
 }

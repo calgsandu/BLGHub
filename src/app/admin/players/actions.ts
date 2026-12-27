@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { players } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
-import { parseRequired, type ActionState } from "../../lib/admin/validation";
+import { isUniqueViolation, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { freePlayerSlug } from "../../lib/auth/player";
 import { faceitConfigured, getPlayerByNickname } from "../../lib/faceit/client";
 
 function readPlayer(fd: FormData) {
@@ -19,11 +20,18 @@ function readPlayer(fd: FormData) {
   };
 }
 
+/** Un cont ține de un singur jucător; altă eroare nu e a formularului. */
+function taken(e: unknown): ActionState {
+  if (isUniqueViolation(e)) return { error: "Contul e legat deja de alt jucător." };
+  throw e;
+}
+
 export async function createPlayer(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const p = readPlayer(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
-  await db.insert(players).values(p);
+  try { await db.insert(players).values({ ...p, slug: await freePlayerSlug(p.gamertag || p.name) }); }
+  catch (e) { return taken(e); }
   revalidateSite();
   redirect("/admin/players");
 }
@@ -32,7 +40,12 @@ export async function updatePlayer(id: number, _prev: ActionState, fd: FormData)
   await requireAdmin();
   const p = readPlayer(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
-  await db.update(players).set(p).where(eq(players.id, id));
+  const [current] = await db.select({ slug: players.slug }).from(players).where(eq(players.id, id));
+  if (!current) return { error: "Jucătorul nu mai există." };
+  // Adresa publică rămâne aceeași la schimbarea numelui; cine n-are încă, o primește acum.
+  const slug = current.slug ?? await freePlayerSlug(p.gamertag || p.name);
+  try { await db.update(players).set({ ...p, slug }).where(eq(players.id, id)); }
+  catch (e) { return taken(e); }
   revalidateSite();
   redirect("/admin/players");
 }

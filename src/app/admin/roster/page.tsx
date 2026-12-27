@@ -2,11 +2,13 @@ import Link from "next/link";
 import { getRosterMembers } from "../../lib/db/queries/roster";
 import { deleteRosterMember } from "./actions";
 import { DeleteButton } from "../ui";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Echipa BLG" };
 
 export default async function RosterAdmin() {
+  await requireAdmin();
   const rows = await getRosterMembers();
   return (
     <div>

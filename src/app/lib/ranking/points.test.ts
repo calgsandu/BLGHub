@@ -76,6 +76,26 @@ describe("computePlacements (elimination)", () => {
     expect(pl.get(4)).toBeGreaterThan(2);
   });
 
+  it("puts the winner of the final first even if they came up from the losers bracket", () => {
+    const final = m(5, "done", [{ entryId: 1, isWinner: false }, { entryId: 2, isWinner: true }]);
+    const matches: MatchView[] = [
+      m(1, "done", [{ entryId: 1, isWinner: true }, { entryId: 2, isWinner: false }]), // 2 pierde prima dată
+      m(3, "done", [{ entryId: 3, isWinner: false }, { entryId: 2, isWinner: true }]),
+      { ...final, bracket: "final" },
+    ];
+    expect([...computePlacements(matches, "double_elim")].sort((a, b) => a[1] - b[1])).toEqual([[2, 1], [1, 2], [3, 3]]);
+  });
+
+  it("gives the same placement to entries knocked out in the same round", () => {
+    const matches: MatchView[] = [
+      m(1, "done", [{ entryId: 1, isWinner: true }, { entryId: 4, isWinner: false }]),
+      m(1, "done", [{ entryId: 2, isWinner: true }, { entryId: 3, isWinner: false }]),
+      m(2, "done", [{ entryId: 1, isWinner: true }, { entryId: 2, isWinner: false }]),
+    ];
+    const pl = computePlacements(matches, "single_elim");
+    expect([pl.get(3), pl.get(4)]).toEqual([3, 3]);
+  });
+
   it("returns empty for no matches", () => {
     expect(computePlacements([], "single_elim").size).toBe(0);
   });

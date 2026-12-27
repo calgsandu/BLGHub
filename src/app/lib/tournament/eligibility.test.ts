@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkEligibility } from "./eligibility";
+import { checkEligibility, rosterClosedError } from "./eligibility";
 
 const player = (over: Partial<{ faceitId: string | null; faceitSkillLevel: number | null }> = {}) => ({
   faceitId: "abc",
@@ -27,5 +27,17 @@ describe("checkEligibility", () => {
     expect(
       checkEligibility({ requireFaceitLinked: false, minFaceitLevel: 3 }, player({ faceitId: null, faceitSkillLevel: null })),
     ).toMatch(/FACEIT/);
+  });
+});
+
+describe("rosterClosedError", () => {
+  const now = new Date("2026-12-26T18:00:00Z");
+  it("deschis cât timp turneul nu s-a încheiat și rosterele nu sunt blocate", () => {
+    expect(rosterClosedError({ status: "open", rosterLockAt: null }, now)).toBeNull();
+    expect(rosterClosedError({ status: "full", rosterLockAt: new Date("2026-12-26T19:00:00Z") }, now)).toBeNull();
+  });
+  it("închis după turneu sau după blocarea rosterelor", () => {
+    expect(rosterClosedError({ status: "past", rosterLockAt: null }, now)).toMatch(/încheiat/);
+    expect(rosterClosedError({ status: "open", rosterLockAt: new Date("2026-12-26T17:00:00Z") }, now)).toMatch(/blocate/);
   });
 });

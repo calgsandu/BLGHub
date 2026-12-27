@@ -1,7 +1,7 @@
 "use server";
 import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { teams, teamMembers } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
@@ -48,8 +48,14 @@ export async function deleteTeam(id: number): Promise<void> {
 export async function setTeamMembers(teamId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const ids = fd.getAll("playerId").map((v) => Number(v)).filter((n) => Number.isInteger(n));
-  await db.delete(teamMembers).where(eq(teamMembers.teamId, teamId));
-  if (ids.length) await db.insert(teamMembers).values(ids.map((playerId) => ({ teamId, playerId })));
+  // Cine rămâne își păstrează rolul (căpitan, rezervă) și starea invitației.
+  await db.delete(teamMembers).where(and(
+    eq(teamMembers.teamId, teamId),
+    ids.length ? notInArray(teamMembers.playerId, ids) : undefined,
+  ));
+  if (ids.length) {
+    await db.insert(teamMembers).values(ids.map((playerId) => ({ teamId, playerId }))).onConflictDoNothing();
+  }
   revalidateSite();
   return { ok: true };
 }

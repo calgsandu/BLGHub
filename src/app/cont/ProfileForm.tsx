@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
 import { updateProfile, type ProfileActionState } from "./actions";
+import { useFormAction } from "../lib/use-form-action";
 
 export function ProfileForm({
   email, name, phone, discord,
@@ -11,17 +11,17 @@ export function ProfileForm({
   phone: string | null;
   discord: string | null;
 }) {
-  const [state, formAction, pending] = useActionState<ProfileActionState, FormData>(updateProfile, {});
+  const [state, form, pending] = useFormAction<ProfileActionState>(updateProfile, {});
 
   return (
     <section className="acc-card acc-card-narrow">
-      <form action={formAction}>
+      <form {...form}>
         {state.error && <div className="acc-msg-err">{state.error}</div>}
         {state.ok && <div className="acc-msg-ok">Profil salvat.</div>}
         <div className="form-grid-2">
           <div className="form-row">
             <label htmlFor="name">Nume afișat</label>
-            <input id="name" name="name" type="text" required defaultValue={name} maxLength={80} />
+            <input id="name" name="name" type="text" required defaultValue={name} maxLength={60} />
           </div>
           <div className="form-row">
             <label htmlFor="email-ro">Email</label>
@@ -31,11 +31,11 @@ export function ProfileForm({
         <div className="form-grid-2">
           <div className="form-row">
             <label htmlFor="phone">Telefon</label>
-            <input id="phone" name="phone" type="tel" defaultValue={phone ?? ""} placeholder="+373 6X XXX XXX" />
+            <input id="phone" name="phone" type="tel" maxLength={30} defaultValue={phone ?? ""} placeholder="+373 6X XXX XXX" />
           </div>
           <div className="form-row">
             <label htmlFor="discord">Discord</label>
-            <input id="discord" name="discord" type="text" defaultValue={discord ?? ""} placeholder="username" />
+            <input id="discord" name="discord" type="text" maxLength={40} defaultValue={discord ?? ""} placeholder="username" />
           </div>
         </div>
         <p className="acc-form-note">Emailul de autentificare nu poate fi schimbat aici — contactează un admin.</p>

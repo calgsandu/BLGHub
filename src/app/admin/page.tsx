@@ -6,6 +6,7 @@ import { getPlayers } from "../lib/db/queries/players";
 import { getTeams } from "../lib/db/queries/teams";
 import { getActiveTournaments, getPastTournaments } from "../lib/db/queries/tournaments";
 import { CountUp } from "./CountUp";
+import { requireAdmin } from "../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminDashboard() {
+  await requireAdmin();
   const [games, formats, players, teams, active, past] = await Promise.all([
     getGames(), getFormats(), getPlayers(), getTeams(), getActiveTournaments(), getPastTournaments(),
   ]);

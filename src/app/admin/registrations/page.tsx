@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getRegistrations } from "../../lib/db/queries/registrations";
 import { CloseCheckinButton } from "./CloseCheckinButton";
 import { roFormat } from "../../lib/datetime";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Înscrieri" };
@@ -21,6 +22,7 @@ export default async function RegistrationsAdmin({
 }: {
   searchParams: Promise<{ status?: "pending" | "approved" | "rejected" }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const rows = await getRegistrations(sp.status);
   const tabs: { key?: "pending" | "approved" | "rejected"; label: string }[] = [

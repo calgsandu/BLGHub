@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { contactMessages } from "../db/schema";
 import { getEmailConfig } from "./config";
 import { enqueueEmail } from "./outbox";
-import { checkPublicRateLimit } from "./rate-limit";
+import { checkEmailAndIpLimit } from "./rate-limit";
 import type { EmailKind, EmailQueueInput } from "./types";
 import { CONTACT_TOPICS } from "./contact-constants";
 
@@ -58,7 +58,7 @@ type QueueEmail = <K extends EmailKind>(input: EmailQueueInput<K>) => Promise<{ 
 type ContactDependencies = {
   repo?: ContactRepository;
   queue?: QueueEmail;
-  rateLimit?: typeof checkPublicRateLimit;
+  rateLimit?: typeof checkEmailAndIpLimit;
   now?: Date;
   contactTo?: string;
 };
@@ -91,10 +91,11 @@ export async function submitContactMessage(
   if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
 
   const now = dependencies.now ?? new Date();
-  const rateLimit = dependencies.rateLimit ?? checkPublicRateLimit;
+  const rateLimit = dependencies.rateLimit ?? checkEmailAndIpLimit;
   const allowed = await rateLimit({
     scope: "contact",
-    identifiers: [value.email, context.ip ?? "unknown"],
+    email: value.email,
+    ip: context.ip ?? "unknown",
     limit: 3,
     windowMs: 30 * 60_000,
     now,

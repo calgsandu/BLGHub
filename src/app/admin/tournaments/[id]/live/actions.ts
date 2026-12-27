@@ -5,7 +5,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../../../lib/db/index";
 import { matches, matchParticipants, commentary } from "../../../../lib/db/schema";
 import { requireAdmin } from "../../../../lib/auth/session";
-import { recordMatchResult } from "../../../../lib/tournament/service";
+import { recordMatchResult, reopenMatch } from "../../../../lib/tournament/service";
+import { youtubeIdFromUrl } from "../../../../lib/tournament/live";
 import { parseRequired, type ActionState } from "../../../../lib/admin/validation";
 
 function rp(tournamentId: number) {
@@ -62,6 +63,16 @@ export async function declareWinner(matchId: number, tournamentId: number, slot:
   return { ok: true };
 }
 
+/** Rezultat trecut greșit: meciul se redeschide cu scorul lui, cât timp următorul n-a început. */
+export async function reopenMatchAction(matchId: number, tournamentId: number, _prev: ActionState): Promise<ActionState> {
+  await requireAdmin();
+  const res = await reopenMatch(matchId);
+  if (!res.ok) return { error: res.error };
+  rp(tournamentId);
+  revalidateSite();
+  return {};
+}
+
 export async function setMatchLive(matchId: number, tournamentId: number, live: boolean): Promise<void> {
   await requireAdmin();
   const [m] = await db.select({ status: matches.status }).from(matches).where(eq(matches.id, matchId));
@@ -73,6 +84,7 @@ export async function setMatchLive(matchId: number, tournamentId: number, live: 
 export async function setMatchStream(matchId: number, tournamentId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const url = (fd.get("streamUrl") as string | null)?.trim() ?? "";
+  if (url && !youtubeIdFromUrl(url)) return { error: "Site-ul arată doar streamuri YouTube. Pune un link youtube.com sau youtu.be." };
   await db.update(matches).set({ streamUrl: url || null }).where(eq(matches.id, matchId));
   rp(tournamentId);
   return { ok: true };
@@ -82,7 +94,7 @@ export async function addCommentary(matchId: number, tournamentId: number, _prev
   await requireAdmin();
   const body = parseRequired(fd, "body");
   if (!body) return { error: "Scrie un comentariu." };
-  const kind = (parseRequired(fd, "kind") || "info") as "info" | "score" | "highlight";
+  const kind = (["score", "highlight"] as const).find((k) => k === parseRequired(fd, "kind")) ?? "info";
   await db.insert(commentary).values({ matchId, body, kind, author: "Admin" });
   rp(tournamentId);
   return { ok: true };

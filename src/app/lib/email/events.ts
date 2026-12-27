@@ -1,3 +1,4 @@
+import { checkinWindow } from "../tournament/checkin";
 import { getEmailConfig } from "./config";
 import { enqueueEmail } from "./outbox";
 import {
@@ -7,6 +8,13 @@ import {
 import type { EmailKind, EmailQueueInput } from "./types";
 import { eq } from "drizzle-orm";
 import { registrations, tournaments } from "../db/schema";
+
+/** Emailul nu oprește acțiunea, dar un eșec tăcut ar ascunde un env greșit sau o coadă picată. */
+export function logEmailFailure(error: unknown): void {
+  // Mesajul Drizzle conține parametrii (email, nume); cauza Postgres nu.
+  const e = error as Error & { cause?: Error };
+  console.error("[email] nu a intrat în coadă:", (e.cause ?? e).message);
+}
 
 type QueueEmail = <K extends EmailKind>(input: EmailQueueInput<K>) => Promise<{ id: number; inserted: boolean }>;
 
@@ -92,6 +100,7 @@ export async function loadRegistrationEmailContext(
       tournamentName: tournaments.name,
       tournamentSlug: tournaments.slug,
       startsAt: tournaments.startsAt,
+      checkinOpensAt: tournaments.checkinOpensAt,
       checkinClosesAt: tournaments.checkinClosesAt,
       waitlistPosition: registrations.waitlistPosition,
       rejectReason: registrations.rejectReason,
@@ -115,7 +124,7 @@ export async function loadRegistrationEmailContext(
     tournamentUrl: `${config.siteUrl}/turnee/${row.tournamentSlug}`,
     startsAt: row.startsAt,
     checkinUrl: `${config.siteUrl}/turnee/${row.tournamentSlug}/inscriere`,
-    checkinClosesAt: row.checkinClosesAt,
+    checkinClosesAt: checkinWindow(row)?.closesAt ?? null,
     waitlistPosition: row.waitlistPosition,
     rejectReason: row.rejectReason,
     eventVersion: (row.checkedInAt ?? row.reviewedAt ?? row.createdAt).toISOString(),

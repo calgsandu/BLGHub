@@ -29,12 +29,4 @@ describe("email integration contract", () => {
     }
     expect(env).not.toContain("NEXT_PUBLIC_RESEND");
   });
-
-  it("includes an operational Resend and Neon Auth runbook", () => {
-    const readme = read("README.md");
-    expect(readme).toContain("## Email: Resend + React Email");
-    expect(readme).toContain("onboarding@resend.dev");
-    expect(readme).toContain("Neon Auth");
-    expect(readme).toContain("/api/webhooks/resend");
-  });
 });

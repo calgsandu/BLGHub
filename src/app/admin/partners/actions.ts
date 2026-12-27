@@ -27,6 +27,7 @@ export async function createPartner(_prev: ActionState, fd: FormData): Promise<A
   await requireAdmin();
   const p = readPartner(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
+  if (p.url && !/^https?:\/\//i.test(p.url)) return { error: "Linkul trebuie să înceapă cu https://" };
   await db.insert(partners).values(p);
   revalidateSite();
   redirect("/admin/partners");
@@ -36,6 +37,7 @@ export async function updatePartner(id: number, _prev: ActionState, fd: FormData
   await requireAdmin();
   const p = readPartner(fd);
   if (!p.name) return { error: "Numele este obligatoriu." };
+  if (p.url && !/^https?:\/\//i.test(p.url)) return { error: "Linkul trebuie să înceapă cu https://" };
   await db.update(partners).set(p).where(eq(partners.id, id));
   revalidateSite();
   redirect("/admin/partners");

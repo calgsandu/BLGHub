@@ -14,7 +14,8 @@ export async function getRegistrations(
     .innerJoin(tournaments, eq(registrations.tournamentId, tournaments.id))
     .orderBy(desc(registrations.createdAt));
   return rows
-    .filter((r) => !status || r.reg.status === status)
+    // Drafturile au tot status "pending", dar echipa nu le-a trimis: apar doar la „Toate”.
+    .filter((r) => !status || (r.reg.status === status && !["draft", "complete"].includes(r.reg.state)))
     .map((r) => ({ ...(r.reg as Registration), tournamentName: r.tournamentName }));
 }
 

@@ -3,11 +3,13 @@ import { getPlayers } from "../../lib/db/queries/players";
 import { deletePlayer, syncAllPlayersFaceit } from "./actions";
 import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Jucători" };
 
 export default async function PlayersAdmin({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const rows = await getPlayers();
   return (

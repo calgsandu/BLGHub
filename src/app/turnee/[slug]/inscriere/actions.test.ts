@@ -34,7 +34,9 @@ vi.mock("../../../lib/db/queries/enrollment", () => ({
   submitEnrollment,
   withdrawEnrollment,
 }));
+vi.mock("../../../lib/email/rate-limit", () => ({ checkPublicRateLimit: vi.fn(async () => true) }));
 vi.mock("../../../lib/email/events", () => ({
+  logEmailFailure: vi.fn(),
   queueRegistrationEvent,
   loadRegistrationEmailContext,
   queueRegistrationEventFromContext,
@@ -56,7 +58,7 @@ beforeEach(() => {
 // ponytail: validation-logic unit check, no DB
 describe("startEnrollment validation", () => {
   it("ensures the authenticated user has a linked player before enrollment", async () => {
-    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One" });
+    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One", emailVerified: true });
     createOrLinkPlayer.mockResolvedValue(77);
     getPlayerByUserId.mockResolvedValue(null);
 
@@ -67,13 +69,13 @@ describe("startEnrollment validation", () => {
       rulesAccepted: true,
     });
 
-    expect(createOrLinkPlayer).toHaveBeenCalledWith("auth-1", "player@example.com", "Player One");
+    expect(createOrLinkPlayer).toHaveBeenCalledWith(expect.objectContaining({ id: "auth-1", emailVerified: true }));
     expect(getPlayerByUserId).toHaveBeenCalledWith("auth-1");
     expect(res).toEqual({ error: "Profilul nu a putut fi găsit." });
   });
 
   it("rejects when rulesAccepted is false", async () => {
-    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One" });
+    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One", emailVerified: true });
     createOrLinkPlayer.mockResolvedValue(77);
     getPlayerByUserId.mockResolvedValue({ id: 77, faceitId: null, faceitSkillLevel: null });
 
@@ -87,12 +89,12 @@ describe("startEnrollment validation", () => {
 describe("enrollment email events", () => {
   const view = {
     registration: { id: 31, state: "pending" },
-    tournament: { slug: "blg-cup" },
+    tournament: { slug: "blg-cup", status: "open", rosterLockAt: null },
     slots: [],
   };
 
   beforeEach(() => {
-    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One" });
+    requireUser.mockResolvedValue({ id: "auth-1", email: "player@example.com", name: "Player One", emailVerified: true });
     createOrLinkPlayer.mockResolvedValue(77);
     getPlayerByUserId.mockResolvedValue({ id: 77 });
     getEnrollmentForUser.mockResolvedValue(view);
@@ -128,5 +130,21 @@ describe("enrollment email events", () => {
     expect(loadRegistrationEmailContext.mock.invocationCallOrder[0]).toBeLessThan(
       withdrawEnrollment.mock.invocationCallOrder[0],
     );
+  });
+
+  it("keeps the organizers' decision: a rejected or no-show enrollment cannot be deleted and redone", async () => {
+    const { withdrawMyEnrollment } = await import("./actions");
+    for (const state of ["rejected", "no_show", "approved", "checked_in"]) {
+      getEnrollmentForUser.mockResolvedValue({ ...view, registration: { id: 31, state } });
+      expect((await withdrawMyEnrollment({}, { tournamentId: 8 })).error).toBeTruthy();
+    }
+    expect(withdrawEnrollment).not.toHaveBeenCalled();
+  });
+
+  it("does not submit a roster after the tournament is over", async () => {
+    getEnrollmentForUser.mockResolvedValue({ ...view, tournament: { ...view.tournament, status: "past" } });
+    const { submitMyEnrollment } = await import("./actions");
+    expect((await submitMyEnrollment({}, { tournamentId: 8 })).error).toMatch(/încheiat/);
+    expect(submitEnrollment).not.toHaveBeenCalled();
   });
 });

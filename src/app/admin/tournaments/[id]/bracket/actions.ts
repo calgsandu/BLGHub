@@ -7,13 +7,14 @@ import {
   finalizeBracketSlots,
   generateBracket,
   generateEmptyBracket,
+  hasPlayedMatches,
   moveEntryToSlot,
   randomizeBracketSlots,
   recordLobbyResult,
 } from "../../../../lib/tournament/service";
 import { type ActionState } from "../../../../lib/admin/validation";
 import { seedByElo } from "../../../../lib/tournament/seeding";
-import { db } from "../../../../lib/db/index";
+import { db, writeAll } from "../../../../lib/db/index";
 import { players, teamMembers, tournamentEntries } from "../../../../lib/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
 
@@ -56,9 +57,9 @@ export async function seedByEloAction(tournamentId: number): Promise<void> {
       : (e.playerId != null ? (soloElos.get(e.playerId) ?? null) : null);
     return { entryId: e.id, avgElo: avg };
   }));
-  for (const s of seeded) {
-    await db.update(tournamentEntries).set({ seed: s.seed }).where(eq(tournamentEntries.id, s.entryId));
-  }
+  await writeAll(seeded.map((s) => (
+    db.update(tournamentEntries).set({ seed: s.seed }).where(eq(tournamentEntries.id, s.entryId))
+  )));
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   revalidateSite();
   redirect(base);
@@ -82,8 +83,17 @@ export async function recordLobbyAction(
   return { ok: true };
 }
 
-export async function generateBracketAction(tournamentId: number): Promise<void> {
+/** Regenerarea șterge tot ce s-a jucat: doar din butonul care întreabă întâi. */
+async function refuseToWipe(tournamentId: number, wipe: unknown): Promise<void> {
+  // Fără al doilea parametru, un formular pune aici FormData, deci comparația e strictă.
+  if (wipe === true || !(await hasPlayedMatches(tournamentId))) return;
+  const error = "Turneul are deja rezultate. Reîncarcă pagina dacă vrei să le ștergi.";
+  redirect(`/admin/tournaments/${tournamentId}/bracket?error=${encodeURIComponent(error)}`);
+}
+
+export async function generateBracketAction(tournamentId: number, wipe?: unknown): Promise<void> {
   await requireAdmin();
+  await refuseToWipe(tournamentId, wipe);
   const res = await generateBracket(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);
@@ -91,8 +101,9 @@ export async function generateBracketAction(tournamentId: number): Promise<void>
   redirect(base);
 }
 
-export async function generateEmptyBracketAction(tournamentId: number): Promise<void> {
+export async function generateEmptyBracketAction(tournamentId: number, wipe?: unknown): Promise<void> {
   await requireAdmin();
+  await refuseToWipe(tournamentId, wipe);
   const res = await generateEmptyBracket(tournamentId);
   const base = `/admin/tournaments/${tournamentId}/bracket`;
   if (!res.ok) redirect(`${base}?error=${encodeURIComponent(res.error)}`);

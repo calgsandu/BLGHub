@@ -4,8 +4,10 @@ import { getPlayers } from "../../../lib/db/queries/players";
 import { TeamForm } from "../TeamForm";
 import { MembersForm } from "../MembersForm";
 import { updateTeam, setTeamMembers } from "../actions";
+import { requireAdmin } from "../../../lib/auth/session";
 export const dynamic = "force-dynamic";
 export default async function EditTeam({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const team = await getTeamById(Number(id));
   if (!team) notFound();

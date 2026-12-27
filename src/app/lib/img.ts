@@ -44,7 +44,8 @@ export function cdn(url: string, width: number): string {
 /** `background-image` value for an optional url, resized on the way out. */
 export function bgImage(url: string | null | undefined, width: number): string | undefined {
   // Quoted: an optimizer URL carries `?`, `&` and `=`, and bare url() is picky.
-  return url ? `url('${cdn(url, width)}')` : undefined;
+  // A quote or backslash in the URL would end the string and leak into the style.
+  return url ? `url('${cdn(url, width).replace(/['\\\n]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`)}')` : undefined;
 }
 
 /** Extracts the plain URL back out of a `url('...')` CSS string so cards can render real `<img>` tags with `alt`. */

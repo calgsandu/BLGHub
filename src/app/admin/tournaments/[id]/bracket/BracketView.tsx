@@ -24,7 +24,7 @@ function MatchCard({
         {editableSlots ? (
           <SlotDropZone matchId={m.id} slot={slot} occupied={occupied} />
         ) : (
-          <span className={`nm${p?.entryId ? "" : " tbd"}`}>{p?.name ?? "TBD"}</span>
+          <span className={`nm${p?.entryId ? "" : " tbd"}`}>{p?.name ?? (m.status === "done" ? "BYE" : "TBD")}</span>
         )}
         {scoreMode === "score" && !editableSlots && <span className="sc">{p?.score ?? "–"}</span>}
       </div>
@@ -152,7 +152,8 @@ export function BracketView({
           </div>
         )}
         {present.map((s) => {
-          const side = matches.filter((m) => m.bracket === s.key);
+          // Un loc pe care nu-l umple nimeni (bye pe ambele părți) nu e meci.
+          const side = matches.filter((m) => m.bracket === s.key && !(m.status === "done" && m.participants.every((p) => !p.entryId)));
           return (
             <section key={s.key} className="adm-bracket-section">
               {!single && <h3 className="adm-bracket-side">{s.label}</h3>}

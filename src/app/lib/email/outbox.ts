@@ -222,7 +222,8 @@ export async function attemptEmail(
     );
     await repo.markSent(item.id, sent.id, now);
     return "sent";
-  } catch {
+  } catch (error) {
+    console.error(`[email] ${item.kind} #${item.id}:`, (error as Error).message);
     const attempts = item.attempts + 1;
     const safeError = "Provider unavailable";
     if (attempts >= 5) {

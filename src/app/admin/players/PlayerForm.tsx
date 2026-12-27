@@ -1,9 +1,9 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Player } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function PlayerForm({
   action, player,
@@ -11,9 +11,9 @@ export function PlayerForm({
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   player?: Player;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={player?.name} />
       <Field label="Gamertag" name="gamertag" defaultValue={player?.gamertag ?? ""} />
@@ -34,7 +34,7 @@ export function PlayerForm({
         defaultValue={player?.userId ?? ""}
         placeholder="ex. abc123 (din dashboard Neon Auth)"
       />
-      <div className="adm-form-actions"><SubmitButton>{player ? "Salvează" : "Adaugă jucător"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{player ? "Salvează" : "Adaugă jucător"}</SubmitButton></div>
     </form>
   );
 }

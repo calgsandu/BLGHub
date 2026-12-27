@@ -23,8 +23,7 @@ const ROLE_LABEL = { captain: "Căpitan", player: "Titular", sub: "Rezervă" } a
 async function load(idParam: string) {
   const id = Number(idParam);
   if (!Number.isInteger(id) || id <= 0) return null;
-  const team = await getTeamById(id).catch(() => undefined);
-  return team ?? null;
+  return (await getTeamById(id)) ?? null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {

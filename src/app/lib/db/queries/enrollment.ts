@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNull, max } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull, max, ne, notInArray, or } from "drizzle-orm";
 import { db } from "../index";
 import {
   players, registrations, registrationSlots, teamMembers, teams,
@@ -24,6 +24,23 @@ export function subsMaxFor(t: Tournament): number {
   return t.mode === "team" ? (t.subsMax ?? 2) : 0;
 }
 
+/** Jucătorul are deja un loc confirmat în altă înscriere activă la acest turneu? */
+async function hasOtherSlot(tournamentId: number, playerId: number, exceptRegistrationId = 0): Promise<boolean> {
+  const [slot] = await db
+    .select({ id: registrationSlots.id })
+    .from(registrationSlots)
+    .innerJoin(registrations, eq(registrationSlots.registrationId, registrations.id))
+    .where(and(
+      eq(registrations.tournamentId, tournamentId),
+      ne(registrations.id, exceptRegistrationId),
+      notInArray(registrations.state, ["rejected", "no_show"]),
+      eq(registrationSlots.playerId, playerId),
+      isNotNull(registrationSlots.confirmedAt),
+    ))
+    .limit(1);
+  return !!slot;
+}
+
 /**
  * Participantul e deja în turneu? Prinde și entry-urile adăugate direct de
  * admin (tournamentEntries), și înscrierile existente ale aceleiași echipe
@@ -34,6 +51,7 @@ export async function duplicateParticipantError(
   playerId: number,
   teamId?: number,
 ): Promise<string | null> {
+  if (await hasOtherSlot(t.id, playerId)) return "Ești deja într-o înscriere la acest turneu.";
   if (t.mode === "team") {
     if (!teamId) return null;
     const [entry] = await db
@@ -70,10 +88,10 @@ function slotSnapshot(p: Player) {
 }
 
 /**
- * Creează înscrierea (state=draft) + sloturile.
+ * Creează înscrierea + sloturile. Null = există deja una (dublu click).
  * Team: slot căpitan confirmat cu snapshot; membrii activi primesc sloturi
  * neconfirmate (nickname precompletat), plafonat la rosterMax titulari + subsMax rezerve.
- * Solo: un singur slot confirmat.
+ * Solo: un singur slot confirmat, deci rosterul e complet din prima.
  */
 export async function createEnrollment(args: {
   tournament: Tournament;
@@ -81,19 +99,34 @@ export async function createEnrollment(args: {
   userId: string;
   userEmail: string;
   teamId?: number;
-}): Promise<number> {
+}): Promise<number | null> {
   const { tournament: t, player, userId, userEmail, teamId } = args;
 
   const team = teamId
     ? (await db.select().from(teams).where(eq(teams.id, teamId)))[0]
     : undefined;
+  const members = t.mode === "team" && teamId
+    ? await db
+        .select({ p: players, role: teamMembers.role })
+        .from(teamMembers)
+        .innerJoin(players, eq(teamMembers.playerId, players.id))
+        .where(and(
+          eq(teamMembers.teamId, teamId),
+          eq(teamMembers.status, "active"),
+          ne(teamMembers.playerId, player.id),
+        ))
+    : [];
+  // Plafonare: căpitanul ocupă deja un slot de titular; restul membrilor
+  // se copiază doar până la limitele turneului (titulari + rezerve).
+  const mains = members.filter((m) => m.role !== "sub").slice(0, Math.max(0, rosterMaxFor(t) - 1));
+  const subs = members.filter((m) => m.role === "sub").slice(0, subsMaxFor(t));
 
   const [reg] = await db
     .insert(registrations)
     .values({
       tournamentId: t.id,
       mode: t.mode,
-      state: "draft",
+      state: isRosterComplete(1, rosterMinFor(t)) ? "complete" : "draft",
       inviteToken: t.mode === "team" ? crypto.randomUUID() : null,
       userId,
       playerId: player.id,
@@ -108,39 +141,21 @@ export async function createEnrollment(args: {
       roster: [],
       rulesAccepted: true,
     })
+    .onConflictDoNothing()
     .returning({ id: registrations.id });
+  if (!reg) return null;
 
-  await db.insert(registrationSlots).values({
-    registrationId: reg.id,
-    role: "captain",
-    ...slotSnapshot(player),
-  });
-
-  if (t.mode === "team" && teamId) {
-    const members = await db
-      .select({ p: players, role: teamMembers.role })
-      .from(teamMembers)
-      .innerJoin(players, eq(teamMembers.playerId, players.id))
-      .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.status, "active")));
-    const others = members.filter((m) => m.p.id !== player.id);
-    // Plafonare: căpitanul ocupă deja un slot de titular; restul membrilor
-    // se copiază doar până la limitele turneului (titulari + rezerve).
-    const mains = others.filter((m) => m.role !== "sub").slice(0, Math.max(0, rosterMaxFor(t) - 1));
-    const subs = others.filter((m) => m.role === "sub").slice(0, subsMaxFor(t));
-    const seeded = [...mains, ...subs];
-    if (seeded.length > 0) {
-      await db.insert(registrationSlots).values(
-        seeded.map((m) => ({
-          registrationId: reg.id,
-          role: m.role === "captain" ? ("player" as const) : (m.role as "player" | "sub"),
-          playerId: m.p.id,
-          nickname: m.p.gamertag ?? m.p.name,
-          faceitNickname: m.p.faceitNickname,
-          // Neconfirmat: fără userId/confirmedAt până nu intră jucătorul însuși.
-        })),
-      );
-    }
-  }
+  await db.insert(registrationSlots).values([
+    { registrationId: reg.id, role: "captain" as const, ...slotSnapshot(player) },
+    ...[...mains, ...subs].map((m) => ({
+      registrationId: reg.id,
+      role: m.role === "sub" ? ("sub" as const) : ("player" as const),
+      playerId: m.p.id,
+      nickname: m.p.gamertag ?? m.p.name,
+      faceitNickname: m.p.faceitNickname,
+      // Neconfirmat: fără userId/confirmedAt până nu intră jucătorul însuși.
+    })),
+  ]);
   return reg.id;
 }
 
@@ -167,7 +182,8 @@ export async function getEnrollmentForMember(
     .from(registrationSlots)
     .innerJoin(registrations, eq(registrationSlots.registrationId, registrations.id))
     .innerJoin(tournaments, eq(registrations.tournamentId, tournaments.id))
-    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrationSlots.userId, userId)));
+    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrationSlots.userId, userId)))
+    .orderBy(desc(registrations.id));
   const row = rows[0];
   if (!row) return null;
   return withSlots(row.reg as Registration, row.t);
@@ -200,18 +216,28 @@ export async function confirmSlot(view: EnrollmentView, player: Player): Promise
   const { registration: reg, slots, tournament: t } = view;
   if (!["draft", "complete"].includes(reg.state)) return "Rosterul e blocat pentru această înscriere.";
   if (slots.some((s) => s.userId === player.userId && s.confirmedAt)) return null; // deja confirmat
+  if (await hasOtherSlot(t.id, player.id, reg.id)) return "Ești deja în rosterul altei echipe la acest turneu.";
 
   const mine = slots.find((s) => s.playerId === player.id && !s.confirmedAt);
   const empty = slots.find((s) => !s.playerId && !s.confirmedAt);
   const target = mine ?? empty;
 
   if (target) {
-    await db.update(registrationSlots).set(slotSnapshot(player)).where(eq(registrationSlots.id, target.id));
+    const claimed = await db
+      .update(registrationSlots)
+      .set(slotSnapshot(player))
+      .where(and(eq(registrationSlots.id, target.id), isNull(registrationSlots.confirmedAt)))
+      .returning({ id: registrationSlots.id });
+    if (claimed.length === 0) return "Locul tocmai a fost ocupat. Încearcă din nou.";
   } else {
     const titulari = slots.filter((s) => s.role !== "sub").length;
     const role = pickSlotRole(titulari, slots.length - titulari, rosterMaxFor(t), subsMaxFor(t));
     if (!role) return "Rosterul e plin.";
-    await db.insert(registrationSlots).values({ registrationId: reg.id, role, ...slotSnapshot(player) });
+    // ponytail: doi jucători care intră în aceeași secundă pot depăși rosterul cu unul; organizatorul îl vede la review.
+    await db
+      .insert(registrationSlots)
+      .values({ registrationId: reg.id, role, ...slotSnapshot(player) })
+      .onConflictDoNothing();
   }
   await syncCompleteness(reg.id, t);
   return null;
@@ -222,8 +248,27 @@ export async function leaveSlot(view: EnrollmentView, playerId: number): Promise
   if (!["draft", "complete"].includes(reg.state)) return;
   await db
     .delete(registrationSlots)
-    .where(and(eq(registrationSlots.registrationId, reg.id), eq(registrationSlots.playerId, playerId)));
+    .where(and(
+      eq(registrationSlots.registrationId, reg.id),
+      eq(registrationSlots.playerId, playerId),
+      ne(registrationSlots.role, "captain"), // căpitanul retrage înscrierea, nu își șterge locul
+    ));
   await syncCompleteness(reg.id, t);
+}
+
+/** Mută înscrierea doar dacă tranziția e validă și starea nu s-a schimbat între timp. */
+async function transition(
+  reg: Pick<Registration, "id" | "state">,
+  to: RegState,
+  extra: Partial<typeof registrations.$inferInsert> = {},
+): Promise<boolean> {
+  if (!canTransition(reg.state as RegState, to)) return false;
+  const moved = await db
+    .update(registrations)
+    .set({ ...extra, state: to })
+    .where(and(eq(registrations.id, reg.id), eq(registrations.state, reg.state)))
+    .returning({ id: registrations.id });
+  return moved.length > 0;
 }
 
 /** draft ↔ complete după numărul de sloturi confirmate. */
@@ -238,40 +283,26 @@ async function syncCompleteness(registrationId: number, t: Tournament): Promise<
     .select({ state: registrations.state })
     .from(registrations)
     .where(eq(registrations.id, registrationId));
-  const target: RegState = complete ? "complete" : "draft";
-  if (reg && reg.state !== target && canTransition(reg.state as RegState, target)) {
-    await db.update(registrations).set({ state: target }).where(eq(registrations.id, registrationId));
-  }
+  if (reg) await transition({ id: registrationId, state: reg.state }, complete ? "complete" : "draft");
 }
 
 export async function submitEnrollment(registrationId: number): Promise<string | null> {
   const [reg] = await db.select().from(registrations).where(eq(registrations.id, registrationId));
   if (!reg) return "Înscriere inexistentă.";
-  if (!canTransition(reg.state as RegState, "pending")) {
-    return reg.state === "draft"
-      ? "Rosterul nu e complet încă."
-      : "Înscrierea a fost deja trimisă.";
-  }
-  await db
-    .update(registrations)
-    .set({ state: "pending", status: "pending" })
-    .where(eq(registrations.id, registrationId));
-  return null;
+  if (await transition(reg, "pending", { status: "pending" })) return null;
+  return reg.state === "draft" ? "Rosterul nu e complet încă." : "Înscrierea a fost deja trimisă.";
 }
 
 export async function withdrawEnrollment(registrationId: number): Promise<void> {
   await db.delete(registrations).where(eq(registrations.id, registrationId));
 }
 
-/** Nr. de înscrieri care ocupă sloturi (approved sau checked_in). */
+/** Locurile ocupate = participanții din turneu, oricum ar fi ajuns acolo (aprobați sau adăugați de admin). */
 export async function countOccupiedSlots(tournamentId: number): Promise<number> {
   const [row] = await db
     .select({ n: count() })
-    .from(registrations)
-    .where(and(
-      eq(registrations.tournamentId, tournamentId),
-      inArray(registrations.state, ["approved", "checked_in"]),
-    ));
+    .from(tournamentEntries)
+    .where(eq(tournamentEntries.tournamentId, tournamentId));
   return row?.n ?? 0;
 }
 
@@ -284,45 +315,64 @@ export async function hasFreeSlot(tournamentId: number): Promise<boolean> {
   return (await countOccupiedSlots(tournamentId)) < t.maxSlots;
 }
 
-/** Entry în turneu pentru o înscriere din fluxul nou (teamId/playerId setate). */
-export async function createEntryForRegistration(
-  reg: Pick<Registration, "id" | "mode" | "tournamentId" | "teamId" | "playerId">,
-): Promise<number | null> {
-  const participant = reg.mode === "team" ? { teamId: reg.teamId } : { playerId: reg.playerId };
-  if (!participant.teamId && !participant.playerId) return null;
-  try {
-    const [entry] = await db
-      .insert(tournamentEntries)
-      .values({ tournamentId: reg.tournamentId, ...participant })
-      .returning({ id: tournamentEntries.id });
-    return entry.id;
-  } catch {
-    return null; // duplicat — deja are entry
-  }
+type EntryKey = Pick<Registration, "mode" | "tournamentId" | "teamId" | "playerId">;
+
+export async function findEntryForRegistration(reg: EntryKey): Promise<number | null> {
+  const participant = reg.mode === "team"
+    ? reg.teamId && eq(tournamentEntries.teamId, reg.teamId)
+    : reg.playerId && eq(tournamentEntries.playerId, reg.playerId);
+  if (!participant) return null;
+  const [entry] = await db
+    .select({ id: tournamentEntries.id })
+    .from(tournamentEntries)
+    .where(and(eq(tournamentEntries.tournamentId, reg.tournamentId), participant));
+  return entry?.id ?? null;
 }
 
-export async function markApproved(registrationId: number, entryId: number): Promise<void> {
-  await db
-    .update(registrations)
-    .set({
-      state: "approved", status: "approved", approvedEntryId: entryId,
-      waitlistPosition: null, reviewedAt: new Date(), rejectReason: null,
-    })
-    .where(eq(registrations.id, registrationId));
+/** Entry în turneu pentru o înscriere; null = echipa sau jucătorul nu mai există. */
+export async function createEntryForRegistration(reg: EntryKey): Promise<number | null> {
+  const participant = reg.mode === "team" ? { teamId: reg.teamId } : { playerId: reg.playerId };
+  if (!participant.teamId && !participant.playerId) return null;
+  const [entry] = await db
+    .insert(tournamentEntries)
+    .values({ tournamentId: reg.tournamentId, ...participant })
+    .onConflictDoNothing()
+    .returning({ id: tournamentEntries.id });
+  return entry?.id ?? findEntryForRegistration(reg); // conflict = adminul îl adăugase deja
+}
+
+export async function markApproved(reg: Pick<Registration, "id" | "state">, entryId: number): Promise<boolean> {
+  return transition(reg, "approved", {
+    status: "approved", approvedEntryId: entryId,
+    waitlistPosition: null, reviewedAt: new Date(), rejectReason: null,
+  });
+}
+
+/** Respinge înscrierea și, dacă era aprobată, o scoate din turneu. */
+export async function markRejected(
+  reg: Pick<Registration, "id" | "state" | "approvedEntryId">,
+  reason: string | null,
+): Promise<boolean> {
+  const rejected = await transition(reg, "rejected", {
+    status: "rejected", rejectReason: reason, waitlistPosition: null, reviewedAt: new Date(),
+  });
+  if (rejected && reg.approvedEntryId) {
+    await db.delete(tournamentEntries).where(eq(tournamentEntries.id, reg.approvedEntryId));
+  }
+  return rejected;
 }
 
 /** Pune înscrierea pe lista de așteptare, la coadă. */
-export async function markWaitlisted(registrationId: number, tournamentId: number): Promise<number> {
+export async function markWaitlisted(
+  reg: Pick<Registration, "id" | "state" | "tournamentId">,
+): Promise<boolean> {
   const [row] = await db
     .select({ maxPos: max(registrations.waitlistPosition) })
     .from(registrations)
-    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.state, "waitlisted")));
-  const position = (row?.maxPos ?? 0) + 1;
-  await db
-    .update(registrations)
-    .set({ state: "waitlisted", waitlistPosition: position, reviewedAt: new Date() })
-    .where(eq(registrations.id, registrationId));
-  return position;
+    .where(and(eq(registrations.tournamentId, reg.tournamentId), eq(registrations.state, "waitlisted")));
+  return transition(reg, "waitlisted", {
+    status: "pending", waitlistPosition: (row?.maxPos ?? 0) + 1, reviewedAt: new Date(), rejectReason: null,
+  });
 }
 
 /** Prima înscriere din waitlist devine approved (dacă mai e loc). */
@@ -331,13 +381,17 @@ export async function promoteFromWaitlist(tournamentId: number): Promise<number 
   const [next] = await db
     .select()
     .from(registrations)
-    .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.state, "waitlisted")))
+    .where(and(
+      eq(registrations.tournamentId, tournamentId),
+      eq(registrations.state, "waitlisted"),
+      // O echipă ștearsă între timp nu trebuie să blocheze coada.
+      or(isNotNull(registrations.teamId), and(eq(registrations.mode, "solo"), isNotNull(registrations.playerId))),
+    ))
     .orderBy(asc(registrations.waitlistPosition))
     .limit(1);
   if (!next) return null;
   const entryId = await createEntryForRegistration(next as Registration);
-  if (!entryId) return null;
-  await markApproved(next.id, entryId);
+  if (!entryId || !(await markApproved(next as Registration, entryId))) return null;
   return next.id;
 }
 
@@ -345,12 +399,7 @@ export async function checkInRegistration(registrationId: number): Promise<strin
   const [reg] = await db.select().from(registrations).where(eq(registrations.id, registrationId));
   if (!reg) return "Înscriere inexistentă.";
   if (reg.state === "checked_in") return null; // idempotent
-  if (!canTransition(reg.state as RegState, "checked_in")) return "Înscrierea nu e aprobată.";
-  await db
-    .update(registrations)
-    .set({ state: "checked_in", checkedInAt: new Date() })
-    .where(eq(registrations.id, registrationId));
-  return null;
+  return (await transition(reg, "checked_in", { checkedInAt: new Date() })) ? null : "Înscrierea nu e aprobată.";
 }
 
 /**
@@ -367,13 +416,10 @@ export async function closeCheckin(tournamentId: number): Promise<{ noShows: num
       isNull(registrations.checkedInAt),
     ));
   for (const reg of noShows) {
-    if (reg.approvedEntryId) {
+    // Întâi starea: dacă jucătorul tocmai a făcut check-in, rămâne în turneu.
+    if ((await transition(reg, "no_show", { approvedEntryId: null })) && reg.approvedEntryId) {
       await db.delete(tournamentEntries).where(eq(tournamentEntries.id, reg.approvedEntryId));
     }
-    await db
-      .update(registrations)
-      .set({ state: "no_show", approvedEntryId: null })
-      .where(eq(registrations.id, reg.id));
   }
   let promoted = 0;
   const promotedIds: number[] = [];

@@ -48,7 +48,7 @@ export function TeamCreateForm() {
 
         <div className="ac-field">
           <label>Logo, opțional</label>
-          <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} onChange={setLogoUrl} />
+          <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} onChange={setLogoUrl} allowUrl={false} />
         </div>
 
         <button type="submit" className="btn-primary" disabled={pending}>

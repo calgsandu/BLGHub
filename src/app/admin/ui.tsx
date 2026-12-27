@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "../lib/admin/validation";
 
-export function SubmitButton({ children }: { children: React.ReactNode }) {
-  const { pending } = useFormStatus();
+/** `pending` vine din useFormAction; un formular cu `action` simplu și-l află singur. */
+export function SubmitButton({ children, ...props }: { children: React.ReactNode; pending?: boolean }) {
+  const status = useFormStatus();
+  const pending = props.pending ?? status.pending;
   return (
     <button type="submit" className="adm-btn adm-btn-primary" disabled={pending}>
       {pending ? "Se salvează…" : children}

@@ -183,8 +183,10 @@ export const registrations = pgTable("registrations", {
   index("registrations_tournament_idx").on(t.tournamentId),
   index("registrations_player_idx").on(t.playerId),
   index("registrations_team_idx").on(t.teamId),
+  // One enrollment per account and per team; the first also serves
   // getEnrollmentForUser(tournamentId, userId) on every enrollment page render.
-  index("registrations_tournament_user_idx").on(t.tournamentId, t.userId),
+  unique("registrations_unique_user").on(t.tournamentId, t.userId),
+  unique("registrations_unique_team").on(t.tournamentId, t.teamId),
 ]);
 
 export const registrationSlots = pgTable("registration_slots", {
@@ -201,7 +203,8 @@ export const registrationSlots = pgTable("registration_slots", {
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-  index("slots_registration_idx").on(t.registrationId),
+  // Leads with registration_id, so it also covers "all slots of this roster".
+  unique("slots_unique_player").on(t.registrationId, t.playerId),
   index("slots_player_idx").on(t.playerId),
 ]);
 
@@ -415,7 +418,7 @@ export const publicActionRateLimits = pgTable(
     scope: text("scope", {
       enum: [
         "newsletter", "contact", "auth-reset", "auth-verification",
-        "auth-signin", "auth-signup", "team-invite",
+        "auth-signin", "auth-signup", "team-invite", "team-edit", "enrollment", "upload",
       ],
     }).notNull(),
     fingerprintHash: text("fingerprint_hash").notNull(),

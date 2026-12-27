@@ -19,16 +19,6 @@ export function SkeletonCards({ count = 6, height = 260 }: { count?: number; hei
   );
 }
 
-export function SkeletonRows({ count = 10 }: { count?: number }) {
-  return (
-    <div className="skel-rows" aria-busy="true">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="skel" style={{ height: 56 }} />
-      ))}
-    </div>
-  );
-}
-
 export function SkeletonBlock({ height = 420 }: { height?: number }) {
   return <div className="skel" style={{ height, marginBottom: 24 }} aria-busy="true" />;
 }

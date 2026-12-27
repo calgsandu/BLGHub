@@ -155,6 +155,13 @@
       "when": 1786914897490,
       "tag": "0021_broken_chamber",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798243224794,
+      "tag": "0022_enrollment_uniqueness",
+      "breakpoints": true
     }
   ]
 }

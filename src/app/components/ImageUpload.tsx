@@ -8,7 +8,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 /**
  * Încărcare imagine direct în Cloudinary (semnat server-side).
  * Suportă click/tap (picker nativ, inclusiv cameră pe mobil), drag & drop,
- * paste (Cmd/Ctrl+V cu imaginea în clipboard) și URL manual.
+ * paste (Cmd/Ctrl+V cu imaginea în clipboard) și, în CRM, URL manual.
  * Trimite valoarea prin <input type="hidden" name={name}>.
  */
 export function ImageUpload({
@@ -16,11 +16,14 @@ export function ImageUpload({
   folder,
   defaultValue,
   onChange,
+  allowUrl = true,
 }: {
   name: string;
   folder: UploadFolder;
   defaultValue?: string | null;
   onChange?: (url: string) => void;
+  /** Jucătorii doar încarcă: serverul refuză URL-urile din afara contului nostru. */
+  allowUrl?: boolean;
 }) {
   const [url, setUrlState] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
@@ -55,6 +58,8 @@ export function ImageUpload({
       fd.append("timestamp", String(s.timestamp));
       fd.append("folder", s.folder);
       fd.append("allowed_formats", s.allowedFormats);
+      fd.append("public_id", s.publicId);
+      fd.append("overwrite", "0");
       fd.append("signature", s.signature);
       const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, {
         method: "POST",
@@ -143,15 +148,17 @@ export function ImageUpload({
           </span>
         )}
       </div>
-      <input
-        type="text"
-        className="imgup-url"
-        inputMode="url"
-        placeholder="sau URL manual: https://… / /games/cs2.jpg"
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        aria-label="URL imagine"
-      />
+      {allowUrl && (
+        <input
+          type="text"
+          className="imgup-url"
+          inputMode="url"
+          placeholder="sau URL manual: https://… / /games/cs2.jpg"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          aria-label="URL imagine"
+        />
+      )}
       {error && (
         <span className="imgup-err" role="alert">
           {error}

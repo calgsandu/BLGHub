@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logEmailFailure } from "../../../lib/email/events";
 import { projectResendEvent, verifyResendWebhook } from "../../../lib/email/webhook";
 
 export async function POST(request: Request) {
@@ -10,11 +11,17 @@ export async function POST(request: Request) {
   }
 
   const payload = await request.text();
+  let event;
   try {
-    const event = verifyResendWebhook(payload, { id, timestamp, signature });
-    await projectResendEvent(event, { svixId: id });
-    return NextResponse.json({ received: true });
+    event = verifyResendWebhook(payload, { id, timestamp, signature });
   } catch {
     return NextResponse.json({ error: "Invalid webhook" }, { status: 400 });
+  }
+  try {
+    await projectResendEvent(event, { svixId: id });
+    return NextResponse.json({ received: true });
+  } catch (error) {
+    logEmailFailure(error);
+    return NextResponse.json({ error: "Try again" }, { status: 500 });
   }
 }

@@ -1,10 +1,10 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Post, Game } from "../../lib/db/schema";
 import { toLocalInput } from "../../lib/datetime";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function PostForm({
   action, post, games,
@@ -13,9 +13,9 @@ export function PostForm({
   post?: Post;
   games: Game[];
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Titlu" name="title" required defaultValue={post?.title} />
       <Field label="Slug (opțional)" name="slug" defaultValue={post?.slug} placeholder="se generează din titlu" />
@@ -46,7 +46,7 @@ export function PostForm({
         type="datetime-local"
         defaultValue={post ? toLocalInput(post.publishedAt) : toLocalInput(new Date())}
       />
-      <div className="adm-form-actions"><SubmitButton>{post ? "Salvează" : "Publică articolul"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{post ? "Salvează" : "Publică articolul"}</SubmitButton></div>
     </form>
   );
 }

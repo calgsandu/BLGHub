@@ -47,7 +47,7 @@ export async function Hero() {
           </GlitchText>
           <span>moldovenesc.</span>
         </h1>
-        <p className="hero-sub">EA FC 26, CS2, UFC, Clash Royale.</p>
+        <p className="hero-sub">BLG Hub organizează turnee de EA&nbsp;FC&nbsp;26, CS2, UFC și Clash Royale în Moldova.</p>
         <div className="hero-ctas">
           <Link href="/turnee" className="btn-primary">
             Vezi turneele

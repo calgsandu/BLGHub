@@ -5,14 +5,18 @@ import { headers } from "next/headers";
  *
  * `x-forwarded-for` is an append-only chain and the *leftmost* entry is whatever
  * the caller put there, so trusting it lets anyone mint a fresh rate-limit bucket
- * per request by sending their own header. Vercel's `x-vercel-forwarded-for` is
- * written by the edge proxy and cannot be spoofed; behind a single trusted proxy
- * the rightmost `x-forwarded-for` entry is the equivalent.
+ * per request by sending their own header. Each host has one header its own edge
+ * writes: `x-nf-client-connection-ip` on Netlify, `x-vercel-forwarded-for` on
+ * Vercel. The Vercel one is plain client input anywhere else, so it only counts
+ * when we actually run there. Behind any other single trusted proxy the rightmost
+ * `x-forwarded-for` entry is the equivalent.
  */
 export async function requestIp(): Promise<string> {
   const requestHeaders = await headers();
 
-  const trusted = requestHeaders.get("x-vercel-forwarded-for")?.trim();
+  const trusted = requestHeaders
+    .get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-nf-client-connection-ip")
+    ?.trim();
   if (trusted) return trusted;
 
   // ponytail: last hop = the one our single proxy appended. If another proxy is

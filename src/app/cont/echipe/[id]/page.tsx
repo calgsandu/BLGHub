@@ -28,16 +28,15 @@ export default async function TeamDetailPage({ params }: { params: Promise<{ id:
   if (!user) return null;
 
   const player = await getPlayerByUserId(user.id);
-  const [team] = await db.select().from(teams).where(eq(teams.id, teamId));
-  if (!team) {
+  const [team] = Number.isInteger(teamId) ? await db.select().from(teams).where(eq(teams.id, teamId)) : [];
+  const members = team ? await getTeamMembersDetailed(teamId) : [];
+  const isCaptain = player != null && player.id === team?.captainPlayerId;
+  // Lista arată și cine a fost invitat: o văd doar cei din echipă.
+  if (!team || !(isCaptain || members.some((member) => member.id === player?.id))) {
     return <div className="ac-body"><div className="ac-empty"><p>Echipă negăsită.</p><Link href="/cont/echipe" className="btn-ghost">Înapoi la echipe</Link></div></div>;
   }
 
-  const isCaptain = player?.id === team.captainPlayerId;
-  const [members, tournaments] = await Promise.all([
-    getTeamMembersDetailed(teamId),
-    getTeamTournaments(teamId),
-  ]);
+  const tournaments = await getTeamTournaments(teamId);
   const activeMembers = members.filter((member) => member.status === "active");
   const elos = activeMembers.map((member) => member.faceitElo).filter((elo): elo is number => elo != null);
   const averageElo = elos.length ? Math.round(elos.reduce((sum, elo) => sum + elo, 0) / elos.length) : null;

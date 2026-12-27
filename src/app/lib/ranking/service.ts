@@ -1,6 +1,6 @@
 import "server-only";
-import { eq } from "drizzle-orm";
-import { db } from "../db/index";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, writeAll } from "../db/index";
 import {
   tournaments, tournamentEntries, tournamentFormats, teamMembers, playerRankingPoints,
 } from "../db/schema";
@@ -14,7 +14,8 @@ export type RecalcResult =
 /**
  * Recompute BLG ranking points for one tournament: derive placements from finished
  * matches, award points scaled by field size, and replace any prior rows for this
- * tournament. Team placements award full points to every team member.
+ * tournament. Team placements award full points to every active team member
+ * (someone who only got an invitation has not joined).
  */
 export async function recalcTournamentRanking(tournamentId: number): Promise<RecalcResult> {
   const [t] = await db.select().from(tournaments).where(eq(tournaments.id, tournamentId));
@@ -38,7 +39,16 @@ export async function recalcTournamentRanking(tournamentId: number): Promise<Rec
   const participants = entries.length;
 
   const matches = await getMatchesForTournament(tournamentId);
+  if (matches.some((m) => m.status !== "done")) {
+    return { ok: false, error: "Mai sunt meciuri nejucate. Punctele se dau după ultimul meci." };
+  }
   const placements = computePlacements(matches, kind);
+
+  const teamIds = entries.flatMap((e) => e.teamId ?? []);
+  const members = teamIds.length === 0 ? [] : await db
+    .select({ teamId: teamMembers.teamId, playerId: teamMembers.playerId })
+    .from(teamMembers)
+    .where(and(inArray(teamMembers.teamId, teamIds), eq(teamMembers.status, "active")));
 
   // Resolve the player(s) behind each entry (solo → the player, team → all members).
   const rows: { playerId: number; tournamentId: number; gameId: number; points: number; placement: number }[] = [];
@@ -46,24 +56,19 @@ export async function recalcTournamentRanking(tournamentId: number): Promise<Rec
     const placement = placements.get(e.id);
     if (placement == null) continue;
     const points = awardForPlacement(placement, participants);
-    const playerIds: number[] = [];
-    if (e.playerId != null) {
-      playerIds.push(e.playerId);
-    } else if (e.teamId != null) {
-      const members = await db
-        .select({ playerId: teamMembers.playerId })
-        .from(teamMembers)
-        .where(eq(teamMembers.teamId, e.teamId));
-      playerIds.push(...members.map((m) => m.playerId));
-    }
+    const playerIds = e.playerId != null
+      ? [e.playerId]
+      : members.filter((m) => m.teamId === e.teamId).map((m) => m.playerId);
     for (const playerId of playerIds) {
       rows.push({ playerId, tournamentId, gameId: t.gameId, points, placement });
     }
   }
 
   // Idempotent rewrite: drop prior rows, then insert fresh.
-  await db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, tournamentId));
-  if (rows.length > 0) await db.insert(playerRankingPoints).values(rows);
+  await writeAll([
+    db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, tournamentId)),
+    ...(rows.length > 0 ? [db.insert(playerRankingPoints).values(rows)] : []),
+  ]);
 
   return { ok: true, awarded: rows.length };
 }

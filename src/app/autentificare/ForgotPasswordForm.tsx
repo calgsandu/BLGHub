@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   requestPasswordResetAction,
   type AuthEmailActionState,
 } from "../lib/auth/actions";
+import { useFormAction } from "../lib/use-form-action";
 
 export function ForgotPasswordForm() {
-  const [state, action, pending] = useActionState<AuthEmailActionState, FormData>(
+  const [state, form, pending] = useFormAction<AuthEmailActionState>(
     requestPasswordResetAction,
     {},
   );
 
   return (
-    <form action={action} className="form-card">
+    <form {...form} className="form-card">
       <p className="auth-form-intro">Introdu adresa contului și îți vom trimite instrucțiunile de resetare.</p>
       <div className="form-row">
         <label htmlFor="reset-email">Email</label>

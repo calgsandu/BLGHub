@@ -4,6 +4,7 @@ import { ContactNotificationEmail, ContactReceivedEmail } from "../../../../emai
 import { NewsletterConfirmationEmail } from "../../../../emails/newsletter";
 import { TeamInvitationEmail } from "../../../../emails/teams";
 import { TournamentEmail } from "../../../../emails/tournaments";
+import { roDateTime } from "../datetime";
 import type { EmailConfig } from "./config";
 import type { EmailKind, EmailPayloadMap } from "./types";
 
@@ -88,7 +89,7 @@ export function buildEmailMessage(
       return {
         subject: `Actualizare înscriere, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
-        text: `Înscrierea la ${data.tournamentName} nu a fost aprobată. Motiv: ${data.reason}. ${data.tournamentUrl}`,
+        text: `Înscrierea la ${data.tournamentName} a fost respinsă. Motiv: ${data.reason}. ${data.tournamentUrl}`,
       };
     }
     case "registration-waitlisted": {
@@ -106,7 +107,7 @@ export function buildEmailMessage(
       return {
         subject: `${label}, ${data.tournamentName}`,
         react: <TournamentEmail kind={kind} payload={data} siteUrl={config.siteUrl} />,
-        text: `${label} pentru ${data.tournamentName}. Confirmă până la ${data.closesAt}: ${data.checkinUrl}`,
+        text: `${label} pentru ${data.tournamentName}. Confirmă până ${roDateTime(data.closesAt)}: ${data.checkinUrl}`,
       };
     }
     default: {

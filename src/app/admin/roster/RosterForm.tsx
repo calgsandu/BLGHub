@@ -1,8 +1,8 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import type { ActionState } from "../../lib/admin/validation";
 import type { RosterMember } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function RosterForm({
   action, member,
@@ -10,9 +10,9 @@ export function RosterForm({
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   member?: RosterMember;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Handle (nickname)" name="handle" required defaultValue={member?.handle} />
       <Field label="Nume real" name="name" defaultValue={member?.name} placeholder="dacă lipsește, se folosește handle-ul" />
@@ -28,7 +28,7 @@ export function RosterForm({
       </div>
       <Field label="Nickname FACEIT" name="faceitNickname" defaultValue={member?.faceitNickname ?? ""} placeholder="exact ca pe FACEIT — aduce elo/K/D/HS live pe card" />
       <Field label="Ordine" name="sortOrder" type="number" defaultValue={member?.sortOrder ?? 0} />
-      <div className="adm-form-actions"><SubmitButton>{member ? "Salvează" : "Adaugă membru"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{member ? "Salvează" : "Adaugă membru"}</SubmitButton></div>
     </form>
   );
 }
