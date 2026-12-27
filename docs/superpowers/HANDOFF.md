@@ -13,7 +13,7 @@
 - Teste: `node_modules/.bin/vitest run`. Build: `node_modules/.bin/next build`.
 
 ## Admin
-- Login: `/autentificare` → `calugareanusandu@gmail.com` / parolă în `.git/sdd/admin-password.txt` (`BLG--6jpPlTqimwZ`).
+- Login: `/autentificare`, cu Google, pe un cont din `ADMIN_EMAILS` sau cu rol de admin. Nicio parolă în repo.
 - Google OAuth merge (proxy + sameSite lax — vezi `src/proxy.ts`).
 - Gate: `requireAdmin()` în `src/app/admin/layout.tsx` (allowlist `ADMIN_EMAILS`). **REGULĂ: fiecare Server Action din admin începe cu `await requireAdmin()`; fără `route.ts` sub `/admin`.**
 
