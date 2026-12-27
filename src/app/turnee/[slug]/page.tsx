@@ -139,7 +139,7 @@ function tournamentJsonLd(
     image: [...new Set(images)],
     organizer: ORG_REF,
     ...(tn.maxSlots ? { maximumAttendeeCapacity: tn.maxSlots } : {}),
-    ...(competitors.length > 0 ? { competitor: competitors } : {}),
+    ...(competitors.length > 0 ? { competitor: competitors, performer: competitors } : {}),
     ...(offerFee?.isFree ? { isAccessibleForFree: true } : {}),
     ...(offerFee
       ? {

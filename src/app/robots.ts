@@ -4,7 +4,9 @@ import { SITE_URL } from "./lib/site";
 const PRIVATE_PATHS = [
   "/admin",
   "/api",
-  "/cont",
+  // Nu "/cont": robots.txt potrivește pe prefix, deci bloca și /contact.
+  "/cont$",
+  "/cont/",
   "/autentificare",
   "/inregistrare",
   "/newsletter",

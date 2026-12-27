@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { clip, faqJsonLd, gameAliases, pageMeta, parseOfferFee, resolveEntrantHref } from "./seo";
@@ -124,5 +124,26 @@ describe("SEO & crawl architecture regressions", () => {
     expect(wildcard?.disallow).toContain("/newsletter");
     const aiRule = rules.find((x) => Array.isArray(x.userAgent) && x.userAgent.includes("OAI-SearchBot"));
     expect(aiRule).toBeDefined();
+  });
+
+  it("does not block /contact with the /cont rule (robots.txt matches by prefix)", () => {
+    const rules = [robots().rules].flat();
+    for (const rule of rules) {
+      const blocked = [rule.disallow ?? []].flat().some((d) =>
+        d.endsWith("$") ? "/contact" === d.slice(0, -1) : "/contact".startsWith(d),
+      );
+      expect(blocked).toBe(false);
+    }
+  });
+
+  it("server-renders indexable lists instead of a loading skeleton", () => {
+    for (const p of ["turnee/(lista)", "clasament", "blog/(lista)", "jucatori"]) {
+      expect(existsSync(join(root, "src/app", p, "loading.tsx"))).toBe(false);
+    }
+  });
+
+  it("keeps partial SportsEvent items out of list pages (Search Console: missing location)", () => {
+    expect(read("src/app/turnee/(lista)/page.tsx")).not.toContain('"SportsEvent"');
+    expect(read("src/app/jocuri/[slug]/page.tsx")).not.toContain('"SportsEvent"');
   });
 });

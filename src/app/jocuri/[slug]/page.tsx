@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { roFormat } from "../../lib/datetime";
 import { gameArt } from "../../lib/steam";
 import { getGamesMap } from "../../lib/db/queries/games";
-import { abs, breadcrumbs, faqJsonLd, gameAliases, JsonLd, ORG_REF, pageMeta } from "../../lib/seo";
+import { abs, breadcrumbs, faqJsonLd, gameAliases, JsonLd, pageMeta } from "../../lib/seo";
 import { SITE_URL } from "../../lib/site";
 import {
   getActiveTournaments,
@@ -119,14 +119,10 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
               itemListElement: allGameTournaments.map((t, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
-                item: {
-                  "@type": "SportsEvent",
-                  name: t.name,
-                  url: abs(`/turnee/${t.slug}`),
-                  sport: g.name,
-                  ...(t.startsAt ? { startDate: t.startsAt.toISOString() } : {}),
-                  organizer: ORG_REF,
-                },
+                // Doar link: un SportsEvent fără `location` e eroare în Search Console.
+                // Evenimentul complet stă pe pagina turneului.
+                name: t.name,
+                url: abs(`/turnee/${t.slug}`),
               })),
             },
             faqJsonLd(faqItems),

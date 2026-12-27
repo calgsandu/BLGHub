@@ -3,6 +3,7 @@ import { gameArt } from "../../lib/steam";
 import { bgImage, bgUrl, IMG_W } from "../../lib/img";
 import { getGamesMap } from "../../lib/db/queries/games";
 import { getPosts } from "../../lib/db/queries/posts";
+import { Winners } from "../../components/Winners";
 import { ArcadeEmpty } from "../../components/ArcadeEmpty";
 import { PosterHero, PosterFeature, PosterMedia, pageArt } from "../../components/PosterHero";
 import { abs, breadcrumbs, JsonLd, ORG_REF, pageMeta } from "../../lib/seo";
@@ -82,8 +83,8 @@ export default async function BlogPage() {
         )}
       </PosterHero>
 
-      {rest.length > 0 && (
-        <div className="ls-wrap">
+      <div className="ls-wrap">
+        {rest.length > 0 && (
           <section className="ls-section">
             <div className="ls-head">
               <h2 className="ls-title">Mai vechi</h2>
@@ -110,8 +111,9 @@ export default async function BlogPage() {
               })}
             </div>
           </section>
-        </div>
-      )}
+        )}
+        <Winners title="Campionii turneelor" />
+      </div>
     </>
   );
 }

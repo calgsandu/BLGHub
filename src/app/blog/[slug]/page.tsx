@@ -98,7 +98,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
           {relatedTournaments.length > 0 && (
             <>
-              <h3>Turnee {g?.short ?? "BLG Hub"} asociate</h3>
+              <h2>Turnee {g?.short ?? "BLG Hub"} asociate</h2>
               <div className="seo-hub-pills">
                 {relatedTournaments.map((t) => (
                   <Link key={t.id} href={`/turnee/${t.slug}`} className="seo-hub-pill">
