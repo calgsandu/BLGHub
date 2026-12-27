@@ -54,8 +54,15 @@ const nextConfig: NextConfig = {
   // Metadata blocantă pentru toți: altfel generateMetadata e trimis prin streaming
   // în <body> (și în HTML-ul ISR din cache), iar Google ignoră canonical-ul din body.
   htmlLimitedBots: /.*/,
-  /* config options here */
   reactCompiler: true,
+  experimental: {
+    // Prefetch-ul din 16.2. Cele noi (implicite din 16.3) au dus alte site-uri de pe
+    // Netlify în buclă: milioane de cereri pe zi, din browserele vizitatorilor.
+    // https://github.com/opennextjs/opennextjs-netlify/issues/3573
+    // ponytail: de șters când issue-ul se închide.
+    prefetchInlining: false,
+    optimisticRouting: false,
+  },
   images: {
     // WebP only, deliberately. AVIF is ~30% fewer bytes, but decoding it is far
     // more expensive: on a throttled phone it moved LCP's render delay from
