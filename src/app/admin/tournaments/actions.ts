@@ -3,11 +3,12 @@ import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
-import { tournaments, playerRankingPoints } from "../../lib/db/schema";
+import { matches, tournaments, playerRankingPoints } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
-import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { slugify, parseRequired, type ActionState, isUniqueViolation } from "../../lib/admin/validation";
 import { parseGallery } from "../../lib/admin/gallery";
 import { parseLocalInput } from "../../lib/datetime";
+import { hasPlayedMatches } from "../../lib/tournament/service";
 
 const STATUS = ["open","closing","full","past"] as const;
 const MODES = ["team","solo"] as const;
@@ -74,7 +75,7 @@ export async function createTournament(_prev: ActionState, fd: FormData): Promis
   const { error, value } = readTournament(fd);
   if (error) return { error };
   try { await db.insert(tournaments).values(value as never); }
-  catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
+  catch (e) { return { error: isUniqueViolation(e) ? "Slug-ul există deja." : "Date invalide." }; }
   revalidateSite();
   redirect("/admin/tournaments");
 }
@@ -83,8 +84,13 @@ export async function updateTournament(id: number, _prev: ActionState, fd: FormD
   await requireAdmin();
   const { error, value } = readTournament(fd);
   if (error) return { error };
+  const [current] = await db.select({ formatId: tournaments.formatId }).from(tournaments).where(eq(tournaments.id, id));
+  const newFormat = current !== undefined && current.formatId !== value!.formatId;
+  if (newFormat && (await hasPlayedMatches(id))) return { error: "Turneul a început, formatul nu mai poate fi schimbat." };
   try { await db.update(tournaments).set(value as never).where(eq(tournaments.id, id)); }
-  catch (e) { return { error: /unique|duplicate/i.test(String(e)) ? "Slug-ul există deja." : "Date invalide." }; }
+  catch (e) { return { error: isUniqueViolation(e) ? "Slug-ul există deja." : "Date invalide." }; }
+  // Bracket-ul vechi e construit pe formatul vechi; nu s-a jucat nimic în el.
+  if (newFormat) await db.delete(matches).where(eq(matches.tournamentId, id));
   // Scos din clasament → punctele deja acordate dispar imediat, nu la următorul recalc.
   if (!value!.countsForRanking) {
     await db.delete(playerRankingPoints).where(eq(playerRankingPoints.tournamentId, id));

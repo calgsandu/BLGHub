@@ -1,6 +1,8 @@
 "use server";
 
-import { requestNewsletterSubscription } from "../lib/email/newsletter";
+import { redirect } from "next/navigation";
+import { logEmailFailure } from "../lib/email/events";
+import { confirmNewsletterSubscription, requestNewsletterSubscription } from "../lib/email/newsletter";
 import { requestIp } from "../lib/request-ip";
 
 export type NewsletterActionState = {
@@ -27,4 +29,11 @@ export async function subscribeNewsletterAction(
       message: "Abonarea nu este disponibilă momentan. Încearcă din nou puțin mai târziu.",
     };
   }
+}
+
+export async function confirmNewsletterAction(formData: FormData): Promise<void> {
+  const status = await confirmNewsletterSubscription(String(formData.get("token") ?? ""))
+    .then((result) => result.status)
+    .catch((error) => { logEmailFailure(error); return "unavailable"; });
+  redirect(`/newsletter/confirm?status=${status}`);
 }

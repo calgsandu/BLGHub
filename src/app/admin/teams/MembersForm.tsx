@@ -1,8 +1,8 @@
 "use client";
-import { useActionState } from "react";
 import { SubmitButton, ErrorMsg } from "../ui";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Player } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function MembersForm({
   action, players, checkedIds,
@@ -11,13 +11,13 @@ export function MembersForm({
   players: Player[];
   checkedIds: number[];
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
     <div style={{ marginTop: 32 }}>
       <h2>Membri echipă</h2>
       {state.ok && <div className="adm-msg adm-msg-ok">Membrii au fost salvați.</div>}
       <ErrorMsg state={state} />
-      <form action={formAction} className="adm-form wide adm-card adm-card-pad">
+      <form {...form} className="adm-form wide adm-card adm-card-pad">
         {players.length === 0 ? (
           <p className="muted" style={{ color: "var(--fg-3)", marginBottom: 16 }}>Niciun jucător disponibil. Adaugă jucători întâi.</p>
         ) : (
@@ -30,7 +30,7 @@ export function MembersForm({
             ))}
           </div>
         )}
-        <div className="adm-form-actions"><SubmitButton>Salvează membri</SubmitButton></div>
+        <div className="adm-form-actions"><SubmitButton pending={pending}>Salvează membri</SubmitButton></div>
       </form>
     </div>
   );

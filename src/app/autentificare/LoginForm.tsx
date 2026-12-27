@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
 import { signInAction, type AuthFormState } from "../lib/auth/actions";
 import { GoogleAuth } from "./GoogleAuth";
+import { useFormAction } from "../lib/use-form-action";
 
 export function LoginForm({ next }: { next: string }) {
-  const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
+  const [state, form, pending] = useFormAction<AuthFormState>(
     signInAction,
     {},
   );
 
   return (
-    <form action={formAction} className="form-card">
+    <form {...form} className="form-card">
       {state.error && <div className="form-msg-err">{state.error}</div>}
       <input type="hidden" name="redirect" value={next} />
       <div className="form-row">

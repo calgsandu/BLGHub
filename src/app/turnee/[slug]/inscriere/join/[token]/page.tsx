@@ -27,7 +27,7 @@ export default async function JoinPage({
   const view = await getEnrollmentByToken(token);
   if (!view || view.tournament.slug !== slug) notFound();
 
-  await createOrLinkPlayer(user.id, user.email, user.name ?? user.email);
+  await createOrLinkPlayer(user);
   const player = await getPlayerByUserId(user.id);
 
   const alreadyIn = view.slots.some((s) => s.userId === user.id && s.confirmedAt);
@@ -64,7 +64,7 @@ export default async function JoinPage({
               ) : ineligible ? (
                 <>
                   <div className="reg-error">{ineligible}</div>
-                  <Link href="/cont?tab=conturi" className="btn-primary btn-faceit">
+                  <Link href="/cont/setari#conexiuni" className="btn-primary btn-faceit">
                     <FaceitMark />
                     Leagă contul FACEIT
                   </Link>

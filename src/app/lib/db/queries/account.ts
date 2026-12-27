@@ -1,7 +1,7 @@
-import { eq, desc, and, ne, gt } from "drizzle-orm";
+import { eq, desc, and, or, ne, gt, inArray } from "drizzle-orm";
 import { db } from "../index";
 import {
-  players, teams, teamMembers, registrations, tournaments,
+  players, teams, teamMembers, registrations, registrationSlots, tournaments,
   playerRankingPoints,
 } from "../schema";
 import type { Player, Tournament } from "../schema";
@@ -94,6 +94,7 @@ export async function getRecentTournaments(sinceDays: number, limit = 10): Promi
     .limit(limit);
 }
 
+/** Înscrierile făcute de tine și cele în care ești doar în roster. */
 export async function getMyRegistrations(userId: string): Promise<MyRegistrationView[]> {
   const rows = await db
     .select({
@@ -115,7 +116,13 @@ export async function getMyRegistrations(userId: string): Promise<MyRegistration
     })
     .from(registrations)
     .innerJoin(tournaments, eq(registrations.tournamentId, tournaments.id))
-    .where(eq(registrations.userId, userId))
+    .where(or(
+      eq(registrations.userId, userId),
+      inArray(
+        registrations.id,
+        db.select({ id: registrationSlots.registrationId }).from(registrationSlots).where(eq(registrationSlots.userId, userId)),
+      ),
+    ))
     .orderBy(desc(registrations.createdAt));
   return rows as MyRegistrationView[];
 }

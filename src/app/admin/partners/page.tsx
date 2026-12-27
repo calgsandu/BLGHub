@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getPartners } from "../../lib/db/queries/partners";
 import { deletePartner } from "./actions";
 import { DeleteButton } from "../ui";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Parteneri" };
@@ -13,6 +14,7 @@ const TIER_LABEL: Record<string, string> = {
 };
 
 export default async function PartnersAdmin() {
+  await requireAdmin();
   const rows = await getPartners();
   return (
     <div>

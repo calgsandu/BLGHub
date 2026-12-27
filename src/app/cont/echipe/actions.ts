@@ -1,16 +1,33 @@
 "use server";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { revalidateSite } from "../../lib/revalidate";
 import { redirect } from "next/navigation";
 import { db } from "../../lib/db/index";
 import { teams, teamMembers, players } from "../../lib/db/schema";
 import { requireUser } from "../../lib/auth/session";
-import { getPlayerByUserId } from "../../lib/db/queries/account";
-import { queueTeamInvitation } from "../../lib/email/events";
+import { getMyTeams, getPlayerByUserId } from "../../lib/db/queries/account";
+import { logEmailFailure, queueTeamInvitation } from "../../lib/email/events";
 import { checkPublicRateLimit } from "../../lib/email/rate-limit";
 
 export type TeamActionState = { error?: string; ok?: boolean };
+
+const MAX_TEAMS = 10;
+const TOO_MANY = "Prea multe modificări. Încearcă din nou peste o oră.";
+
+function allowTeamEdit(playerId: number): Promise<boolean> {
+  return checkPublicRateLimit({
+    scope: "team-edit", identifiers: [`player:${playerId}`], limit: 20, windowMs: 60 * 60_000,
+  });
+}
+
+/**
+ * Logo-ul vine doar din uploadul nostru: un URL străin ar vedea IP-ul fiecărui
+ * vizitator și și-ar putea schimba imaginea după ce a fost acceptată.
+ */
+function isOwnLogo(url: string): boolean {
+  const file = url.split(`https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/`)[1];
+  return /^v\d+\/blghub\/teams\/[\w-]+\.\w+$/.test(file ?? "");
+}
 
 export async function createTeam(
   _prev: TeamActionState,
@@ -24,6 +41,13 @@ export async function createTeam(
   const tag = String(formData.get("tag") ?? "").trim();
   const logoUrl = String(formData.get("logoUrl") ?? "").trim();
   if (!name) return { error: "Numele echipei e obligatoriu." };
+  if (name.length > 80) return { error: "Numele echipei are maxim 80 de caractere." };
+  if (tag.length > 5) return { error: "Tagul are maxim 5 caractere." };
+  if (logoUrl && !isOwnLogo(logoUrl)) return { error: "Încarcă logo-ul din formular." };
+  if (!(await allowTeamEdit(player.id))) return { error: TOO_MANY };
+  if ((await getMyTeams(player.id)).length >= MAX_TEAMS) {
+    return { error: `Poți fi căpitan la cel mult ${MAX_TEAMS} echipe.` };
+  }
 
   const [team] = await db
     .insert(teams)
@@ -38,7 +62,7 @@ export async function createTeam(
     status: "active",
   });
 
-  revalidateSite();
+  revalidatePath("/cont/echipe");
   redirect(`/cont/echipe/${team.id}`);
 }
 
@@ -51,14 +75,20 @@ export async function updateTeamLogo(
   const captain = await getPlayerByUserId(user.id);
   if (!captain) return { error: "Profil negăsit." };
 
-  const [team] = await db.select({ captainPlayerId: teams.captainPlayerId, name: teams.name }).from(teams).where(eq(teams.id, teamId));
+  const [team] = await db.select({ captainPlayerId: teams.captainPlayerId, logoUrl: teams.logoUrl }).from(teams).where(eq(teams.id, teamId));
   if (!team) return { error: "Echipă inexistentă." };
   if (team.captainPlayerId !== captain.id) return { error: "Doar căpitanul poate schimba logo-ul." };
 
   const logoUrl = String(formData.get("logoUrl") ?? "").trim();
+  if (logoUrl === (team.logoUrl ?? "")) return { ok: true };
+  if (logoUrl && !isOwnLogo(logoUrl)) return { error: "Încarcă logo-ul din formular." };
+  if (!(await allowTeamEdit(captain.id))) return { error: TOO_MANY };
   await db.update(teams).set({ logoUrl: logoUrl || null }).where(eq(teams.id, teamId));
 
-  revalidateSite();
+  // Restul site-ului (bracket, clasament) prinde logo-ul la următorul ISR, sub un minut.
+  revalidatePath("/cont/echipe");
+  revalidatePath(`/cont/echipe/${teamId}`);
+  revalidatePath(`/echipe/${teamId}`);
   return { ok: true };
 }
 
@@ -111,7 +141,7 @@ export async function inviteMember(teamId: number, email: string): Promise<TeamA
       recipientPlayerId: target.id,
       recipient: target.email,
       recipientName: target.name,
-    }).catch(() => undefined);
+    }).catch(logEmailFailure);
   }
 
   revalidatePath(`/cont/echipe/${teamId}`);

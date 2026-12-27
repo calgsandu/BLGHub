@@ -1,9 +1,9 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Partner } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 const TIERS: { value: Partner["tier"]; label: string }[] = [
   { value: "principal", label: "Partener principal" },
@@ -17,9 +17,9 @@ export function PartnerForm({
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   partner?: Partner;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={partner?.name} />
       <div className="adm-field">
@@ -36,7 +36,7 @@ export function PartnerForm({
         </select>
       </div>
       <Field label="Ordine" name="sortOrder" type="number" defaultValue={partner?.sortOrder ?? 0} />
-      <div className="adm-form-actions"><SubmitButton>{partner ? "Salvează" : "Adaugă partener"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{partner ? "Salvează" : "Adaugă partener"}</SubmitButton></div>
     </form>
   );
 }

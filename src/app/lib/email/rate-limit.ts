@@ -9,7 +9,10 @@ export type PublicRateLimitScope =
   | "auth-verification"
   | "auth-signin"
   | "auth-signup"
-  | "team-invite";
+  | "team-invite"
+  | "team-edit"
+  | "enrollment"
+  | "upload";
 
 export async function checkPublicRateLimit({
   scope,
@@ -52,6 +55,20 @@ export async function checkPublicRateLimit({
   );
 
   return counts.every((count) => count <= limit);
+}
+
+/**
+ * Strict pe adresa de email, larg pe IP: la un LAN tot turneul iese pe internet prin
+ * aceeași adresă, la fel și abonații unui operator mobil.
+ */
+export async function checkEmailAndIpLimit({
+  email, ip, ...rest
+}: Omit<Parameters<typeof checkPublicRateLimit>[0], "identifiers"> & { email: string; ip: string }): Promise<boolean> {
+  const [byEmail, byIp] = await Promise.all([
+    checkPublicRateLimit({ ...rest, identifiers: [email] }),
+    checkPublicRateLimit({ ...rest, identifiers: [ip], limit: 40 }),
+  ]);
+  return byEmail && byIp;
 }
 
 export async function deleteExpiredRateLimits(before: Date): Promise<number> {

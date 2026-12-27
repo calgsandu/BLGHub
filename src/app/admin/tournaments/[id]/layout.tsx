@@ -5,6 +5,7 @@ import { getTournamentById, getEntriesForTournament } from "../../../lib/db/quer
 import { getMatchesForTournament } from "../../../lib/db/queries/matches";
 import { deriveStandings } from "../../../lib/tournament/workspace";
 import { WorkspaceTabs } from "./WorkspaceTabs";
+import { requireAdmin } from "../../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function TournamentWorkspaceLayout({
   params: Promise<{ id: string }>;
   children: React.ReactNode;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const tournamentId = Number(id);
   const t = await getTournamentById(tournamentId);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { confirmNewsletterSubscription } from "../../lib/email/newsletter";
+import { confirmNewsletterAction } from "../actions";
 
 export const metadata = {
   title: "Confirmare abonare",
@@ -34,21 +34,30 @@ const copy: Record<ConfirmationStatus, { title: string; body: string }> = {
 export default async function NewsletterConfirmationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[] }>;
+  searchParams: Promise<{ token?: string | string[]; status?: string | string[] }>;
 }) {
-  const params = await searchParams;
-  const token = Array.isArray(params.token) ? params.token[0] : params.token;
-  let status: ConfirmationStatus = "invalid";
+  const { token, status } = await searchParams;
 
-  if (token) {
-    try {
-      status = (await confirmNewsletterSubscription(token)).status;
-    } catch {
-      status = "unavailable";
-    }
+  // Un buton, nu confirmare la simpla deschidere: filtrele de email deschid singure
+  // linkurile din mesaje și ar abona oameni care n-au cerut asta.
+  if (typeof token === "string") {
+    return (
+      <div className="email-status-page">
+        <section className="email-status-card">
+          <h1>Mai e un pas</h1>
+          <p>Confirmă că vrei noutățile BLG Hub pe email.</p>
+          <form action={confirmNewsletterAction}>
+            <input type="hidden" name="token" value={token} />
+            <button type="submit" className="btn-primary">Confirmă abonarea</button>
+          </form>
+        </section>
+      </div>
+    );
   }
 
-  const message = copy[status];
+  const message = (Object.keys(copy) as ConfirmationStatus[]).includes(status as ConfirmationStatus)
+    ? copy[status as ConfirmationStatus]
+    : copy.invalid;
 
   return (
     <div className="email-status-page">

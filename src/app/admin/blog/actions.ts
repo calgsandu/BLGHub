@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { posts } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
-import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { slugify, parseRequired, type ActionState, isUniqueViolation } from "../../lib/admin/validation";
 import { parseLocalInput } from "../../lib/datetime";
 
 function readPost(fd: FormData) {
@@ -66,7 +66,6 @@ export async function deletePost(id: number): Promise<void> {
 }
 
 function friendly(e: unknown): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (/unique|duplicate/i.test(msg)) return "Slug-ul există deja.";
+  if (isUniqueViolation(e)) return "Slug-ul există deja.";
   return "Nu s-a putut salva.";
 }

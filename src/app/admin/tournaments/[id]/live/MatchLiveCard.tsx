@@ -4,7 +4,7 @@ import type { MatchView } from "../../../../lib/db/queries/matches";
 import type { Commentary } from "../../../../lib/db/schema";
 import { youtubeIdFromUrl } from "../../../../lib/tournament/live";
 import { SubmitButton, ErrorMsg } from "../../../ui";
-import { setMatchLive, setMatchStream, addCommentary, deleteCommentary, bumpScore, setExactScore, finalizeMatch, declareWinner } from "./actions";
+import { setMatchLive, setMatchStream, addCommentary, deleteCommentary, bumpScore, setExactScore, finalizeMatch, declareWinner, reopenMatchAction } from "./actions";
 
 type ScoreMode = "score" | "winner_only";
 
@@ -87,6 +87,7 @@ export function MatchLiveCard({
   const [streamState, streamAction] = useActionState(setMatchStream.bind(null, m.id, tournamentId), {});
   const [cmtState, cmtAction] = useActionState(addCommentary.bind(null, m.id, tournamentId), {});
   const [finState, finAction] = useActionState(finalizeMatch.bind(null, m.id, tournamentId), {});
+  const [reopenState, reopenAction, reopening] = useActionState(reopenMatchAction.bind(null, m.id, tournamentId), {});
   const isDone = m.status === "done";
   const isLive = m.status === "live";
   const ytId = youtubeIdFromUrl(m.streamUrl);
@@ -134,7 +135,12 @@ export function MatchLiveCard({
           )}
         </div>
       )}
-      <ErrorMsg state={finState} />
+      {isDone && (
+        <form action={reopenAction} className="adm-live-actions">
+          <button type="submit" className="adm-btn adm-btn-sm adm-btn-ghost" disabled={reopening}>Rezultat greșit? Redeschide</button>
+        </form>
+      )}
+      <ErrorMsg state={isDone ? reopenState : finState} />
 
       <div className="adm-live-section">
         <span className="adm-live-label">Stream</span>

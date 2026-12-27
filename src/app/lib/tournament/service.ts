@@ -1,18 +1,71 @@
-import { eq, and } from "drizzle-orm";
-import { db } from "../db/index";
+import { asc, eq, sql } from "drizzle-orm";
+import { db, writeAll } from "../db/index";
 import {
   matches, matchParticipants, tournaments, tournamentEntries, tournamentFormats,
   players, teams,
 } from "../db/schema";
 import { getEngine, type EngineEntry } from "./engine";
+import { applyResult, isPlayed, reopen, settleByes, type BracketNode } from "./engine/progress";
 import { getMatchesForTournament } from "../db/queries/matches";
 import { roundRobinStandings, brPointsStandings, type StandingsMatch } from "./engine/standings";
-import { computeRandomSlotAssignments, validateSlotAssignments, type BracketSlotRef } from "./workspace";
+import {
+  computeRandomSlotAssignments, validateSlotAssignments,
+  type BracketSlotAssignment, type BracketSlotRef,
+} from "./workspace";
 
 export type ServiceResult = { ok: true } | { ok: false; error: string };
 
-async function entryLabel(e: { playerName: string | null; teamName: string | null }): Promise<string> {
-  return e.playerName ?? e.teamName ?? "—";
+type Write = Parameters<typeof writeAll>[0][number];
+
+const isTree = (bracket: string) => bracket !== "group";
+
+async function loadBracket(tournamentId: number): Promise<BracketNode[]> {
+  const rows = await db
+    .select({ match: matches, part: matchParticipants })
+    .from(matches)
+    .leftJoin(matchParticipants, eq(matchParticipants.matchId, matches.id))
+    .where(eq(matches.tournamentId, tournamentId))
+    .orderBy(asc(matches.sortOrder), asc(matches.id), asc(matchParticipants.slot));
+
+  const byId = new Map<number, BracketNode>();
+  for (const { match, part } of rows) {
+    const node = byId.get(match.id) ?? { ...match, slots: [] };
+    byId.set(match.id, node);
+    if (part) node.slots.push({ slot: part.slot, entryId: part.entryId, score: part.score, isWinner: part.isWinner });
+  }
+  // Ștergerea unui participant îi ia și rândul din meci: locul lui rămâne, gol.
+  for (const node of byId.values()) {
+    if (!isTree(node.bracket)) continue;
+    for (const slot of [1, 2]) {
+      if (!node.slots.some((s) => s.slot === slot)) node.slots.push({ slot, entryId: null, score: null, isWinner: false });
+    }
+    node.slots.sort((a, b) => a.slot - b.slot);
+  }
+  return [...byId.values()];
+}
+
+/** Scrie diferența dintre două stări ale aceluiași bracket. */
+async function saveBracket(before: BracketNode[], after: BracketNode[], extra: Write[] = []): Promise<void> {
+  const writes: Write[] = [];
+  after.forEach((node, i) => {
+    const old = before[i];
+    if (old.status !== node.status || old.winnerEntryId !== node.winnerEntryId) {
+      writes.push(db.update(matches).set({ status: node.status, winnerEntryId: node.winnerEntryId }).where(eq(matches.id, node.id)));
+    }
+    node.slots.forEach((slot, j) => {
+      const was = old.slots[j];
+      if (was.entryId === slot.entryId && was.score === slot.score && was.isWinner === slot.isWinner) return;
+      const value = { entryId: slot.entryId, score: slot.score, isWinner: slot.isWinner, placement: null, points: null };
+      writes.push(db.insert(matchParticipants).values({ matchId: node.id, slot: slot.slot, ...value })
+        .onConflictDoUpdate({ target: [matchParticipants.matchId, matchParticipants.slot], set: value }));
+    });
+  });
+  await writeAll([...writes, ...extra]);
+}
+
+/** S-a jucat ceva la turneu? De aici încolo participanții și structura nu se mai ating. */
+export async function hasPlayedMatches(tournamentId: number): Promise<boolean> {
+  return (await loadBracket(tournamentId)).some(isPlayed);
 }
 
 /** Generate (or regenerate) the bracket for a tournament from its seeded entries. */
@@ -53,9 +106,9 @@ async function generateBracketInternal(
     const sb = b.seed ?? Number.MAX_SAFE_INTEGER;
     return sa !== sb ? sa - sb : a.id - b.id;
   });
-  const engineEntries: EngineEntry[] = await Promise.all(
-    ordered.map(async (e, i) => ({ entryId: e.id, seed: i + 1, label: await entryLabel(e) })),
-  );
+  const engineEntries: EngineEntry[] = ordered.map((e, i) => (
+    { entryId: e.id, seed: i + 1, label: e.playerName ?? e.teamName ?? "—" }
+  ));
 
   let engine;
   try {
@@ -69,39 +122,36 @@ async function generateBracketInternal(
 
   const { matches: gen } = engine.generate(engineEntries, (fmt.params ?? {}) as Record<string, unknown>);
 
-  // wipe existing (cascade clears participants), then insert fresh
-  await db.delete(matches).where(eq(matches.tournamentId, tournamentId));
+  // Id-urile se rezervă înainte, ca legăturile dintre meciuri să intre din prima, iar
+  // bracket-ul să se scrie dintr-o bucată: ori e cel nou întreg, ori rămâne cel vechi.
+  const { rows: ids } = await db.execute<{ id: number }>(
+    sql`select nextval(pg_get_serial_sequence('matches', 'id'))::int as id from generate_series(1, ${gen.length})`,
+  );
+  const idOf = new Map(gen.map((gm, i) => [gm.key, ids[i].id]));
+  const link = (key: string | null) => (key ? idOf.get(key) ?? null : null);
+  const nodes: BracketNode[] = gen.map((gm) => ({
+    id: idOf.get(gm.key)!, round: gm.round, bracket: gm.bracket, status: "pending", winnerEntryId: null,
+    nextMatchId: link(gm.nextMatchKey), nextSlot: gm.nextSlot,
+    loserNextMatchId: link(gm.loserNextMatchKey), loserNextSlot: gm.loserNextSlot,
+    slots: gm.participants.map((p) => ({
+      slot: p.slot, score: null, isWinner: false,
+      entryId: options.emptyFirstRound && isEditableTreeSlot(gm.round, gm.bracket) ? null : p.entryId,
+    })),
+  }));
+  if (engine.shape === "tree" && !options.emptyFirstRound) settleByes(nodes);
 
-  // pass 1: insert match rows, capture key -> db id
-  const keyToId = new Map<string, number>();
-  for (const gm of gen) {
-    const [row] = await db.insert(matches).values({
-      tournamentId, round: gm.round, roundLabel: gm.roundLabel, bracket: gm.bracket,
-      position: gm.position, bestOf: gm.bestOf, sortOrder: gm.sortOrder,
-    }).returning({ id: matches.id });
-    keyToId.set(gm.key, row.id);
-  }
-
-  // pass 2: resolve next-match links + insert participants
-  for (const gm of gen) {
-    const id = keyToId.get(gm.key)!;
-    await db.update(matches).set({
-      nextMatchId: gm.nextMatchKey ? keyToId.get(gm.nextMatchKey) ?? null : null,
-      nextSlot: gm.nextSlot,
-      loserNextMatchId: gm.loserNextMatchKey ? keyToId.get(gm.loserNextMatchKey) ?? null : null,
-      loserNextSlot: gm.loserNextSlot,
-    }).where(eq(matches.id, id));
-    for (const p of gm.participants) {
-      const entryId = options.emptyFirstRound && isEditableTreeSlot(gm.round, gm.bracket) ? null : p.entryId;
-      await db.insert(matchParticipants).values({ matchId: id, slot: p.slot, entryId });
-    }
-  }
-
-  if (options.emptyFirstRound) return { ok: true };
-
-  // auto-resolve round-1 byes: a match with exactly one real entry advances it
-  await resolveRoundOneByes(tournamentId);
-
+  await writeAll([
+    db.delete(matches).where(eq(matches.tournamentId, tournamentId)), // participanții cad în cascadă
+    db.insert(matches).values(gen.map((gm, i) => {
+      const { id, status, winnerEntryId, nextMatchId, nextSlot, loserNextMatchId, loserNextSlot } = nodes[i];
+      return {
+        id, tournamentId, status, winnerEntryId, nextMatchId, nextSlot, loserNextMatchId, loserNextSlot,
+        round: gm.round, roundLabel: gm.roundLabel, bracket: gm.bracket,
+        position: gm.position, bestOf: gm.bestOf, sortOrder: gm.sortOrder,
+      };
+    })),
+    db.insert(matchParticipants).values(nodes.flatMap((n) => n.slots.map((slot) => ({ matchId: n.id, ...slot })))),
+  ]);
   return { ok: true };
 }
 
@@ -109,76 +159,38 @@ function isEditableTreeSlot(round: number, bracket: string): boolean {
   return round === 1 && (bracket === "winners" || bracket === "final");
 }
 
-async function ensureBracketEditable(tournamentId: number): Promise<ServiceResult> {
-  const ms = await db.select({ id: matches.id, status: matches.status }).from(matches).where(eq(matches.tournamentId, tournamentId));
-  if (ms.some((m) => m.status !== "pending")) return { ok: false, error: "Bracket-ul are deja rezultate/live. Regenerează înainte de modificări." };
-  const parts = await db
-    .select({
-      score: matchParticipants.score,
-      points: matchParticipants.points,
-      placement: matchParticipants.placement,
-      isWinner: matchParticipants.isWinner,
-    })
-    .from(matchParticipants)
-    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
-    .where(eq(matches.tournamentId, tournamentId));
-  if (parts.some((p) => p.score != null || p.points != null || p.placement != null || p.isWinner)) {
-    return { ok: false, error: "Bracket-ul are deja rezultate. Regenerează înainte de modificări." };
+type Placement = { before: BracketNode[]; slots: BracketSlotRef[]; assignments: BracketSlotAssignment[]; entryIds: number[] };
+
+/** Bracket-ul pregătit pentru așezare: încă fără rezultate, cu sloturile din runda 1. */
+async function loadPlacement(tournamentId: number): Promise<{ ok: true; data: Placement } | { ok: false; error: string }> {
+  const [before, entries] = await Promise.all([
+    loadBracket(tournamentId),
+    db.select({ id: tournamentEntries.id }).from(tournamentEntries).where(eq(tournamentEntries.tournamentId, tournamentId)),
+  ]);
+  if (before.some((n) => n.status !== "pending" || n.slots.some((s) => s.score !== null || s.isWinner))) {
+    return { ok: false, error: "Bracket-ul are deja rezultate/live. Regenerează înainte de modificări." };
   }
-  return { ok: true };
+  const assignments = before
+    .filter((n) => isEditableTreeSlot(n.round, n.bracket))
+    .flatMap((n) => n.slots.map((s) => ({ matchId: n.id, slot: s.slot, entryId: s.entryId })));
+  if (assignments.length === 0) return { ok: false, error: "Generează mai întâi bracket-ul gol." };
+  return {
+    ok: true,
+    data: { before, assignments, entryIds: entries.map((e) => e.id), slots: assignments.map(({ matchId, slot }) => ({ matchId, slot })) },
+  };
 }
 
-async function getEditableTreeSlots(tournamentId: number): Promise<BracketSlotRef[]> {
-  const rows = await db
-    .select({ matchId: matches.id, slot: matchParticipants.slot })
-    .from(matchParticipants)
-    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
-    .where(eq(matches.tournamentId, tournamentId));
-  const matchRows = await db
-    .select({ id: matches.id, round: matches.round, bracket: matches.bracket })
-    .from(matches)
-    .where(eq(matches.tournamentId, tournamentId));
-  const editableMatchIds = new Set(matchRows.filter((m) => isEditableTreeSlot(m.round, m.bracket)).map((m) => m.id));
-  return rows
-    .filter((r) => editableMatchIds.has(r.matchId))
-    .map((r) => ({ matchId: r.matchId, slot: r.slot }))
-    .sort((a, b) => a.matchId - b.matchId || a.slot - b.slot);
-}
-
-async function getRegisteredEntryIds(tournamentId: number): Promise<number[]> {
-  const rows = await db
-    .select({ id: tournamentEntries.id })
-    .from(tournamentEntries)
-    .where(eq(tournamentEntries.tournamentId, tournamentId));
-  return rows.map((r) => r.id);
-}
-
-export async function assignBracketSlot(
-  tournamentId: number,
-  matchId: number,
-  slot: number,
-  entryId: number | null,
+async function savePlacement(
+  { before, slots, entryIds }: Placement, assignments: BracketSlotAssignment[], settle: boolean,
 ): Promise<ServiceResult> {
-  const editable = await ensureBracketEditable(tournamentId);
-  if (!editable.ok) return editable;
-  const slots = await getEditableTreeSlots(tournamentId);
-  const registered = await getRegisteredEntryIds(tournamentId);
-  const current = await db
-    .select({ matchId: matches.id, slot: matchParticipants.slot, entryId: matchParticipants.entryId })
-    .from(matchParticipants)
-    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
-    .where(eq(matches.tournamentId, tournamentId));
-  const editableKeys = new Set(slots.map((s) => `${s.matchId}:${s.slot}`));
-  const assignments = current
-    .filter((p) => editableKeys.has(`${p.matchId}:${p.slot}`))
-    .map((p) => ({
-      matchId: p.matchId,
-      slot: p.slot,
-      entryId: p.matchId === matchId && p.slot === slot ? entryId : p.entryId,
-    }));
-  const validation = validateSlotAssignments(slots, assignments, registered);
+  const validation = validateSlotAssignments(slots, assignments, entryIds);
   if (!validation.ok) return validation;
-  await setSlotEntry(matchId, slot, entryId);
+  const after = structuredClone(before);
+  for (const a of assignments) {
+    after.find((n) => n.id === a.matchId)!.slots.find((s) => s.slot === a.slot)!.entryId = a.entryId;
+  }
+  if (settle) settleByes(after);
+  await saveBracket(before, after);
   return { ok: true };
 }
 
@@ -191,163 +203,93 @@ export async function moveEntryToSlot(
   entryId: number,
   target: { matchId: number; slot: number } | null,
 ): Promise<ServiceResult> {
-  const editable = await ensureBracketEditable(tournamentId);
-  if (!editable.ok) return editable;
-  const slots = await getEditableTreeSlots(tournamentId);
-  if (slots.length === 0) return { ok: false, error: "Generează mai întâi bracket-ul gol." };
-  const registered = await getRegisteredEntryIds(tournamentId);
-  if (!registered.includes(entryId)) return { ok: false, error: "Participant neînscris în turneu." };
-  const editableKeys = new Set(slots.map((s) => `${s.matchId}:${s.slot}`));
-  if (target && !editableKeys.has(`${target.matchId}:${target.slot}`)) {
-    return { ok: false, error: "Slotul nu poate fi modificat." };
-  }
-  const current = await db
-    .select({ matchId: matches.id, slot: matchParticipants.slot, entryId: matchParticipants.entryId })
-    .from(matchParticipants)
-    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
-    .where(eq(matches.tournamentId, tournamentId));
-  const assignments = current
-    .filter((p) => editableKeys.has(`${p.matchId}:${p.slot}`))
-    .map((p) => {
-      const isTarget = target && p.matchId === target.matchId && p.slot === target.slot;
-      if (isTarget) return { matchId: p.matchId, slot: p.slot, entryId };
-      // clear the entry from wherever it was before
-      if (p.entryId === entryId) return { matchId: p.matchId, slot: p.slot, entryId: null };
-      return { matchId: p.matchId, slot: p.slot, entryId: p.entryId };
-    });
-  const validation = validateSlotAssignments(slots, assignments, registered);
-  if (!validation.ok) return validation;
-  const before = new Map(current.map((p) => [`${p.matchId}:${p.slot}`, p.entryId]));
-  for (const a of assignments) {
-    if (before.get(`${a.matchId}:${a.slot}`) !== a.entryId) {
-      await setSlotEntry(a.matchId, a.slot, a.entryId);
-    }
-  }
-  return { ok: true };
+  const placement = await loadPlacement(tournamentId);
+  if (!placement.ok) return placement;
+  const { assignments, entryIds } = placement.data;
+  if (!entryIds.includes(entryId)) return { ok: false, error: "Participant neînscris în turneu." };
+  const isTarget = (a: BracketSlotRef) => a.matchId === target?.matchId && a.slot === target.slot;
+  if (target && !assignments.some(isTarget)) return { ok: false, error: "Slotul nu poate fi modificat." };
+  return savePlacement(placement.data, assignments.map((a) => ({
+    ...a, entryId: isTarget(a) ? entryId : a.entryId === entryId ? null : a.entryId,
+  })), false);
 }
 
 export async function randomizeBracketSlots(tournamentId: number): Promise<ServiceResult> {
-  const editable = await ensureBracketEditable(tournamentId);
-  if (!editable.ok) return editable;
-  const slots = await getEditableTreeSlots(tournamentId);
-  if (slots.length === 0) return { ok: false, error: "Generează mai întâi bracket-ul gol." };
-  const entryIds = await getRegisteredEntryIds(tournamentId);
+  const placement = await loadPlacement(tournamentId);
+  if (!placement.ok) return placement;
+  const { slots, entryIds } = placement.data;
   if (entryIds.length < 2) return { ok: false, error: "Sunt necesari cel puțin 2 participanți înscriși." };
-  const assignments = computeRandomSlotAssignments(entryIds, slots);
-  const validation = validateSlotAssignments(slots, assignments, entryIds);
-  if (!validation.ok) return validation;
-  for (const assignment of assignments) {
-    await setSlotEntry(assignment.matchId, assignment.slot, assignment.entryId);
-  }
-  await resolveRoundOneByes(tournamentId);
-  return { ok: true };
+  if (entryIds.length > slots.length) return { ok: false, error: "Sunt mai mulți participanți decât sloturi. Regenerează bracket-ul." };
+  return savePlacement(placement.data, computeRandomSlotAssignments(entryIds, slots), true);
 }
 
 export async function finalizeBracketSlots(tournamentId: number): Promise<ServiceResult> {
-  const editable = await ensureBracketEditable(tournamentId);
-  if (!editable.ok) return editable;
-  const slots = await getEditableTreeSlots(tournamentId);
-  if (slots.length === 0) return { ok: false, error: "Generează mai întâi bracket-ul gol." };
-  const registered = await getRegisteredEntryIds(tournamentId);
-  const current = await db
-    .select({ matchId: matches.id, slot: matchParticipants.slot, entryId: matchParticipants.entryId })
-    .from(matchParticipants)
-    .innerJoin(matches, eq(matchParticipants.matchId, matches.id))
-    .where(eq(matches.tournamentId, tournamentId));
-  const editableKeys = new Set(slots.map((s) => `${s.matchId}:${s.slot}`));
-  const assignments = current
-    .filter((p) => editableKeys.has(`${p.matchId}:${p.slot}`))
-    .map((p) => ({ matchId: p.matchId, slot: p.slot, entryId: p.entryId }));
-  const validation = validateSlotAssignments(slots, assignments, registered);
-  if (!validation.ok) return validation;
-  const assigned = new Set(assignments.map((a) => a.entryId).filter((id): id is number => id != null));
-  if (assigned.size !== registered.length) {
+  const placement = await loadPlacement(tournamentId);
+  if (!placement.ok) return placement;
+  const { assignments, entryIds } = placement.data;
+  if (new Set(assignments.flatMap((a) => a.entryId ?? [])).size !== entryIds.length) {
     return { ok: false, error: "Așază toți participanții în sloturi înainte de aplicare." };
   }
-  await resolveRoundOneByes(tournamentId);
-  return { ok: true };
+  return savePlacement(placement.data, assignments, true);
 }
 
-async function resolveRoundOneByes(tournamentId: number): Promise<void> {
-  const roundOne = await db
-    .select({
-      id: matches.id,
-      nextMatchId: matches.nextMatchId,
-      nextSlot: matches.nextSlot,
-      round: matches.round,
-      bracket: matches.bracket,
-    })
+async function getMatchWithFormat(matchId: number) {
+  const [row] = await db
+    .select({ tournamentId: matches.tournamentId, bracket: matches.bracket, kind: tournamentFormats.kind })
     .from(matches)
-    .where(eq(matches.tournamentId, tournamentId));
-
-  for (const m of roundOne.filter((row) => isEditableTreeSlot(row.round, row.bracket))) {
-    const parts = await db.select().from(matchParticipants).where(eq(matchParticipants.matchId, m.id));
-    const real = parts.filter((p) => p.entryId !== null);
-    if (real.length !== 1) continue;
-    const winnerEntryId = real[0].entryId!;
-    await db.update(matches).set({ status: "done", winnerEntryId }).where(eq(matches.id, m.id));
-    await db.update(matchParticipants).set({ isWinner: true })
-      .where(and(eq(matchParticipants.matchId, m.id), eq(matchParticipants.slot, real[0].slot)));
-    if (m.nextMatchId && m.nextSlot != null) {
-      await setSlotEntry(m.nextMatchId, m.nextSlot, winnerEntryId);
-    }
-  }
+    .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+    .leftJoin(tournamentFormats, eq(tournamentFormats.id, tournaments.formatId))
+    .where(eq(matches.id, matchId));
+  return row;
 }
 
 /** Record a head-to-head result, advance the winner, set champion on the final. */
 export async function recordMatchResult(
   matchId: number, scoreA: number, scoreB: number,
 ): Promise<ServiceResult> {
-  const [m] = await db.select().from(matches).where(eq(matches.id, matchId));
-  if (!m) return { ok: false, error: "Meci inexistent." };
+  const m = await getMatchWithFormat(matchId);
+  const before = m ? await loadBracket(m.tournamentId) : [];
+  const node = before.find((n) => n.id === matchId);
+  if (!m || !node) return { ok: false, error: "Meci inexistent." };
 
-  const parts = await db.select().from(matchParticipants)
-    .where(eq(matchParticipants.matchId, matchId));
-  const bySlot = new Map(parts.map((p) => [p.slot, p]));
-  const p1 = bySlot.get(1);
-  const p2 = bySlot.get(2);
+  const p1 = node.slots.find((s) => s.slot === 1);
+  const p2 = node.slots.find((s) => s.slot === 2);
   if (!p1?.entryId || !p2?.entryId) return { ok: false, error: "Ambii participanți trebuie stabiliți înainte de scor." };
   if (!Number.isInteger(scoreA) || !Number.isInteger(scoreB) || scoreA < 0 || scoreB < 0)
     return { ok: false, error: "Scorurile trebuie să fie numere întregi pozitive." };
   if (scoreA === scoreB) return { ok: false, error: "Scor egal, nu există câștigător." };
+  if (node.status === "done") {
+    // Dublu click pe „Finalizează”: a doua cerere nu are ce schimba.
+    if (p1.score === scoreA && p2.score === scoreB) return { ok: true };
+    return { ok: false, error: "Meciul e deja finalizat. Redeschide-l ca să schimbi rezultatul." };
+  }
 
-  const [t] = await db.select().from(tournaments).where(eq(tournaments.id, m.tournamentId));
-  const [fmt] = t?.formatId
-    ? await db.select().from(tournamentFormats).where(eq(tournamentFormats.id, t.formatId))
-    : [undefined];
-  const kind = fmt?.kind ?? "single_elim";
-  const engine = getEngine(kind);
-  const effect = engine.onResult({
-    match: {
-      round: m.round, bracket: m.bracket, position: m.position,
-      nextMatchId: m.nextMatchId, nextSlot: m.nextSlot,
-      loserNextMatchId: m.loserNextMatchId, loserNextSlot: m.loserNextSlot,
-    },
+  const kind = m.kind ?? "single_elim";
+  const effect = getEngine(kind).onResult({
+    match: { ...node, position: 0 },
     participants: [{ slot: 1, entryId: p1.entryId }, { slot: 2, entryId: p2.entryId }],
     scores: [{ slot: 1, score: scoreA }, { slot: 2, score: scoreB }],
   });
-
-  for (const pp of effect.perParticipant) {
-    await db.update(matchParticipants)
-      .set({ score: pp.score, isWinner: pp.isWinner })
-      .where(eq(matchParticipants.id, bySlot.get(pp.slot)!.id));
-  }
-  await db.update(matches).set({ status: "done", winnerEntryId: effect.winnerEntryId })
-    .where(eq(matches.id, matchId));
-
-  if (effect.advanceWinnerToMatchId != null && effect.advanceWinnerToSlot != null && effect.winnerEntryId != null) {
-    await setSlotEntry(effect.advanceWinnerToMatchId, effect.advanceWinnerToSlot, effect.winnerEntryId);
-  } else if (effect.winnerEntryId != null && m.bracket === "final") {
-    // grand/final match → set tournament champion
-    await setChampion(m.tournamentId, effect.winnerEntryId);
-  }
-
-  // double_elim: drop the loser into the losers bracket
-  if (effect.advanceLoserToMatchId != null && effect.advanceLoserToSlot != null && effect.loserEntryId != null) {
-    await setSlotEntry(effect.advanceLoserToMatchId, effect.advanceLoserToSlot, effect.loserEntryId);
-  }
+  const after = structuredClone(before);
+  applyResult(after, matchId, effect.perParticipant);
+  const isFinal = node.bracket === "final" && node.nextMatchId === null;
+  await saveBracket(before, after, isFinal ? [setChampion(m.tournamentId, effect.winnerEntryId)] : []);
 
   await maybeSetStandingsChampion(m.tournamentId, kind);
+  return { ok: true };
+}
+
+/** Anulează un rezultat trecut greșit, cât timp meciurile următoare nu au început. */
+export async function reopenMatch(matchId: number): Promise<ServiceResult> {
+  const m = await getMatchWithFormat(matchId);
+  const before = m ? await loadBracket(m.tournamentId) : [];
+  if (!m) return { ok: false, error: "Meci inexistent." };
+  const after = structuredClone(before);
+  const error = reopen(after, matchId);
+  if (error) return { ok: false, error };
+  // Campionul vine din finală sau, la grupe, din clasamentul întreg.
+  const decidedChampion = m.bracket === "final" || m.bracket === "group";
+  await saveBracket(before, after, decidedChampion ? [setChampion(m.tournamentId, null)] : []);
   return { ok: true };
 }
 
@@ -396,38 +338,18 @@ export async function recordLobbyResult(
     participants: parts.map((p) => ({ slot: p.slot, entryId: p.entryId })),
     scores: parts.map((p) => ({ slot: p.slot, score: placeBySlot.get(p.slot)! })),
   });
-  for (const pp of effect.perParticipant) {
-    await db.update(matchParticipants)
+  await writeAll([
+    ...effect.perParticipant.map((pp) => db.update(matchParticipants)
       .set({ points: pp.score, placement: placeBySlot.get(pp.slot)!, isWinner: pp.isWinner })
-      .where(eq(matchParticipants.id, bySlot.get(pp.slot)!.id));
-  }
-  await db.update(matches).set({ status: "done", winnerEntryId: effect.winnerEntryId }).where(eq(matches.id, matchId));
+      .where(eq(matchParticipants.id, bySlot.get(pp.slot)!.id))),
+    db.update(matches).set({ status: "done", winnerEntryId: effect.winnerEntryId }).where(eq(matches.id, matchId)),
+  ]);
   await maybeSetStandingsChampion(m.tournamentId, kind);
   return { ok: true };
 }
 
-/** Set the entry occupying a specific (matchId, slot), inserting the participant row if absent. */
-async function setSlotEntry(matchId: number, slot: number, entryId: number | null): Promise<void> {
-  const rows = await db.select().from(matchParticipants).where(eq(matchParticipants.matchId, matchId));
-  const existing = rows.find((p) => p.slot === slot);
-  if (existing) {
-    await db.update(matchParticipants).set({
-      entryId,
-      score: null,
-      placement: null,
-      points: null,
-      isWinner: false,
-    }).where(eq(matchParticipants.id, existing.id));
-  } else {
-    await db.insert(matchParticipants).values({ matchId, slot, entryId });
-  }
-}
-
-async function setChampion(tournamentId: number, entryId: number): Promise<void> {
-  const [entry] = await db.select().from(tournamentEntries).where(eq(tournamentEntries.id, entryId));
-  if (!entry) return;
-  await db.update(tournaments).set({
-    winnerPlayerId: entry.playerId ?? null,
-    winnerTeamId: entry.teamId ?? null,
-  }).where(eq(tournaments.id, tournamentId));
+function setChampion(tournamentId: number, entryId: number | null) {
+  const from = (column: "player_id" | "team_id") => sql`(select ${sql.identifier(column)} from ${tournamentEntries} where ${tournamentEntries.id} = ${entryId})`;
+  return db.update(tournaments).set({ winnerPlayerId: from("player_id"), winnerTeamId: from("team_id") })
+    .where(eq(tournaments.id, tournamentId));
 }

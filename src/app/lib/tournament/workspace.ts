@@ -38,17 +38,22 @@ export function computeRandomSlotAssignments(
   slots: BracketSlotRef[],
   random: () => number = Math.random,
 ): BracketSlotAssignment[] {
-  const shuffled = [...entryIds];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
+  const shuffle = <T,>(items: T[]): T[] => {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
 
-  const orderedSlots = [...slots].sort((a, b) => a.matchId - b.matchId || a.slot - b.slot);
-  return orderedSlots.map((slot, index) => ({
-    ...slot,
-    entryId: shuffled[index] ?? null,
-  }));
+  // Întâi câte un participant în fiecare meci, apoi adversarii: altfel un meci rămâne
+  // gol, iar cel de lângă el trece două runde fără să joace.
+  const order = shuffle(slots).sort((a, b) => a.slot - b.slot);
+  const shuffled = shuffle(entryIds);
+  return order
+    .map((slot, index) => ({ ...slot, entryId: shuffled[index] ?? null }))
+    .sort((a, b) => a.matchId - b.matchId || a.slot - b.slot);
 }
 
 export type StandingMatch = {

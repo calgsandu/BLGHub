@@ -4,12 +4,14 @@ import { getGames } from "../../../lib/db/queries/games";
 import { getFormats } from "../../../lib/db/queries/formats";
 import { getPlayers } from "../../../lib/db/queries/players";
 import { getTeams } from "../../../lib/db/queries/teams";
+import { requireAdmin } from "../../../lib/auth/session";
 
 export const metadata = { title: "Turneu nou" };
 
 export const dynamic = "force-dynamic";
 
 export default async function NewTournament() {
+  await requireAdmin();
   const [games, formats, players, teams] = await Promise.all([
     getGames(),
     getFormats(),

@@ -1,8 +1,8 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import type { ActionState } from "../../lib/admin/validation";
 import type { TournamentFormat } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 const KINDS = [
   { value: "single_elim", label: "Single Elimination" },
@@ -19,10 +19,10 @@ export function FormatForm({
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   format?: TournamentFormat;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   const params = (format?.params ?? {}) as Record<string, number>;
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={format?.name} />
       <div className="adm-field">
@@ -37,7 +37,7 @@ export function FormatForm({
         <Field label="Best Of (opțional)" name="bestOf" type="number" defaultValue={params.bestOf ?? ""} placeholder="ex: 3" />
         <Field label="Group Size (opțional)" name="groupSize" type="number" defaultValue={params.groupSize ?? ""} placeholder="ex: 4" />
       </div>
-      <div className="adm-form-actions"><SubmitButton>{format ? "Salvează" : "Adaugă format"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{format ? "Salvează" : "Adaugă format"}</SubmitButton></div>
     </form>
   );
 }

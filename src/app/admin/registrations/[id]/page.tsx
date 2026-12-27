@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRegistrationById } from "../../../lib/db/queries/registrations";
 import { RegistrationActions } from "../RegistrationActions";
+import { requireAdmin } from "../../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 const ROLE_LABEL: Record<string, string> = { captain: "Căpitan", player: "Jucător", sub: "Rezervă" };
 
 export default async function RegistrationDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const reg = await getRegistrationById(Number(id));
   if (!reg) notFound();
@@ -52,7 +54,7 @@ export default async function RegistrationDetail({ params }: { params: Promise<{
         </div>
       )}
 
-      <RegistrationActions id={reg.id} status={reg.status} />
+      <RegistrationActions id={reg.id} state={reg.state} />
     </div>
   );
 }

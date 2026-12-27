@@ -30,7 +30,7 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
   const [tournament] = await db.select().from(tournaments).where(eq(tournaments.slug, slug));
   if (!tournament) notFound();
 
-  await createOrLinkPlayer(user.id, user.email, user.name ?? user.email);
+  await createOrLinkPlayer(user);
   const player = await getPlayerByUserId(user.id);
   if (!player) {
     return (
@@ -102,7 +102,6 @@ export default async function InscrierePage({ params }: { params: Promise<{ slug
                 faceitNickname: s.faceitNickname,
                 faceitElo: s.faceitElo,
                 faceitLevel: s.faceitLevel,
-                discord: s.discord,
                 confirmed: !!s.confirmedAt,
                 isMe: s.userId === user.id,
                 avatarConfig: s.playerId != null ? (avatars.get(s.playerId) ?? null) : null,

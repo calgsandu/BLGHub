@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getPlayerById } from "../../../lib/db/queries/players";
 import { PlayerForm } from "../PlayerForm";
 import { updatePlayer, syncPlayerFaceit } from "../actions";
+import { requireAdmin } from "../../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function EditPlayer({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; ok?: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
   const player = await getPlayerById(Number(id));

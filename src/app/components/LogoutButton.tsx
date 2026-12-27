@@ -9,16 +9,19 @@ import { authClient } from "../lib/auth/client";
 // client cache — that was the broken logout in both /cont and /admin.
 export function LogoutButton({ className, label = "Deconectează-te" }: { className?: string; label?: string }) {
   const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function logout() {
     setPending(true);
-    await authClient.signOut();
+    // A refusal throws. Still signed in then, so say so instead of going home.
+    const ok = await authClient.signOut().then(({ error }) => !error, () => false);
+    if (!ok) { setFailed(true); setPending(false); return; }
     window.location.href = "/"; // hard nav: fully reset client state
   }
 
   return (
     <button type="button" className={className} onClick={logout} disabled={pending}>
-      {pending ? "…" : label}
+      {pending ? "…" : failed ? "Nu a mers, mai încearcă" : label}
     </button>
   );
 }

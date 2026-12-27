@@ -3,11 +3,13 @@ import { getTeams } from "../../lib/db/queries/teams";
 import { deleteTeam } from "./actions";
 import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Echipe" };
 
 export default async function TeamsAdmin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const rows = await getTeams();
   return (

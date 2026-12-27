@@ -40,6 +40,7 @@ export const doubleElim: FormatEngine = {
     const matches: GeneratedMatch[] = [];
 
     function wbLoserTarget(r: number, p: number): { key: string; slot: number } {
+      if (lbRounds === 0) return { key: gfKey, slot: 2 }; // 2 participanți: nu există losers bracket
       if (r === 1) return { key: lbKey(1, Math.floor(p / 2)), slot: (p % 2) + 1 };
       return { key: lbKey(2 * (r - 1), p), slot: 2 };
     }

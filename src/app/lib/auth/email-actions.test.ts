@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requestPasswordReset, resetPassword, sendVerificationEmail, checkPublicRateLimit } = vi.hoisted(() => ({
+const { requestPasswordReset, resetPassword, sendVerificationEmail, checkEmailAndIpLimit } = vi.hoisted(() => ({
   requestPasswordReset: vi.fn(),
   resetPassword: vi.fn(),
   sendVerificationEmail: vi.fn(),
-  checkPublicRateLimit: vi.fn(),
+  checkEmailAndIpLimit: vi.fn(),
 }));
 
 vi.mock("./server", () => ({
@@ -16,7 +16,7 @@ vi.mock("./server", () => ({
     signUp: { email: vi.fn() },
   },
 }));
-vi.mock("../email/rate-limit", () => ({ checkPublicRateLimit }));
+vi.mock("../email/rate-limit", () => ({ checkEmailAndIpLimit }));
 vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers({ "x-forwarded-for": "203.0.113.10" })),
 }));
@@ -31,7 +31,7 @@ function form(values: Record<string, string>): FormData {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  checkPublicRateLimit.mockResolvedValue(true);
+  checkEmailAndIpLimit.mockResolvedValue(true);
 });
 
 describe("auth email actions", () => {

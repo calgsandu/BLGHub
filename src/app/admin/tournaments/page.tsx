@@ -5,6 +5,7 @@ import { deleteTournament } from "./actions";
 import { DeleteButton } from "../ui";
 import { TableSearch } from "../TableSearch";
 import { roFormat } from "../../lib/datetime";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Turnee" };
@@ -22,6 +23,7 @@ const MODE_LABELS: Record<string, string> = {
 };
 
 export default async function TournamentsAdmin() {
+  await requireAdmin();
   const rows = await getTournamentAdminList();
   return (
     <div>

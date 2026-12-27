@@ -8,5 +8,5 @@ export async function recalcRanking(tournamentId: number): Promise<void> {
   await requireAdmin();
   const res = await recalcTournamentRanking(tournamentId);
   revalidateSite();
-  redirect(`/admin/tournaments/${tournamentId}/bracket?recalc=${res.ok ? res.awarded : "err"}`);
+  redirect(`/admin/tournaments/${tournamentId}/bracket?${res.ok ? `recalc=${res.awarded}` : `error=${encodeURIComponent(res.error)}`}`);
 }

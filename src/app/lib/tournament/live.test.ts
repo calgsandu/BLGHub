@@ -50,6 +50,14 @@ describe("groupPublicBracket", () => {
     const semi = groupPublicBracket(rows)[0].rounds[0].matches[0];
     expect(semi).toEqual({ a: "A", b: "B", sa: 2, sb: 1, live: false, done: true, aWin: false, bWin: false });
   });
+  it("names the empty side of a closed match and drops matches nobody can reach", () => {
+    const row = (position: number, slot: number, name: string | null): PublicBracketRow => ({
+      tournamentId: 5, game: "cs2", title: "Cup", format: "Double elim", round: 1, roundLabel: "LB Runda 1",
+      position, status: "done", slot, name, score: null, isWinner: name !== null,
+    });
+    const [bundle] = groupPublicBracket([row(0, 1, null), row(0, 2, "A"), row(1, 1, null), row(1, 2, null)]);
+    expect(bundle.rounds[0].matches.map((x) => [x.a, x.b])).toEqual([["BYE", "A"]]);
+  });
   it("hides scores and keeps the winner for winner_only tournaments", () => {
     const woRows: PublicBracketRow[] = [
       { tournamentId: 7, game: "ufc", title: "Fight Night", format: "Single elim", round: 1, roundLabel: "Finală", position: 0, status: "done", slot: 1, name: "A", score: 1, isWinner: true, scoreMode: "winner_only" },

@@ -53,7 +53,7 @@ export function TeamLogoEditor({
                 <X size={14} aria-hidden />
               </button>
             </div>
-            <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} />
+            <ImageUpload name="logoUrl" folder="teams" defaultValue={logoUrl} allowUrl={false} />
             {state.error && <div className="acc-msg-err" role="alert">{state.error}</div>}
             <button type="submit" className="btn-primary" disabled={pending}>
               {pending ? "Se salvează…" : "Salvează logo"}

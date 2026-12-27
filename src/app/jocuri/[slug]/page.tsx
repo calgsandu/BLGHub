@@ -60,7 +60,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const running = (t: TournamentView) => isRunning(t, liveIds, now);
 
   // Eroul: următorul turneu pe joc (deschis înaintea celor care rulează), altfel ultimul jucat.
-  const hero = upcoming.find((t) => !running(t)) ?? upcoming[0] ?? finished[0];
+  const hero = upcoming.find((t) => !running(t)) ?? upcoming[0] ?? finished.at(-1);
   const heroLive = hero ? liveMatches.filter((m) => m.tournamentId === hero.id) : [];
   const occupied = hero?.maxSlots && hero.status !== "past" ? await countOccupiedSlots(hero.id) : undefined;
   const rest = upcoming.filter((t) => t.id !== hero?.id);

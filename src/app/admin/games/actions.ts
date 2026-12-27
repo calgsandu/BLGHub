@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { games } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
-import { slugify, parseRequired, type ActionState } from "../../lib/admin/validation";
+import { slugify, parseRequired, type ActionState, isUniqueViolation } from "../../lib/admin/validation";
 
 function readGame(fd: FormData) {
   const name = parseRequired(fd, "name");
@@ -62,7 +62,6 @@ export async function deleteGame(id: number): Promise<void> {
 }
 
 function friendly(e: unknown, fallback: string): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (/unique|duplicate/i.test(msg)) return "Slug-ul există deja.";
+  if (isUniqueViolation(e)) return "Slug-ul există deja.";
   return fallback;
 }

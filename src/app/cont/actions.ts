@@ -56,6 +56,9 @@ export async function updateProfile(
     if (!name) return { error: "Numele nu poate fi gol." };
     const phone = String(formData.get("phone") ?? "").trim();
     const discord = String(formData.get("discord") ?? "").trim();
+    if (name.length > 60 || phone.length > 30 || discord.length > 40) {
+      return { error: "Unul dintre câmpuri e prea lung." };
+    }
 
     await updatePlayerProfile(player.id, { name, phone: phone || null, discord: discord || null });
     revalidatePath("/cont");

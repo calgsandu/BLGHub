@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFormats } from "../../lib/db/queries/formats";
 import { deleteFormat } from "./actions";
 import { DeleteButton } from "../ui";
+import { requireAdmin } from "../../lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Formate" };
@@ -19,6 +20,7 @@ function fmtParams(p: unknown): string {
 }
 
 export default async function FormatsAdmin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const rows = await getFormats();
   return (

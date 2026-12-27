@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { headers } = vi.hoisted(() => ({ headers: vi.fn() }));
 vi.mock("next/headers", () => ({ headers }));
@@ -10,9 +10,21 @@ function withHeaders(values: Record<string, string>) {
 }
 
 beforeEach(() => headers.mockReset());
+afterEach(() => vi.unstubAllEnvs());
 
 describe("requestIp", () => {
+  it("ignores a client-sent Vercel header on Netlify", async () => {
+    vi.stubEnv("VERCEL", "");
+    withHeaders({
+      "x-vercel-forwarded-for": "9.9.9.9",
+      "x-nf-client-connection-ip": "203.0.113.10",
+      "x-forwarded-for": "1.1.1.1",
+    });
+    expect(await requestIp()).toBe("203.0.113.10");
+  });
+
   it("prefers the proxy-written header over anything the client sent", async () => {
+    vi.stubEnv("VERCEL", "1");
     withHeaders({
       "x-vercel-forwarded-for": "203.0.113.10",
       "x-forwarded-for": "1.1.1.1",

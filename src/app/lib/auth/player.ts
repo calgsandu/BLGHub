@@ -1,40 +1,68 @@
-import { eq, and, ne, isNull, inArray } from "drizzle-orm";
+import { eq, and, or, ne, isNull, inArray, like, sql } from "drizzle-orm";
+import type { AuthUser } from "./session";
 import { db } from "../db/index";
+import { playerSlug } from "../players/slug";
 import {
   players, teams, teamMembers, tournaments, tournamentEntries,
   registrations, registrationSlots, playerRankingPoints,
 } from "../db/schema";
 
+/** A free public address for this name. Without one a player has no profile and is missing from /jucatori. */
+export async function freePlayerSlug(name: string): Promise<string> {
+  const root = playerSlug(name, new Set());
+  const rows = await db.select({ slug: players.slug }).from(players).where(like(players.slug, `${root}%`));
+  return playerSlug(name, new Set(rows.flatMap((r) => r.slug ?? [])));
+}
+
 /**
  * Ensures a `players` row exists for a Neon Auth user.
- * Priority: userId match → email match (link historical) → insert new.
- * Returns the player id.
+ * Priority: userId match, then a historical row with the same email, then insert.
+ *
+ * Sign-up is open, so an address proves nothing until it is verified: linking on
+ * an unverified one hands that player's profile to whoever typed the email first.
+ * A row that belongs to another live account is never reassigned; one whose
+ * account was deleted is. Returns null when the address is taken by a row this
+ * user may not claim (yet): the unique index on email keeps that row intact.
  */
-export async function createOrLinkPlayer(
-  userId: string,
-  email: string,
-  name: string,
-): Promise<number> {
+export async function createOrLinkPlayer(user: AuthUser): Promise<number | null> {
+  const userId = user.id;
   const [byUserId] = await db
-    .select({ id: players.id })
+    .select({ id: players.id, slug: players.slug, name: players.name, gamertag: players.gamertag })
     .from(players)
     .where(eq(players.userId, userId));
-  if (byUserId) return byUserId.id;
-
-  const [byEmail] = await db
-    .select({ id: players.id })
-    .from(players)
-    .where(eq(players.email, email));
-  if (byEmail) {
-    await db.update(players).set({ userId }).where(eq(players.id, byEmail.id));
-    return byEmail.id;
+  if (byUserId) {
+    if (!byUserId.slug) {
+      const slug = await freePlayerSlug(byUserId.gamertag || byUserId.name);
+      // Two namesakes in the same instant: the loser gets the next number on their next visit.
+      await db.update(players).set({ slug }).where(eq(players.id, byUserId.id)).catch(() => {});
+    }
+    return byUserId.id;
   }
 
-  const [newPlayer] = await db
+  const address = user.email.trim().toLowerCase();
+  if (user.emailVerified) {
+    const [linked] = await db
+      .update(players)
+      .set({ userId })
+      .where(and(
+        eq(players.email, address),
+        or(
+          isNull(players.userId),
+          sql`not exists (select 1 from neon_auth."user" u where u.id::text = ${players.userId})`,
+        ),
+      ))
+      .returning({ id: players.id });
+    if (linked) return linked.id;
+  }
+
+  // Shown on public pages, so never fall back to the email address.
+  const name = user.name?.trim().slice(0, 60) || "Jucător nou";
+  const [created] = await db
     .insert(players)
-    .values({ userId, email, name, gamertag: name })
+    .values({ userId, email: address, name, gamertag: name, slug: await freePlayerSlug(name) })
+    .onConflictDoNothing()
     .returning({ id: players.id });
-  return newPlayer.id;
+  return created?.id ?? null;
 }
 
 /**

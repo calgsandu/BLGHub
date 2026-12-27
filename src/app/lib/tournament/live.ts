@@ -61,17 +61,20 @@ export function groupPublicBracket(rows: PublicBracketRow[]): PublicBracketBundl
     const rounds = roundNums.map((round) => {
       const rr = trows.filter((r) => r.round === round);
       const positions = [...new Set(rr.map((r) => r.position))].sort((a, b) => a - b);
-      const matches = positions.map((pos): PublicMatch => {
+      const matches = positions.filter((pos) => (
+        rr.some((r) => r.position === pos && (r.name !== null || r.status !== "done"))
+      )).map((pos): PublicMatch => {
         const mr = rr.filter((r) => r.position === pos);
         const p1 = mr.find((r) => r.slot === 1);
         const p2 = mr.find((r) => r.slot === 2);
         const status = mr[0]?.status ?? "pending";
         const done = status === "done";
         const winnerOnly = mr[0]?.scoreMode === "winner_only";
+        const nobody = done ? "BYE" : "TBD"; // un loc gol într-un meci închis nu mai e „de stabilit”
         const hasScore = (p: typeof p1) => done && p?.score != null && !winnerOnly;
         return {
-          a: p1?.name ?? "TBD",
-          b: p2?.name ?? "TBD",
+          a: p1?.name ?? nobody,
+          b: p2?.name ?? nobody,
           // winner-only tournaments: no score on the public bracket, just the winner highlight
           sa: hasScore(p1) ? (p1!.score as number) : winnerOnly && done ? "" : "—",
           sb: hasScore(p2) ? (p2!.score as number) : winnerOnly && done ? "" : "—",
@@ -82,7 +85,7 @@ export function groupPublicBracket(rows: PublicBracketRow[]): PublicBracketBundl
         };
       });
       return { label: rr[0]?.roundLabel ?? `Runda ${round}`, matches };
-    });
+    }).filter((r) => r.matches.length > 0);
     bundles.push({ tournamentId, game: head.game, title: head.title, format: head.format, rounds });
   }
   return bundles;

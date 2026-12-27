@@ -1,6 +1,7 @@
 "use server";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { requireAdmin, requireUser } from "./auth/session";
+import { checkPublicRateLimit } from "./email/rate-limit";
 
 /** Folders any signed-in account may write to (its own team logo). */
 const USER_FOLDERS = ["teams"] as const;
@@ -22,6 +23,7 @@ export type UploadSignature = {
   timestamp: number;
   folder: string;
   allowedFormats: string;
+  publicId: string;
   signature: string;
 };
 
@@ -35,12 +37,22 @@ export type UploadSignature = {
  * the folder allowlist below. Admin folders back public site content, so they
  * need `requireAdmin` — signing them for any signed-up account turns the
  * Cloudinary account into open file hosting.
+ *
+ * Cloudinary accepts a signature for an hour. The random `public_id` with
+ * `overwrite=0` ties each one to a single file, so the hourly limit holds.
  */
 export async function signImageUpload(folder: UploadFolder): Promise<UploadSignature> {
   if (!FOLDERS.includes(folder)) throw new Error("Folder invalid.");
   const adminOnly = (ADMIN_FOLDERS as readonly string[]).includes(folder);
-  if (adminOnly) await requireAdmin();
-  else await requireUser();
+  if (adminOnly) {
+    await requireAdmin();
+  } else {
+    const user = await requireUser();
+    const allowed = await checkPublicRateLimit({
+      scope: "upload", identifiers: [`user:${user.id}`], limit: 20, windowMs: 60 * 60_000,
+    });
+    if (!allowed) throw new Error("Prea multe imagini încărcate. Încearcă din nou peste o oră.");
+  }
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
@@ -50,9 +62,12 @@ export async function signImageUpload(folder: UploadFolder): Promise<UploadSigna
   const timestamp = Math.floor(Date.now() / 1000);
   const fullFolder = `blghub/${folder}`;
   const allowedFormats = adminOnly ? ADMIN_FORMATS : USER_FORMATS;
+  const publicId = randomUUID();
   const signed: Record<string, string> = {
     allowed_formats: allowedFormats,
     folder: fullFolder,
+    overwrite: "0",
+    public_id: publicId,
     timestamp: String(timestamp),
   };
   // Cloudinary signs the params sorted by key, joined as k=v&k=v, then + api_secret.
@@ -68,6 +83,7 @@ export async function signImageUpload(folder: UploadFolder): Promise<UploadSigna
     timestamp,
     folder: fullFolder,
     allowedFormats,
+    publicId,
     signature,
   };
 }

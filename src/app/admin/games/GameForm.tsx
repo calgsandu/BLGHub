@@ -1,9 +1,9 @@
 "use client";
-import { useActionState } from "react";
 import { Field, SubmitButton, ErrorMsg } from "../ui";
 import { ImageUpload } from "../../components/ImageUpload";
 import type { ActionState } from "../../lib/admin/validation";
 import type { Game } from "../../lib/db/schema";
+import { useFormAction } from "../../lib/use-form-action";
 
 export function GameForm({
   action, game,
@@ -11,9 +11,9 @@ export function GameForm({
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   game?: Game;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, form, pending] = useFormAction<ActionState>(action, {});
   return (
-    <form action={formAction} className="adm-form adm-card adm-card-pad">
+    <form {...form} className="adm-form adm-card adm-card-pad">
       <ErrorMsg state={state} />
       <Field label="Nume" name="name" required defaultValue={game?.name} />
       <Field label="Abreviere" name="short" required defaultValue={game?.short} />
@@ -29,7 +29,7 @@ export function GameForm({
       <label className="adm-check">
         <input type="checkbox" name="live" defaultChecked={game?.live} /> Live acum
       </label>
-      <div className="adm-form-actions"><SubmitButton>{game ? "Salvează" : "Adaugă joc"}</SubmitButton></div>
+      <div className="adm-form-actions"><SubmitButton pending={pending}>{game ? "Salvează" : "Adaugă joc"}</SubmitButton></div>
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../lib/db/index";
 import { rosterMembers } from "../../lib/db/schema";
 import { requireAdmin } from "../../lib/auth/session";
-import { parseRequired, type ActionState } from "../../lib/admin/validation";
+import { parseRequired, type ActionState, isUniqueViolation } from "../../lib/admin/validation";
 
 function readMember(fd: FormData) {
   const handle = parseRequired(fd, "handle");
@@ -59,7 +59,6 @@ export async function deleteRosterMember(id: number): Promise<void> {
 }
 
 function friendly(e: unknown): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (/unique|duplicate/i.test(msg)) return "Handle-ul există deja în roster.";
+  if (isUniqueViolation(e)) return "Handle-ul există deja în roster.";
   return "Nu s-a putut salva.";
 }

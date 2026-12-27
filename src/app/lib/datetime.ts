@@ -7,6 +7,11 @@ export function roFormat(d: Date, opts: Intl.DateTimeFormatOptions): string {
   return d.toLocaleString("ro-RO", { timeZone: TZ, ...opts });
 }
 
+/** „sâmbătă, 26 decembrie, 20:00” din data ISO dintr-un email. */
+export function roDateTime(iso: string): string {
+  return roFormat(new Date(iso), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+}
+
 function tzOffsetMs(at: Date): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: TZ, hour12: false,

@@ -70,6 +70,17 @@ describe("newsletter double opt-in", () => {
     }));
   });
 
+  it("never writes again to an address that bounced or reported us as spam", async () => {
+    const repo = memoryNewsletterRepository();
+    repo.subscription = { id: 1, email: "player@example.com", status: "suppressed" };
+    const queue = vi.fn();
+
+    await requestNewsletterSubscription("player@example.com", {}, { repo, queue, rateLimit: vi.fn().mockResolvedValue(true) });
+
+    expect(queue).not.toHaveBeenCalled();
+    expect(repo.subscription).toMatchObject({ status: "suppressed" });
+  });
+
   it("creates the Resend contact only after one-time confirmation", async () => {
     const repo = memoryNewsletterRepository();
     const contacts = { upsertConfirmed: vi.fn().mockResolvedValue({ id: "contact_1" }) };

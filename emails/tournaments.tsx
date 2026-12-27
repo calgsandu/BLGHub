@@ -1,5 +1,6 @@
 import { Text } from "react-email";
 import { EmailLayout, InfoPanel, InfoRow } from "./components/EmailLayout";
+import { roDateTime } from "../src/app/lib/datetime";
 import type { EmailKind, EmailPayloadMap, TournamentEmailPayload } from "../src/app/lib/email/types";
 
 type TournamentKind = Exclude<EmailKind, "welcome" | "newsletter-confirmation" | "contact-received" | "contact-notification" | "team-invitation">;
@@ -25,8 +26,8 @@ const copy: Record<TournamentKind, { preview: string; heading: string; body: str
   },
   "registration-rejected": {
     preview: "Actualizare despre înscriere",
-    heading: "Înscrierea nu a fost aprobată",
-    body: "Organizatorii au revizuit înscrierea și nu au putut să o aprobe.",
+    heading: "Înscriere respinsă",
+    body: "Organizatorii au revizuit înscrierea și nu o pot păstra în turneu.",
     cta: "Vezi turneul",
   },
   "registration-waitlisted": {
@@ -84,10 +85,10 @@ export function TournamentEmail<K extends TournamentKind>({ kind, payload, siteU
       <Text>{content.body}</Text>
       <InfoPanel>
         <InfoRow label="Turneu" value={basePayload.tournamentName} />
-        {basePayload.startsAt ? <InfoRow label="Începe" value={basePayload.startsAt} /> : null}
+        {basePayload.startsAt ? <InfoRow label="Începe" value={roDateTime(basePayload.startsAt)} /> : null}
         {"reason" in payload ? <InfoRow label="Motiv" value={String(payload.reason)} /> : null}
         {"waitlistPosition" in payload ? <InfoRow label="Poziție" value={String(payload.waitlistPosition)} /> : null}
-        {"closesAt" in payload ? <InfoRow label="Check-in până la" value={String(payload.closesAt)} /> : null}
+        {"closesAt" in payload ? <InfoRow label="Check-in până la" value={roDateTime(String(payload.closesAt))} /> : null}
       </InfoPanel>
     </EmailLayout>
   );

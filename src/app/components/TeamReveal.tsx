@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import type { Player } from "../lib/team";
+import { cdn } from "../lib/img";
 import { useCoverflow } from "../lib/useCoverflow";
 
 function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
@@ -38,7 +39,9 @@ function PlayerCard({ p, eager }: { p: Player; eager?: boolean }) {
           {p.photo ? (
             <Image
               className="flip-photo"
-              src={p.photo}
+              // Cloudinary își face singur mărimile; optimizatorul Next îl refuză cu 400.
+              unoptimized={!p.photo.startsWith("/")}
+              src={p.photo.startsWith("/") ? p.photo : cdn(p.photo, 360)}
               alt={`${p.handle}, jucător ${p.game} BLG Hub`}
               width={720}
               height={960}

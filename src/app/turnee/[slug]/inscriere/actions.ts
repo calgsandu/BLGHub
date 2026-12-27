@@ -10,19 +10,21 @@ import {
   checkInRegistration, confirmSlot, createEnrollment, duplicateParticipantError,
   getEnrollmentByToken, getEnrollmentForUser, leaveSlot, submitEnrollment, withdrawEnrollment,
 } from "../../../lib/db/queries/enrollment";
-import { checkEligibility } from "../../../lib/tournament/eligibility";
+import { checkEligibility, rosterClosedError } from "../../../lib/tournament/eligibility";
 import { isCheckinOpen } from "../../../lib/tournament/checkin";
 import {
   loadRegistrationEmailContext,
+  logEmailFailure,
   queueRegistrationEvent,
   queueRegistrationEventFromContext,
 } from "../../../lib/email/events";
+import { checkPublicRateLimit } from "../../../lib/email/rate-limit";
 
 export type EnrollActionState = { error?: string; ok?: boolean };
 
 async function currentPlayer() {
   const user = await requireUser();
-  await createOrLinkPlayer(user.id, user.email, user.name ?? user.email);
+  await createOrLinkPlayer(user);
   const player = await getPlayerByUserId(user.id);
   return { user, player };
 }
@@ -60,13 +62,21 @@ export async function startEnrollment(
   const duplicate = await duplicateParticipantError(t, player.id, input.teamId);
   if (duplicate) return { error: duplicate };
 
+  // Fiecare înscriere și retragere trimite câte un email: fără limită, un cont
+  // cu adresa altcuiva i-ar putea umple inboxul.
+  const allowed = await checkPublicRateLimit({
+    scope: "enrollment", identifiers: [`user:${user.id}`], limit: 10, windowMs: 60 * 60_000,
+  });
+  if (!allowed) return { error: "Prea multe înscrieri. Încearcă din nou peste o oră." };
+
   const regId = await createEnrollment({
     tournament: t, player, userId: user.id, userEmail: user.email, teamId: input.teamId,
   });
+  if (!regId) return { error: "Ai deja o înscriere la acest turneu." };
   if (t.mode === "solo") {
     const error = await submitEnrollment(regId);
     if (error) return { error };
-    await queueRegistrationEvent("registration-submitted", regId).catch(() => undefined);
+    await queueRegistrationEvent("registration-submitted", regId).catch(logEmailFailure);
   }
 
   revalidatePath(enrollPath(t.slug));
@@ -83,7 +93,7 @@ export async function joinByToken(
   const view = await getEnrollmentByToken(input.token);
   if (!view) return { error: "Link de invitație invalid sau expirat." };
 
-  const ineligible = checkEligibility(view.tournament, player);
+  const ineligible = rosterClosedError(view.tournament) ?? checkEligibility(view.tournament, player);
   if (ineligible) return { error: ineligible };
 
   const err = await confirmSlot(view, player);
@@ -100,9 +110,9 @@ export async function submitMyEnrollment(
   const { user } = await currentPlayer();
   const view = await getEnrollmentForUser(input.tournamentId, user.id);
   if (!view) return { error: "Înscriere inexistentă." };
-  const err = await submitEnrollment(view.registration.id);
+  const err = rosterClosedError(view.tournament) ?? await submitEnrollment(view.registration.id);
   if (err) return { error: err };
-  await queueRegistrationEvent("registration-submitted", view.registration.id).catch(() => undefined);
+  await queueRegistrationEvent("registration-submitted", view.registration.id).catch(logEmailFailure);
   revalidatePath(enrollPath(view.tournament.slug));
   return { ok: true };
 }
@@ -132,7 +142,7 @@ export async function checkInMyEnrollment(
   }
   const err = await checkInRegistration(view.registration.id);
   if (err) return { error: err };
-  await queueRegistrationEvent("checkin-confirmed", view.registration.id).catch(() => undefined);
+  await queueRegistrationEvent("checkin-confirmed", view.registration.id).catch(logEmailFailure);
   revalidatePath(enrollPath(view.tournament.slug));
   revalidatePath("/cont");
   return { ok: true };
@@ -145,13 +155,15 @@ export async function withdrawMyEnrollment(
   const { user } = await currentPlayer();
   const view = await getEnrollmentForUser(input.tournamentId, user.id);
   if (!view) return { error: "Înscriere inexistentă." };
-  if (["approved", "checked_in"].includes(view.registration.state)) {
-    return { error: "Înscrierea e aprobată — contactează un admin pentru retragere." };
+  // Aprobată: eliberează un loc, deci trece prin admin. Respinsă sau no-show: decizia
+  // organizatorilor rămâne, altfel ștergerea ar permite reînscrierea imediată.
+  if (!["draft", "complete", "pending", "waitlisted"].includes(view.registration.state)) {
+    return { error: "Înscrierea nu mai poate fi retrasă de aici. Scrie-ne și rezolvăm." };
   }
   const emailContext = await loadRegistrationEmailContext(view.registration.id);
   await withdrawEnrollment(view.registration.id);
   if (emailContext) {
-    await queueRegistrationEventFromContext("registration-withdrawn", emailContext).catch(() => undefined);
+    await queueRegistrationEventFromContext("registration-withdrawn", emailContext).catch(logEmailFailure);
   }
   revalidatePath(enrollPath(view.tournament.slug));
   return { ok: true };
